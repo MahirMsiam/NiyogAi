@@ -1,6 +1,6 @@
 # ADR-011: pg-boss jobs and in-transaction event enqueue
 
-**Status:** Accepted (verify transactional enqueue in the first spike) · **Date:** 2026-11-27
+**Status:** Accepted · **Date:** 2026-11-27 · **Verified 2026-11-27:** pg-boss 12 `send(..., { db })` on the Drizzle transaction's client; a rolled-back transaction leaves no job (test `event published in a rolled-back tx is never handled`). The outbox fallback was not needed. pg-boss's schema is created and upgraded by the migrator role in `runMigrations`; the app runs pg-boss with `migrate: false`.
 
 ## Context
 Screening, scoring, transcription, emails, reminders and check-ins are asynchronous, must survive restarts, retry with backoff and never run twice harmfully.
