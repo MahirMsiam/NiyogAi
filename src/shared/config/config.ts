@@ -53,6 +53,7 @@ const schema = z.object({
   MAINTENANCE: bool,
   MAINTENANCE_NOTICE: optionalString,
   AUDIT_ANCHOR_EMAIL: z.email(),
+  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
 });
 
 export type Config = Readonly<z.infer<typeof schema>>;

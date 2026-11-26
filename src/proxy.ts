@@ -1,0 +1,54 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { config as appConfig } from '@/shared/config/config';
+import { buildCsp, isForbiddenCrossOrigin, securityHeaders } from '@/shared/http/security-headers';
+
+export function proxy(request: NextRequest) {
+  const cfg = appConfig();
+  const dev = cfg.APP_ENV === 'dev' || cfg.APP_ENV === 'test';
+  const requestId = request.headers.get('x-request-id') || crypto.randomUUID();
+
+  if (
+    isForbiddenCrossOrigin(
+      request.method,
+      request.nextUrl.pathname,
+      request.headers.get('origin'),
+      cfg.APP_URL,
+    )
+  ) {
+    return withHeaders(
+      new NextResponse(
+        JSON.stringify({
+          type: 'about:blank',
+          title: 'forbidden',
+          status: 403,
+          code: 'forbidden',
+          detail: 'Cross-origin request refused',
+          correlationId: requestId,
+        }),
+        { status: 403, headers: { 'content-type': 'application/problem+json' } },
+      ),
+      buildCsp('none', dev),
+      dev,
+      requestId,
+    );
+  }
+
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = buildCsp(nonce, dev);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('x-request-id', requestId);
+  requestHeaders.set('content-security-policy', csp);
+  return withHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp, dev, requestId);
+}
+
+function withHeaders(res: NextResponse, csp: string, dev: boolean, requestId: string): NextResponse {
+  res.headers.set('content-security-policy', csp);
+  res.headers.set('x-request-id', requestId);
+  for (const [k, v] of Object.entries(securityHeaders(dev))) res.headers.set(k, v);
+  return res;
+}
+
+export const config = {
+  matcher: [{ source: '/((?!_next/static|_next/image|favicon.ico|fonts/).*)' }],
+};
