@@ -1,0 +1,33 @@
+{
+  "email": {
+    "footer": "Niyog AI · Demo with fictional data. This is an automated message.",
+    "otp": {
+      "subject": "Your Niyog sign-in code: {code}",
+      "body": "Your sign-in code is {code}.\nIt expires in 10 minutes.\nIf you didn't ask for this code, you can ignore this email."
+    },
+    "application_received": {
+      "subject": "We received your application: {jobTitle}",
+      "body": "Thank you for applying for {jobTitle}.\nYou'll get your Level 1 result by email within 24 hours.\nThis round is scored by AI using the job's published criteria. You can ask for a human review of any automated decision."
+    },
+    "screening_advance": {
+      "subject": "You're moving forward: {jobTitle}",
+      "body": "Good news: your application for {jobTitle} is moving forward to the online assessment.\nSign in to start: {portalUrl}\nThe assessment closes on {deadline}."
+    },
+    "screening_review": {
+      "subject": "Your application is under review: {jobTitle}",
+      "body": "A person on our HR team is reviewing your application for {jobTitle}.\nWe'll email you as soon as there's a decision. You can check your status any time: {portalUrl}"
+    },
+    "screening_decline": {
+      "subject": "Update on your application: {jobTitle}",
+      "body": "Thank you for applying for {jobTitle}. Your application isn't moving forward this time.\nYou'll find the reasons and what to work on in your portal: {portalUrl}\nIf you think this automated decision is wrong, you can ask for a human review there within 7 days."
+    },
+    "needs_text_cv": {
+      "subject": "Please upload your CV again: {jobTitle}",
+      "body": "We couldn't read the text in the CV you uploaded for {jobTitle}. It may be a scanned image.\nPlease upload a text-based PDF or Word file before {deadline}: {portalUrl}"
+    },
+    "review_outcome": {
+      "subject": "A person has reviewed your application: {jobTitle}",
+      "body": "A member of our HR team has reviewed your application for {jobTitle}.\nOutcome: {outcome}\nDetails are in your portal: {portalUrl}"
+    }
+  }
+}
