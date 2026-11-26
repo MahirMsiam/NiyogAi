@@ -1,0 +1,75 @@
+import { z } from 'zod';
+
+export class ConfigError extends Error {
+  constructor(readonly issues: string[]) {
+    super(`Invalid environment configuration:\n${issues.map((i) => `  - ${i}`).join('\n')}`);
+    this.name = 'ConfigError';
+  }
+}
+
+const bool = z
+  .enum(['0', '1', 'true', 'false'])
+  .default('0')
+  .transform((v) => v === '1' || v === 'true');
+
+const optionalString = z
+  .string()
+  .optional()
+  .transform((v) => (v === '' ? undefined : v));
+
+const schema = z.object({
+  APP_ENV: z.enum(['dev', 'test', 'staging', 'demo']),
+  APP_URL: z.url(),
+  ROLE: z.enum(['all', 'web', 'worker']).default('all'),
+  DATABASE_URL: z.string().min(1),
+  DATABASE_MIGRATOR_URL: z.string().min(1),
+  BETTER_AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  DATA_ENCRYPTION_KEY: z
+    .string()
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be base64 of exactly 32 bytes'),
+  AI_DATA_CLASS: z.enum(['synthetic', 'real']),
+  GROQ_API_KEY: optionalString,
+  GEMINI_API_KEY: optionalString,
+  OPENROUTER_API_KEY: optionalString,
+  OLLAMA_BASE_URL: optionalString,
+  SMTP_HOST: z.string().min(1),
+  SMTP_PORT: z.coerce.number().int().positive(),
+  SMTP_USER: optionalString,
+  SMTP_PASS: optionalString,
+  MAIL_FROM: z.string().min(3),
+  EMAIL_ALLOWLIST: z
+    .string()
+    .optional()
+    .transform((v) =>
+      v
+        ? v
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined,
+    ),
+  SENTRY_DSN: optionalString,
+  RETENTION_DAYS: z.coerce.number().int().positive().default(180),
+  MAINTENANCE: bool,
+  MAINTENANCE_NOTICE: optionalString,
+  AUDIT_ANCHOR_EMAIL: z.email(),
+});
+
+export type Config = Readonly<z.infer<typeof schema>>;
+
+/** Pure: parses an env-like record, throwing ConfigError that names every invalid key. */
+export function parseConfig(env: Record<string, string | undefined>): Config {
+  const result = schema.safeParse(env);
+  if (!result.success) {
+    throw new ConfigError(result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
+  }
+  return Object.freeze(result.data);
+}
+
+let cached: Config | undefined;
+
+/** Lazily parsed process config; the only sanctioned reader of process.env. */
+export function config(): Config {
+  cached ??= parseConfig(process.env);
+  return cached;
+}

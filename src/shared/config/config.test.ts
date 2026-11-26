@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { ConfigError, parseConfig } from './config';
+
+const validEnv = {
+  APP_ENV: 'dev',
+  APP_URL: 'http://localhost:3000',
+  DATABASE_URL: 'postgres://niyog_app:pw@localhost:5432/niyog',
+  DATABASE_MIGRATOR_URL: 'postgres://niyog_migrator:pw@localhost:5432/niyog',
+  BETTER_AUTH_SECRET: 'x'.repeat(32),
+  DATA_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
+  AI_DATA_CLASS: 'synthetic',
+  SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  MAIL_FROM: 'Niyog <no-reply@niyog.test>',
+  AUDIT_ANCHOR_EMAIL: 'admin@niyog.test',
+};
+
+describe('parseConfig', () => {
+  it('parses a complete dev env', () => {
+    const c = parseConfig(validEnv);
+    expect(c.ROLE).toBe('all');
+    expect(c.RETENTION_DAYS).toBe(180);
+    expect(c.SMTP_PORT).toBe(1025);
+    expect(c.MAINTENANCE).toBe(false);
+  });
+
+  it('rejects a short BETTER_AUTH_SECRET', () => {
+    expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(ConfigError);
+    expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('rejects a DATA_ENCRYPTION_KEY that is not 32 bytes', () => {
+    expect(() =>
+      parseConfig({ ...validEnv, DATA_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64') }),
+    ).toThrow(/DATA_ENCRYPTION_KEY/);
+  });
+
+  it('lists every invalid key at once', () => {
+    const { DATABASE_URL: _d, MAIL_FROM: _m, ...rest } = validEnv;
+    let message = '';
+    try {
+      parseConfig(rest);
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toContain('DATABASE_URL');
+    expect(message).toContain('MAIL_FROM');
+  });
+
+  it('splits EMAIL_ALLOWLIST into trimmed addresses', () => {
+    const c = parseConfig({ ...validEnv, EMAIL_ALLOWLIST: ' a@x.test, b@x.test ' });
+    expect(c.EMAIL_ALLOWLIST).toEqual(['a@x.test', 'b@x.test']);
+  });
+});
