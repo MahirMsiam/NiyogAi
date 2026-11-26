@@ -7,6 +7,7 @@ import { systemClock, type Clock } from '@/shared/kernel';
 import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
+import { createJobs, type Jobs } from '@/modules/jobs';
 
 /** The composition root: the only place long-lived infrastructure and modules are created and wired. */
 export type Container = {
@@ -14,9 +15,10 @@ export type Container = {
   db: Db;
   clock: Clock;
   audit: AuditWriter;
-  jobs: JobsRuntime;
+  runtime: JobsRuntime;
   notify: Notify;
   identity: Identity;
+  jobs: Jobs;
 };
 
 function build(): Container {
@@ -25,10 +27,10 @@ function build(): Container {
   const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 5 : 10);
   const db = createDb(pool);
   const clock = systemClock;
-  const jobs = createJobsRuntime({ db, connectionString: cfg.DATABASE_URL });
+  const runtime = createJobsRuntime({ db, connectionString: cfg.DATABASE_URL });
   const notify = createNotify({
     db,
-    publisher: jobs.publisher,
+    publisher: runtime.publisher,
     clock,
     allowlist: cfg.EMAIL_ALLOWLIST,
     email: createSmtpEmailPort({
@@ -39,7 +41,7 @@ function build(): Container {
       from: cfg.MAIL_FROM,
     }),
   });
-  notify.register(jobs);
+  notify.register(runtime);
   const identity = createIdentity({
     db,
     clock,
@@ -55,7 +57,9 @@ function build(): Container {
         idempotencyKey: `otp:${to}:${clock.now().getTime()}`,
       }),
   });
-  return { pool, db, clock, audit: createAuditWriter(clock), jobs, notify, identity };
+  const audit = createAuditWriter(clock);
+  const jobs = createJobs({ db, clock, audit, publisher: runtime.publisher });
+  return { pool, db, clock, audit, runtime, notify, identity, jobs };
 }
 
 // Survives Next dev hot reloads so we never open a second pool or worker.
@@ -66,6 +70,6 @@ export const getContainer = (): Container => (g.__niyogContainer ??= build());
 /** Called once from instrumentation.ts, after every module has registered its handlers in build(). */
 export async function startBackground(): Promise<void> {
   const c = getContainer();
-  await c.jobs.start({ worker: config().ROLE !== 'web' });
+  await c.runtime.start({ worker: config().ROLE !== 'web' });
   logger.info({ role: config().ROLE }, 'background jobs started');
 }

@@ -47,6 +47,18 @@ export function proxy(request: NextRequest) {
     }
   }
 
+  // Pages live under /bn or /en; anything else (except API and assets) gets the default locale.
+  const { pathname, search } = request.nextUrl;
+  if (!pathname.startsWith('/api/') && !/^\/(bn|en)(\/|$)/.test(pathname)) {
+    const target = pathname === '/' ? '/bn/jobs' : `/bn${pathname}`;
+    return withHeaders(
+      NextResponse.redirect(new URL(target + search, request.url)),
+      buildCsp('none', dev),
+      dev,
+      requestId,
+    );
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = buildCsp(nonce, dev);
   const requestHeaders = new Headers(request.headers);
@@ -64,5 +76,6 @@ function withHeaders(res: NextResponse, csp: string, dev: boolean, requestId: st
 }
 
 export const config = {
-  matcher: [{ source: '/((?!_next/static|_next/image|favicon.ico|fonts/).*)' }],
+  // Skip Next internals and files with an extension (static assets); everything else gets headers.
+  matcher: [{ source: '/((?!_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)' }],
 };

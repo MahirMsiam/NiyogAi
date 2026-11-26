@@ -32,3 +32,9 @@ test.describe('security headers and origin check', () => {
     expect(res.headers()['x-request-id']).toBe('abc-123');
   });
 });
+
+test('pages also carry the CSP with a nonce', async ({ request }) => {
+  const res = await request.get('/en/jobs');
+  expect(res.headers()['content-security-policy']).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+  expect(res.headers()['x-request-id']).toBeTruthy();
+});

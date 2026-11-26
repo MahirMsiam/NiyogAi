@@ -29,5 +29,33 @@
       "subject": "A person has reviewed your application: {jobTitle}",
       "body": "A member of our HR team has reviewed your application for {jobTitle}.\nOutcome: {outcome}\nDetails are in your portal: {portalUrl}"
     }
+  },
+  "common": {
+    "appName": "Niyog AI",
+    "skipToContent": "Skip to content",
+    "demoBanner": "Demo with fictional data. Do not enter real personal information.",
+    "languageName": "English",
+    "switchLanguage": "Language"
+  },
+  "careers": {
+    "title": "Open positions",
+    "intro": "Every application is judged on merit. Name, university, district and gender are hidden from the AI.",
+    "empty": "There are no open positions right now. Please check back soon.",
+    "vacancies": "{count} vacancies",
+    "closes": "Apply by {date}",
+    "location": "Location",
+    "viewJob": "View job: {title}",
+    "process": {
+      "title": "How selection works",
+      "l1": "Level 1: your CV is checked against the published requirements and scored blind by AI.",
+      "l2": "Level 2: three online stages from your phone: a knowledge test, a written situation task and a short voice interview. AI scores Level 1 and Level 2 using the job’s published criteria.",
+      "viva": "Viva: a panel interviews you in person, and people decide at the viva. AI never makes the final choice.",
+      "review": "You can ask for a human review of any automated decision within 7 days.",
+      "feedback": "Everyone who doesn’t move forward gets feedback and a growth plan."
+    },
+    "apply": "Apply now",
+    "back": "All positions",
+    "notFoundTitle": "This position is not open",
+    "notFoundBody": "It may have closed, or the link is wrong."
   }
 }
