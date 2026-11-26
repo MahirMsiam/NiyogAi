@@ -6,6 +6,7 @@ import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import { systemClock, type Clock } from '@/shared/kernel';
 import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
+import { createIdentity, type Identity } from '@/modules/identity';
 
 /** The composition root: the only place long-lived infrastructure and modules are created and wired. */
 export type Container = {
@@ -15,6 +16,7 @@ export type Container = {
   audit: AuditWriter;
   jobs: JobsRuntime;
   notify: Notify;
+  identity: Identity;
 };
 
 function build(): Container {
@@ -38,7 +40,22 @@ function build(): Container {
     }),
   });
   notify.register(jobs);
-  return { pool, db, clock, audit: createAuditWriter(clock), jobs, notify };
+  const identity = createIdentity({
+    db,
+    clock,
+    secret: cfg.BETTER_AUTH_SECRET,
+    baseURL: cfg.APP_URL,
+    dataEncryptionKey: cfg.DATA_ENCRYPTION_KEY,
+    sendOtp: (to, code) =>
+      notify.sendNow({
+        to,
+        template: 'otp',
+        locale: 'bn',
+        data: { code },
+        idempotencyKey: `otp:${to}:${clock.now().getTime()}`,
+      }),
+  });
+  return { pool, db, clock, audit: createAuditWriter(clock), jobs, notify, identity };
 }
 
 // Survives Next dev hot reloads so we never open a second pool or worker.

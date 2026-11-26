@@ -1,0 +1,73 @@
+import { eq, sql } from 'drizzle-orm';
+import { Secret, TOTP } from 'otpauth';
+import type { Db } from '@/shared/db/client';
+import { decrypt, encrypt } from '@/shared/crypto/aead';
+import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
+import { session, staffMfa } from '../infrastructure/schema';
+import type { SessionUser } from './session';
+
+const PERIOD = 30;
+const MAX_FAILURES = 5;
+
+const totp = (secret: string, label = 'staff') =>
+  new TOTP({ issuer: 'Niyog AI', label, algorithm: 'SHA1', digits: 6, period: PERIOD, secret });
+
+export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: string }) {
+  return {
+    /** Starts enrolment. Refused once an authenticator is confirmed: only an admin reset may replace it. */
+    async enrol(userId: string, label?: string): Promise<{ secret: string; uri: string }> {
+      const [existing] = await deps.db.select().from(staffMfa).where(eq(staffMfa.userId, userId));
+      if (existing?.confirmed)
+        throw new DomainError('conflict', 'Authenticator already set up; ask an admin to reset it');
+      const secret = new Secret({ size: 20 }).base32;
+      const secretEnc = encrypt(secret, deps.dataEncryptionKey);
+      await deps.db
+        .insert(staffMfa)
+        .values({ userId, secretEnc, confirmed: false, enrolledAt: deps.clock.now() })
+        .onConflictDoUpdate({
+          target: staffMfa.userId,
+          set: { secretEnc, lastUsedStep: null, enrolledAt: deps.clock.now() },
+        });
+      return { secret, uri: totp(secret, label).toString() };
+    },
+
+    /** Verifies a code for this session; confirms enrolment on first success. Replays and brute force are refused. */
+    async verify(user: SessionUser, code: string): Promise<Result<void>> {
+      const [row] = await deps.db.select().from(staffMfa).where(eq(staffMfa.userId, user.id));
+      if (!row) return err(new DomainError('validation_failed', 'No authenticator set up'));
+      const now = deps.clock.now().getTime();
+      const delta = totp(decrypt(row.secretEnc, deps.dataEncryptionKey)).validate({
+        token: code,
+        timestamp: now,
+        window: 1,
+      });
+      const step = delta === null ? null : Math.floor(now / 1000 / PERIOD) + delta;
+      if (step === null || (row.lastUsedStep !== null && step <= row.lastUsedStep)) {
+        const [s] = await deps.db
+          .update(session)
+          .set({ mfaFailures: sql`${session.mfaFailures} + 1` })
+          .where(eq(session.id, user.sessionId))
+          .returning({ failures: session.mfaFailures });
+        if ((s?.failures ?? MAX_FAILURES) >= MAX_FAILURES)
+          await deps.db.delete(session).where(eq(session.id, user.sessionId));
+        return err(new DomainError('validation_failed', 'Invalid code'));
+      }
+      await deps.db
+        .update(staffMfa)
+        .set({ confirmed: true, lastUsedStep: step })
+        .where(eq(staffMfa.userId, user.id));
+      await deps.db
+        .update(session)
+        .set({ mfaVerifiedAt: deps.clock.now(), mfaFailures: 0 })
+        .where(eq(session.id, user.sessionId));
+      return ok(undefined);
+    },
+
+    /** Admin reset (scripts/admin): removes the authenticator so the user can enrol again. */
+    async reset(userId: string): Promise<void> {
+      await deps.db.delete(staffMfa).where(eq(staffMfa.userId, userId));
+    },
+  };
+}
+
+export type Mfa = ReturnType<typeof createMfa>;

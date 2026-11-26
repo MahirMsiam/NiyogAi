@@ -1,6 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { config as appConfig } from '@/shared/config/config';
 import { buildCsp, isForbiddenCrossOrigin, securityHeaders } from '@/shared/http/security-headers';
+import { createRateLimiter } from '@/shared/http/rate-limit';
+
+const authLimiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
+
+const problem = (status: number, code: string, detail: string, correlationId: string) =>
+  new NextResponse(
+    JSON.stringify({ type: 'about:blank', title: code, status, code, detail, correlationId }),
+    {
+      status,
+      headers: { 'content-type': 'application/problem+json' },
+    },
+  );
 
 export function proxy(request: NextRequest) {
   const cfg = appConfig();
@@ -16,21 +28,23 @@ export function proxy(request: NextRequest) {
     )
   ) {
     return withHeaders(
-      new NextResponse(
-        JSON.stringify({
-          type: 'about:blank',
-          title: 'forbidden',
-          status: 403,
-          code: 'forbidden',
-          detail: 'Cross-origin request refused',
-          correlationId: requestId,
-        }),
-        { status: 403, headers: { 'content-type': 'application/problem+json' } },
-      ),
+      problem(403, 'forbidden', 'Cross-origin request refused', requestId),
       buildCsp('none', dev),
       dev,
       requestId,
     );
+  }
+
+  if (request.nextUrl.pathname.startsWith('/api/auth/')) {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    if (!authLimiter(ip)) {
+      return withHeaders(
+        problem(429, 'rate_limited', 'Too many requests', requestId),
+        buildCsp('none', dev),
+        dev,
+        requestId,
+      );
+    }
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');

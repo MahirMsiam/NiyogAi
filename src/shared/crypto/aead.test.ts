@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { decrypt, encrypt } from './aead';
+
+const key = Buffer.alloc(32, 7).toString('base64');
+
+describe('aead', () => {
+  it('round-trips text', () =>
+    expect(decrypt(encrypt('JBSWY3DPEHPK3PXP', key), key)).toBe('JBSWY3DPEHPK3PXP'));
+  it('uses a fresh IV each time', () => expect(encrypt('x', key)).not.toBe(encrypt('x', key)));
+  it('rejects tampered ciphertext', () => {
+    const c = Buffer.from(encrypt('secret', key), 'base64');
+    c[c.length - 1]! ^= 1;
+    expect(() => decrypt(c.toString('base64'), key)).toThrow();
+  });
+  it('rejects the wrong key', () =>
+    expect(() => decrypt(encrypt('s', key), Buffer.alloc(32, 8).toString('base64'))).toThrow());
+});
