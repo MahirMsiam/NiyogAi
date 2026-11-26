@@ -21,6 +21,7 @@ Option 2.
 - Unhealthy provider: 3 consecutive failures → skip for 60 s.
 - Temperature 0 for scoring; one "repair" retry on invalid JSON, then the item goes to retry/HR.
 - **Data rule (enforced in code):** `AI_DATA_CLASS=synthetic` is required to use any provider flagged `freeTier: true`. With `AI_DATA_CLASS=real`, startup fails unless every configured provider is flagged `approvedForRealData`.
+- **Local models stay within 2 GB of memory** (owner requirement, 2026-11-27). The dev machine (GTX 1650, 4 GB VRAM) must not be exhausted, so the local Ollama option uses a small multilingual model (`qwen3:1.7b`, ≈ 1.4 GB), loads one model at a time, caps context at 4,096 tokens and unloads after 5 minutes idle. Local models are for development and fallback only; scoring quality gates (04 §7) still apply to them.
 - Seed data ships **pre-scored**, so the demo never depends on quota for the seeded 500 applications.
 - A model may be used for a scoring purpose only after it passes the evaluation gates in 04 §7.
 
