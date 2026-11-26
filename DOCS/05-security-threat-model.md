@@ -1,0 +1,114 @@
+# 05 — Security & Threat Model: Niyog AI
+
+| | |
+|---|---|
+| Status | Draft for review |
+| Date | 2026-11-27 |
+| Standards | OWASP ASVS 4.0 Level 2 (target), OWASP Top 10 (2021), OWASP Top 10 for LLM Applications |
+
+## 1. Assets
+
+| Asset | Why it matters |
+|---|---|
+| Candidate PII (name, contact, district, gender, university, CV, voice audio, NID) | Privacy law; harm to candidates if leaked |
+| Scores, decisions, overrides | Fairness thesis; tampering = connection-based hiring |
+| Question bank and answer keys | Leaks make assessments worthless |
+| Above-level knowledge-base documents | The access-level promise |
+| Staff accounts (HR admin, panel) | Can decide outcomes |
+| AI provider keys and quota | Abuse costs the demo its throughput |
+| Audit chain | The proof of integrity |
+
+## 2. Trust boundaries and data flows
+
+1. **Internet → app** (candidates, public, staff browsers): untrusted input everywhere, including file uploads and audio.
+2. **App → AI providers**: data leaves our control; only redacted or synthetic content may cross (ADR-006).
+3. **App → database**: trusted network path over TLS; least-privilege roles.
+4. **Uploaded content → AI prompts**: untrusted text inside a trusted instruction context (prompt-injection boundary).
+5. **CI/CD → hosting**: deploy credentials.
+
+## 3. Threats (STRIDE summary)
+
+| STRIDE | Threat | Main controls |
+|---|---|---|
+| Spoofing | OTP brute force; session theft; staff impersonation | OTP limits, rate limits, HttpOnly/Secure/SameSite cookies, TOTP for staff, session revocation |
+| Tampering | Editing scores or decisions; altering the audit log; manipulating the timer | Human-only transitions in code; hash chain + DB trigger + anchoring; server-side timers |
+| Repudiation | "I didn't approve that offer" | Every decision logged with actor, reason and time in the chain |
+| Information disclosure | IDOR on applications/feedback/files; level leaks in the assistant; answer keys reaching the browser; PII in logs | Ownership policies, retrieval filter, server-only answer keys, log redaction |
+| Denial of service | Upload floods; AI quota exhaustion by bots | Size limits, rate limits, per-user and global AI budgets |
+| Elevation of privilege | Candidate calls staff endpoints; AI or system actor makes a HUMAN transition; a prompt makes the assistant act | RBAC matrix tests; actor-type guards; no write tools |
+
+## 4. Security requirements matrix
+
+Status values: **Planned** (designed, not built), **Implemented**, **Verified**. Everything is **Planned** at this stage.
+
+| # | Threat / control | Applicable | Mitigation | Verification | Status |
+|---|---|---|---|---|---|
+| S01 | SQL injection | Yes | Drizzle parameterised queries only; raw SQL only via tagged `sql` templates; lint rule bans string-built SQL | Semgrep rule; SEC-INJ tests | Planned |
+| S02 | NoSQL injection | N/A | No NoSQL store | — | — |
+| S03 | XSS | Yes | React escaping; no `dangerouslySetInnerHTML` except sanitised Markdown (KB docs, letters) via `rehype-sanitize`; strict nonce CSP | Semgrep; CSP check in E2E; SEC-XSS tests with payloads in CVs, KB docs and chat | Planned |
+| S04 | CSRF | Yes | SameSite=Lax cookies + `Origin` check on all mutating requests | SEC-CSRF test | Planned |
+| S05 | Clickjacking | Yes | `frame-ancestors 'none'` | Header test | Planned |
+| S06 | SSRF | Low | No user-supplied URLs are fetched; provider URLs come from config only | Code review; Semgrep | Planned |
+| S07 | Open redirect | Yes | Post-login redirect allow-list (relative paths only) | SEC-REDIR test | Planned |
+| S08 | Path traversal | Yes | Files addressed by UUID from the DB, never by path | Review; test | Planned |
+| S09 | Command injection | Yes | No shell calls; the text extractor runs as a library in a child process with no shell | Semgrep | Planned |
+| S10 | IDOR / BOLA | Yes | Policy function per use case; IDs of the actor from the session; staff queries scoped by role and assignment | SEC-IDOR suite: every candidate-owned resource accessed by another candidate → 404 | Planned |
+| S11 | Broken function-level authorization | Yes | RBAC per route; human-only transitions | SEC-AUTHZ-MATRIX (endpoint × role) | Planned |
+| S12 | Authentication | Yes | Better Auth email OTP; staff TOTP mandatory; no default/shared accounts | SEC-AUTH tests | Planned |
+| S13 | Brute force / enumeration | Yes | 5 attempts per code; 5 sends/hour/email; per-IP limits; identical responses | SEC-AUTH-BRUTE test | Planned |
+| S14 | Session management | Yes | DB sessions; rotation on sign-in and privilege change; idle and absolute timeouts; sign-out revokes | SEC-SESSION tests | Planned |
+| S15 | Password storage / reset | N/A | Passwordless | — | — |
+| S16 | Cookie flags | Yes | HttpOnly, Secure, SameSite=Lax, `__Host-` prefix | Header test | Planned |
+| S17 | Input validation | Yes | Zod on every API input and env var; length limits on all text | Contract tests | Planned |
+| S18 | Safe errors | Yes | problem+json with no stack traces or SQL; correlation ID only | SEC-ERR test | Planned |
+| S19 | CORS | Yes | No cross-origin API access (no CORS headers) | Header test | Planned |
+| S20 | Security headers / TLS | Yes | HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy (`microphone=(self)`); TLS from the host edge | ZAP baseline on staging; header test | Planned |
+| S21 | File upload | Yes | Extension + magic-byte MIME check (PDF, DOCX, WebM/Opus, JPEG/PNG for documents); size caps; random IDs; stored in DB; served as attachment from authorised endpoints only; parsing in a resource-limited child process | SEC-UPLOAD tests (polyglot, oversize, zip bomb DOCX) | Planned |
+| S22 | Malware scanning | Deferred | Files are never executed or rendered server-side in the demo; ClamAV before real use (ADR-018) | Risk acceptance RA-01 | Planned |
+| S23 | Encryption in transit / at rest | Yes | TLS everywhere; provider at-rest encryption; AES-256-GCM for NID numbers; TOTP secrets encrypted by Better Auth | Config review | Planned |
+| S24 | Secret management | Yes | Env vars from the host's secret store; `.env` git-ignored; `.env.example` with no values; Zod-validated at boot; no secrets in `NEXT_PUBLIC_*` | gitleaks in CI; bundle scan for key patterns | Planned |
+| S25 | Secret rotation | Yes | Documented rotation for each secret (07 §8); AI keys rotated on any suspected leak | Runbook | Planned |
+| S26 | PII minimisation and retention | Yes | Gender optional; PII only in pipeline; retention purge job; audit has no PII | INT-RET-01; TRU-02 test | Planned |
+| S27 | Data to AI providers | Yes | Redaction; `AI_DATA_CLASS` guard; synthetic data only on free tiers | Unit test of the guard; EVAL-REDACT | Planned |
+| S28 | Prompt injection (LLM01) | Yes | 04 §5 | EVAL-INJECT | Planned |
+| S29 | Sensitive info disclosure via the LLM (LLM02/06) | Yes | Retrieval filter; no bank text in prompts; citation post-check | EVAL-LEAK | Planned |
+| S30 | Excessive agency (LLM06/08) | Yes | No write tools; deterministic orchestrator | SEC-AUTHZ + code review | Planned |
+| S31 | Audit tampering | Yes | ADR-009 | INT-AUDIT-TAMPER-01 | Planned |
+| S32 | Assessment cheating | Partial | Server timer; random MCQ draw; answer keys server-only; integrity flags (no auto-penalty) | UNIT-ASM tests | Planned |
+| S33 | Backups | Yes | Encrypted nightly dump (`age`); restore drill | Monthly drill record | Planned |
+| S34 | Least-privilege DB | Yes | `niyog_app` without DDL or audit UPDATE/DELETE | Migration test | Planned |
+| S35 | Container security | Yes | Multi-stage build, non-root user, minimal base, no secrets in layers, read-only filesystem where possible | Trivy image + Dockerfile config scan | Planned |
+| S36 | Dependency vulnerabilities | Yes | Lockfile; Renovate/Dependabot (free); scans | osv-scanner, Trivy | Planned |
+| S37 | Licence compliance | Yes | Allow-list: MIT, Apache-2.0, BSD, ISC, MPL-2.0 (file-level), OFL (fonts); others need approval | Trivy licence scan | Planned |
+| S38 | SBOM | Yes | CycloneDX SBOM per release | Trivy SBOM artifact | Planned |
+| S39 | CI/CD credentials | Yes | Deploy via the host's deploy hook or a scoped token in GitHub encrypted secrets; OIDC where the host supports it | Review | Planned |
+| S40 | Network segmentation | Partial | Local and VM: Postgres not exposed publicly (compose network only); managed DB: IP allow-list where the plan permits, TLS required | Review | Planned |
+| S41 | Audit logging and incident response | Yes | ADR-009, ADR-016; §6 below | Tabletop exercise before the first public demo | Planned |
+
+## 5. Automated security guardrails (CI)
+
+| Check | Tool (free) | When | Blocks? |
+|---|---|---|---|
+| SAST | Semgrep CE (`p/typescript`, `p/react`, `p/nextjs`, `p/owasp-top-ten` + custom rules: raw SQL, `dangerouslySetInnerHTML`, `NEXT_PUBLIC_` secrets) | Every PR | Yes, on ERROR severity |
+| SAST (CodeQL) | N/A: the repo is private on GitHub Free, so CodeQL isn't available; Semgrep covers SAST | — | — |
+| Secret scanning | gitleaks (full history on main, diff on PRs) | Every PR + push | Yes |
+| Dependency / SCA | osv-scanner + `pnpm audit --prod` | Every PR + nightly | Yes, on critical/high with a fix available |
+| Container image | Trivy image scan | On image build | Yes, on critical/high with a fix available |
+| Dockerfile / compose config | Trivy config | Every PR | Yes, on high |
+| Licences | Trivy licence scan against the allow-list | Every PR | Yes, on a disallowed licence |
+| SBOM | Trivy → CycloneDX | Release | Artifact only |
+| Security tests | Vitest SEC-* suites, Playwright authz paths | Every PR | Yes |
+| DAST baseline | OWASP ZAP baseline against staging | Before each demo release | Yes, on high |
+| LLM safety evals | EVAL-INJECT, EVAL-LEAK (fake provider each PR; real model before release) | PR / release | Yes |
+
+**Severity policy.** Critical or high findings in our code, or in a reachable dependency with a fix available: merge and deploy are blocked. Medium: fix within 14 days. Low: backlog. A finding is suppressed only with an entry in `docs/security/risk-acceptances.md` (ID, finding, reason, compensating control, owner, expiry ≤ 90 days). **RA-01:** no malware scanning in the demo (S22). **RA-02:** private repo on GitHub Free, so there's no enforced branch protection or deploy reviewers. Compensating controls: gitleaks on every push, PR-only merge as a team rule, a manual deploy gate, and promoting only staging-tested image digests. Owner: repo owner. Review when the plan changes or a second developer joins.
+
+## 6. Incident response (demo scale)
+
+1. **Detect:** uptime alert, dead-letter/stuck alerts, audit-verify failure, a gitleaks hit, or a report.
+2. **Contain:** rotate the affected secrets (07 §8); revoke all sessions (`pnpm admin:revoke-sessions`); set the app to maintenance mode (`MAINTENANCE=1`) if data exposure is suspected.
+3. **Investigate:** logs by correlation ID; the audit chain; `ai_calls`.
+4. **Recover:** restore from backup if needed (07 runbook R6); verify the audit chain.
+5. **Learn:** a short post-incident note in `docs/incidents/`, with an ADR or test added for the root cause.
+
+Because the demo holds only synthetic data, there is no personal-data breach notification duty. A real deployment must add the employer's notification procedure under the applicable law before go-live.
