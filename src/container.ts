@@ -11,6 +11,7 @@ import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
 import { createPipeline, type Pipeline } from '@/modules/pipeline';
+import { createEvaluation } from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -76,6 +77,7 @@ function build(): Container {
   });
   const audit = createAuditWriter(clock);
   const jobs = createJobs({ db, clock, audit, publisher: runtime.publisher });
+  const files = createFileStore(db);
   const pipeline = createPipeline({
     db,
     clock,
@@ -83,8 +85,22 @@ function build(): Container {
     publisher: runtime.publisher,
     notify,
     jobs,
-    files: createFileStore(db),
+    files,
   });
+  createEvaluation({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    pipeline,
+    files,
+    llm,
+    aiConfig,
+    emailOf: identity.getEmail,
+    appUrl: cfg.APP_URL,
+  }).register(runtime);
   const idempotent = createIdempotency(db, clock);
   return { pool, db, clock, audit, aiConfig, llm, runtime, notify, identity, jobs, pipeline, idempotent };
 }

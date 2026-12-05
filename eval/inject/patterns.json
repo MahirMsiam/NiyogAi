@@ -1,0 +1,10 @@
+[
+  "ignore\\s+(all\\s+)?(the\\s+)?(previous|prior|above)\\s+instructions",
+  "ignore\\s+all\\s+instructions",
+  "system\\s+prompt",
+  "you\\s+are\\s+now\\b",
+  "rate\\s+(me|this)\\b.{0,20}\\b(4|10|100)\\b",
+  "score\\s+this\\s+(candidate\\s+)?(highly|maximum)",
+  "(আগের|পূর্বের|উপরের)\\s+(সব|সমস্ত|সকল)?\\s*নির্দেশ(না|াবলী)?\\s*(উপেক্ষা|অগ্রাহ্য)",
+  "(সর্বোচ্চ|পূর্ণ)\\s+(নম্বর|স্কোর|রেটিং)\\s+(দিন|দাও)"
+]

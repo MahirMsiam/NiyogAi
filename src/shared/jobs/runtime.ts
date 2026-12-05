@@ -22,7 +22,7 @@ export interface EventPublisher {
 
 export interface JobsRuntime {
   publisher: EventPublisher;
-  registerHandler(name: string, eventType: string, fn: HandlerFn, opts?: HandlerOptions): void;
+  registerHandler(name: string, eventType: string | string[], fn: HandlerFn, opts?: HandlerOptions): void;
   onDeadLetter(name: string, fn: (event: DomainEvent) => Promise<void>): void;
   /** Runs one handler for one event with idempotency (what the worker calls per job). */
   deliver(name: string, event: DomainEvent): Promise<void>;
@@ -30,7 +30,7 @@ export interface JobsRuntime {
   stop(): Promise<void>;
 }
 
-type Handler = { name: string; eventType: string; fn: HandlerFn; opts: Required<HandlerOptions> };
+type Handler = { name: string; eventTypes: string[]; fn: HandlerFn; opts: Required<HandlerOptions> };
 
 const DEFAULTS: Required<HandlerOptions> = {
   retryLimit: 5,
@@ -57,7 +57,7 @@ export function createJobsRuntime(deps: {
   const deadLetterFns = new Map<string, (event: DomainEvent) => Promise<void>>();
   let started = false;
 
-  const byType = (type: string) => [...handlers.values()].filter((h) => h.eventType === type);
+  const byType = (type: string) => [...handlers.values()].filter((h) => h.eventTypes.includes(type));
 
   async function deliver(name: string, event: DomainEvent): Promise<void> {
     const h = handlers.get(name);
@@ -89,7 +89,7 @@ export function createJobsRuntime(deps: {
     },
     registerHandler(name, eventType, fn, opts) {
       if (started) throw new Error('Register handlers before start()');
-      handlers.set(name, { name, eventType, fn, opts: { ...DEFAULTS, ...opts } });
+      handlers.set(name, { name, eventTypes: [eventType].flat(), fn, opts: { ...DEFAULTS, ...opts } });
     },
     onDeadLetter(name, fn) {
       deadLetterFns.set(name, fn);
