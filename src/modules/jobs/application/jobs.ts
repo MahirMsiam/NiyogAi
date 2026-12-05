@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, lte, max } from 'drizzle-orm';
+import { and, asc, eq, gt, lte, max } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
@@ -6,7 +6,7 @@ import { withTx } from '@/shared/db/client';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import type { Role } from '@/modules/identity';
-import { validateJobConfig, type JobConfig } from '../domain/config';
+import { invalid, validateJobConfig, type JobConfig } from '../domain/config';
 import { jobConfigVersions, jobPostings, positions } from '../infrastructure/schema';
 
 export type StaffActor = { id: string; role: Role };
@@ -16,13 +16,6 @@ const HR: readonly Role[] = ['hr_admin', 'hr_recruiter'];
 
 const allow = (a: StaffActor, roles: readonly Role[]): Result<void> =>
   roles.includes(a.role) ? ok(undefined) : err(new DomainError('forbidden', 'Not allowed for this role'));
-
-const invalid = (issues: z.core.$ZodIssue[]) =>
-  err(
-    new DomainError('validation_failed', 'Invalid input', {
-      errors: issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
-    }),
-  );
 
 const positionInput = z
   .object({
@@ -84,7 +77,7 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       const a = allow(actor, ADMIN);
       if (!a.ok) return a;
       const p = positionInput.safeParse(input);
-      if (!p.success) return invalid(p.error.issues);
+      if (!p.success) return invalid('Invalid input', p.error.issues);
       return withTx(deps.db, async (tx) => {
         const [row] = await tx.insert(positions).values(p.data).returning({ id: positions.id });
         await deps.audit.append(tx, {
@@ -101,8 +94,13 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       const a = allow(actor, HR);
       if (!a.ok) return a;
       const p = jobInput.safeParse(input);
-      if (!p.success) return invalid(p.error.issues);
+      if (!p.success) return invalid('Invalid input', p.error.issues);
       return withTx(deps.db, async (tx) => {
+        const [position] = await tx
+          .select({ id: positions.id })
+          .from(positions)
+          .where(eq(positions.id, p.data.positionId));
+        if (!position) return err(new DomainError('not_found', 'Position not found'));
         const [row] = await tx
           .insert(jobPostings)
           .values({ ...p.data, createdBy: actor.id })
@@ -249,8 +247,7 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
           titleEn: jobPostings.titleEn,
         })
         .from(jobPostings)
-        .where(and(eq(jobPostings.slug, slug), isOpen(now)))
-        .orderBy(desc(jobPostings.createdAt));
+        .where(and(eq(jobPostings.slug, slug), isOpen(now)));
       return row?.configVersionId ? { ...row, configVersionId: row.configVersionId } : null;
     },
   };

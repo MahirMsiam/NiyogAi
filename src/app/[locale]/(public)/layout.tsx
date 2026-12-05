@@ -15,7 +15,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<'/[
           <Link href={`/${locale}/jobs`} className="text-h3 font-bold text-primary">
             {t('appName')}
           </Link>
-          <LanguageToggle current={locale} path="/jobs" label={t('switchLanguage')} />
+          <LanguageToggle current={locale} label={t('switchLanguage')} />
         </div>
       </header>
       <main id="main" className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">

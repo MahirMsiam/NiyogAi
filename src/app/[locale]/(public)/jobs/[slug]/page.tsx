@@ -27,7 +27,7 @@ export default async function JobDetailPage({ params }: PageProps<'/[locale]/job
         </Link>
         <h1 className="mt-3 text-h1 font-bold">{locale === 'bn' ? job.titleBn : job.titleEn}</h1>
         <p className="mt-1 text-muted-foreground">
-          {job.location} · {t('vacancies', { count: format.number(job.vacancies) })}
+          {job.location} · {t('vacancies', { count: job.vacancies })}
         </p>
         <p className="mt-6 whitespace-pre-line">{locale === 'bn' ? job.descriptionBn : job.descriptionEn}</p>
       </div>

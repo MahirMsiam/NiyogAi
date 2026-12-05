@@ -24,10 +24,10 @@ export function Button({
 }: ComponentProps<'button'> & { variant?: Variant; size?: 'md' | 'sm'; loading?: boolean }) {
   return (
     <button
+      {...rest}
       className={buttonClass(variant, size)}
       aria-busy={loading || undefined}
       disabled={rest.disabled || loading}
-      {...rest}
     >
       {loading ? (
         <span

@@ -30,6 +30,12 @@ test('job detail explains the selection process and AI use', async ({ page }) =>
   await expect(page.getByText(/human review/i)).toBeVisible();
 });
 
+test('switching language on a job stays on that job', async ({ page }) => {
+  await page.goto('/en/jobs/e2e-mio');
+  await page.getByRole('link', { name: 'বাংলা' }).click();
+  await expect(page).toHaveURL(/\/bn\/jobs\/e2e-mio$/);
+});
+
 test('unknown job shows not found', async ({ page }) => {
   const res = await page.goto('/en/jobs/does-not-exist');
   expect(res?.status()).toBe(404);

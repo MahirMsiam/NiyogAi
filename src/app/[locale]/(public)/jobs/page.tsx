@@ -44,7 +44,7 @@ export default async function JobsPage({ params }: PageProps<'/[locale]/jobs'>) 
                     {t('location')}: {j.location}
                   </span>
                 </p>
-                <p className="mt-1 text-body-sm">{t('vacancies', { count: format.number(j.vacancies) })}</p>
+                <p className="mt-1 text-body-sm">{t('vacancies', { count: j.vacancies })}</p>
                 <p className="mt-1 text-body-sm font-medium text-warning">
                   {t('closes', { date: format.dateTime(j.closesAt, { dateStyle: 'medium' }) })}
                 </p>

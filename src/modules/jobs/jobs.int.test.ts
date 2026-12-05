@@ -140,6 +140,22 @@ describe('jobs', () => {
     expect(await code(jobs.publishJob(admin, id))).toBe('conflict');
   });
 
+  it('createJob with an unknown position returns not_found', async () => {
+    const r = await jobs.createJob(recruiter, {
+      positionId: '00000000-0000-4000-8000-00000000dead',
+      slug: 'orphan',
+      titleBn: 'x',
+      titleEn: 'x',
+      descriptionBn: 'x',
+      descriptionEn: 'x',
+      location: 'Dhaka',
+      vacancies: 1,
+      opensAt: new Date('2026-11-01T00:00:00Z'),
+      closesAt: new Date('2026-12-31T00:00:00Z'),
+    });
+    expect(r.ok || r.error.code).toBe('not_found');
+  });
+
   it('position salary band must have min <= max', async () => {
     const r = await jobs.createPosition(admin, {
       titleBn: 'x',

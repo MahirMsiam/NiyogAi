@@ -58,9 +58,13 @@ export const TEMPLATE_DEFAULTS = {
   assessmentWindowDays: 5,
 } as const;
 
+export function invalid(message: string, issues: z.core.$ZodIssue[]) {
+  const errors = issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+  return err(new DomainError('validation_failed', message, { errors }));
+}
+
 export function validateJobConfig(input: unknown): Result<JobConfig> {
   const r = jobConfigSchema.safeParse(input);
   if (r.success) return ok(r.data);
-  const errors = r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
-  return err(new DomainError('validation_failed', 'Invalid job configuration', { errors }));
+  return invalid('Invalid job configuration', r.error.issues);
 }

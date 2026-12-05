@@ -1,11 +1,15 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { Locale } from '@/shared/kernel';
 
 const NAMES: Record<Locale, string> = { bn: 'বাংলা', en: 'English' };
 
-/** Links to the same path in the other language. `path` is the path without the locale prefix. */
-export function LanguageToggle({ current, path, label }: { current: Locale; path: string; label: string }) {
+/** Links to the same page in the other language. */
+export function LanguageToggle({ current, label }: { current: Locale; label: string }) {
   const other: Locale = current === 'bn' ? 'en' : 'bn';
+  const path = usePathname().replace(/^\/(bn|en)(?=\/|$)/, '');
   return (
     <nav aria-label={label}>
       <Link

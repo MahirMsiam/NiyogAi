@@ -41,7 +41,7 @@
     "title": "Open positions",
     "intro": "Every application is judged on merit. Name, university, district and gender are hidden from the AI.",
     "empty": "There are no open positions right now. Please check back soon.",
-    "vacancies": "{count} vacancies",
+    "vacancies": "{count, plural, one {# vacancy} other {# vacancies}}",
     "closes": "Apply by {date}",
     "location": "Location",
     "viewJob": "View job: {title}",
