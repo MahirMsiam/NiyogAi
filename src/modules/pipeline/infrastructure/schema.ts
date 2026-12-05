@@ -34,9 +34,8 @@ export const applications = pipeline.table(
   'applications',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    candidateId: uuid('candidate_id')
-      .notNull()
-      .references(() => candidates.id),
+    // Null once retention has deleted the candidate; the row stays for statistics (03 §C).
+    candidateId: uuid('candidate_id').references(() => candidates.id, { onDelete: 'set null' }),
     jobPostingId: uuid('job_posting_id').notNull(),
     jobConfigVersionId: uuid('job_config_version_id').notNull(),
     status: text('status').$type<ApplicationStatus>().notNull().default('submitted'),

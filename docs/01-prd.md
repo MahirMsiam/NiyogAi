@@ -317,7 +317,7 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 |---|---|---|---|
 | CAR-01..02 | Jobs | E2E-01, UNIT-JOB-* | Planned |
 | APP-01 | Identity | INT-IAM-01..03, SEC-AUTH-* | Planned |
-| APP-02..04 | Pipeline | UNIT-APP-*, INT-APP-01..04 | Planned |
+| APP-02..04 | Pipeline | UNIT-APP-*, INT-APP-01..04 | Verified (server and API; apply screen is Plan 1 Task 12) |
 | DEC-07, TRU-05 | Pipeline / Trust | UNIT-PAUSE-*, INT-PAUSE-01 | Planned |
 | FBK-05 | Evaluation | INT-FBK-* | Planned |
 | APP-05 | Pipeline | E2E-01, SEC-IDOR-01 | Planned |

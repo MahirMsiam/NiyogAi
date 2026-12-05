@@ -119,6 +119,15 @@ describe('INT-APP', () => {
     expect(await verifyChain(t.db)).toMatchObject({ intact: true });
   });
 
+  it('stores the consent version and time (APP-03)', async () => {
+    await applied();
+    const rows = await t.db.execute(
+      sql`SELECT consent_version, consented_at = ${clock.now().toISOString()}::timestamptz AS on_time
+          FROM pipeline.applications`,
+    );
+    expect(rows.rows).toEqual([{ consent_version: 'consent.v1', on_time: true }]);
+  });
+
   it('a second apply returns the existing application and writes nothing new', async () => {
     const id = await applied();
     const again = await apply();
@@ -194,6 +203,33 @@ describe('transitions', () => {
     expect((await decide('Missing required subject')).ok).toBe(true);
     const rows = await t.db.execute(sql`SELECT outcome, is_override, actor_type FROM pipeline.decisions`);
     expect(rows.rows).toEqual([{ outcome: 'decline', is_override: true, actor_type: 'human' }]);
+  });
+});
+
+describe('IAM-03: personal data can be deleted', () => {
+  it('deleting candidates keeps their applications and decisions, unlinked', async () => {
+    const id = await applied();
+    await applied(karim);
+    for (const event of ['start_screening', 'screen_to_review'] as const)
+      await pipeline.transition({ applicationId: id, event, actor: SYSTEM });
+    await pipeline.transition({
+      applicationId: id,
+      event: 'review_decline',
+      actor: hr,
+      reason: 'Missing required subject',
+      decision: { stage: 'screening', outcome: 'decline' },
+    });
+
+    await t.db.execute(sql`DELETE FROM pipeline.candidates`);
+
+    // Two unlinked rows for one job must not collide on the one-application-per-candidate rule.
+    const rows = await t.db.execute(sql`SELECT candidate_id FROM pipeline.applications`);
+    expect(rows.rows).toEqual([{ candidate_id: null }, { candidate_id: null }]);
+    expect(await count('pipeline.decisions')).toBe(1);
+    expect(await pipeline.getApplicationForUser(rahim.id, id)).toBeNull();
+    expect(await verifyChain(t.db)).toMatchObject({ intact: true });
+    const again = await apply();
+    expect(again.ok && again.value.created).toBe(true);
   });
 });
 
