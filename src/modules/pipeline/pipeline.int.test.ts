@@ -15,6 +15,7 @@ import { createPipeline, type Pipeline } from './index';
 let t: TestDb;
 let rt: JobsRuntime;
 let jobs: Jobs;
+let jobId: string;
 let pipeline: Pipeline;
 const clock = fixedClock('2026-11-27T10:00:00.000Z');
 const admin = { id: '00000000-0000-4000-8000-0000000000a1', role: 'hr_admin' as const };
@@ -82,7 +83,8 @@ beforeEach(async () => {
     closesAt: new Date(CLOSES),
   });
   if (!job.ok) throw job.error;
-  await jobs.setJobConfig(admin, job.value.id, {
+  jobId = job.value.id;
+  await jobs.setJobConfig(admin, jobId, {
     eligibility: { minEducationLevel: 'bachelor', allowedSubjects: [], minExperienceYears: 0 },
     screeningRubric: {
       criteria: [
@@ -228,5 +230,39 @@ describe('SEC-IDOR-01', () => {
     const files = await t.db.execute(sql`SELECT mime FROM storage.files`);
     expect(files.rows).toHaveLength(1);
     expect(files.rows[0]!.mime).toContain('wordprocessingml');
+  });
+});
+
+describe('JOB-01: rules lock at the first application', () => {
+  const currentConfig = async () => {
+    const job = await jobs.getJobForApplication('mio', clock.now());
+    return (await jobs.getConfigVersion(job!.configVersionId))!;
+  };
+  const change = async () =>
+    jobs.setJobConfig(admin, jobId, { ...(await currentConfig()), assessmentWindowDays: 9 });
+  const pinned = async () =>
+    (
+      await t.db.execute(sql`SELECT a.job_config_version_id = j.current_config_version_id AS same
+        FROM pipeline.applications a JOIN jobs.job_postings j ON j.id = a.job_posting_id`)
+    ).rows;
+
+  it('allows changes before the first application and refuses them after', async () => {
+    expect((await change()).ok).toBe(true);
+    await applied();
+    const after = await change();
+    expect(after.ok || after.error.code).toBe('conflict');
+    await applied(karim);
+    expect(await pinned()).toEqual([{ same: true }, { same: true }]);
+  });
+
+  it('a change racing the first application never leaves it on outdated rules', async () => {
+    const next = { ...(await currentConfig()), assessmentWindowDays: 9 };
+    await Promise.all([apply(), jobs.setJobConfig(admin, jobId, next)]);
+    expect(await pinned()).toEqual([{ same: true }]);
+  });
+
+  it('a rejected application does not lock the rules', async () => {
+    await apply(rahim, new Date(CLOSES));
+    expect((await change()).ok).toBe(true);
   });
 });

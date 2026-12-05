@@ -4,7 +4,7 @@ import { applicationQueries } from './application/queries';
 import { transition } from './application/transition';
 
 export function createPipeline(
-  deps: Omit<ApplyDeps, 'jobs'> & { jobs: Pick<Jobs, 'getJobForApplication' | 'getJobTitles'> },
+  deps: Omit<ApplyDeps, 'jobs'> & { jobs: Pick<Jobs, 'getJobForApplication' | 'getJobTitles' | 'lockRules'> },
 ) {
   return {
     apply: applyToJob(deps),

@@ -32,6 +32,8 @@ export const jobPostings = jobs.table('job_postings', {
     .notNull()
     .default('draft'),
   currentConfigVersionId: uuid('current_config_version_id'),
+  /** Set by the first application; the configuration cannot change afterwards (PRD JOB-01). */
+  rulesLockedAt: ts('rules_locked_at'),
   version: integer('version').notNull().default(1),
   createdBy: uuid('created_by').notNull(),
   createdAt: ts('created_at').notNull().defaultNow(),

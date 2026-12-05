@@ -22,7 +22,7 @@ export type ApplyDeps = {
   audit: AuditWriter;
   publisher: EventPublisher;
   notify: Notify;
-  jobs: Pick<Jobs, 'getJobForApplication'>;
+  jobs: Pick<Jobs, 'getJobForApplication' | 'lockRules'>;
   files: FileStore;
 };
 
@@ -56,6 +56,8 @@ export const applyToJob =
     if (!cv.ok) return cv;
 
     return withTx(deps.db, async (tx) => {
+      // Re-read under the lock: the version seen above may have been replaced since.
+      const configVersionId = await deps.jobs.lockRules(tx, job.jobPostingId);
       const person = {
         fullName: form.fullName,
         phone: form.phone,
@@ -75,7 +77,7 @@ export const applyToJob =
         .values({
           candidateId: candidate!.id,
           jobPostingId: job.jobPostingId,
-          jobConfigVersionId: job.configVersionId,
+          jobConfigVersionId: configVersionId,
           educationLevel: form.educationLevel,
           subject: form.subject,
           passingYear: form.passingYear,

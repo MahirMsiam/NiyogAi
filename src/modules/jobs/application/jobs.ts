@@ -1,7 +1,7 @@
-import { and, asc, eq, gt, inArray, lte, max } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, lte, max } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AuditWriter } from '@/shared/audit';
-import type { Db } from '@/shared/db/client';
+import type { Db, Tx } from '@/shared/db/client';
 import { withTx } from '@/shared/db/client';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
@@ -117,7 +117,7 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       });
     },
 
-    /** HR admin only. Always inserts a new immutable version and points the job at it. */
+    /** HR admin only, until the first application. Inserts an immutable version and points the job at it. */
     async setJobConfig(
       actor: StaffActor,
       jobId: string,
@@ -129,11 +129,13 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       if (!v.ok) return v;
       return withTx(deps.db, async (tx) => {
         const [job] = await tx
-          .select({ id: jobPostings.id })
+          .select({ rulesLockedAt: jobPostings.rulesLockedAt })
           .from(jobPostings)
           .where(eq(jobPostings.id, jobId))
           .for('update');
         if (!job) return err(new DomainError('not_found', 'Job not found'));
+        if (job.rulesLockedAt)
+          return err(new DomainError('conflict', 'The rules are locked: applications have arrived'));
         const [last] = await tx
           .select({ n: max(jobConfigVersions.versionNo) })
           .from(jobConfigVersions)
@@ -236,6 +238,23 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
         .from(jobPostings)
         .where(inArray(jobPostings.id, ids));
       return new Map(rows.map((r) => [r.id, r]));
+    },
+
+    /**
+     * Locks the job's rules and returns the config version they are locked at. Call it on the
+     * transaction that creates the application. Only the first call takes a row lock, so later
+     * applications to the same job don't queue behind each other.
+     */
+    async lockRules(tx: Tx, jobId: string): Promise<string> {
+      await tx
+        .update(jobPostings)
+        .set({ rulesLockedAt: deps.clock.now() })
+        .where(and(eq(jobPostings.id, jobId), isNull(jobPostings.rulesLockedAt)));
+      const [job] = await tx
+        .select({ configVersionId: jobPostings.currentConfigVersionId })
+        .from(jobPostings)
+        .where(eq(jobPostings.id, jobId));
+      return job!.configVersionId!;
     },
 
     /** A published job that has opened, even if past its deadline: the caller reports "closed". */
