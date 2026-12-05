@@ -1,4 +1,6 @@
 import type { Pool } from 'pg';
+import { buildAiConfig } from '../ai.config';
+import { createGateway, type AiConfig, type LlmPort } from '@/shared/ai';
 import { config } from '@/shared/config/config';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import { createDb, createPool, type Db } from '@/shared/db/client';
@@ -18,6 +20,8 @@ export type Container = {
   db: Db;
   clock: Clock;
   audit: AuditWriter;
+  aiConfig: AiConfig;
+  llm: LlmPort;
   runtime: JobsRuntime;
   notify: Notify;
   identity: Identity;
@@ -32,6 +36,14 @@ function build(): Container {
   const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 5 : 10);
   const db = createDb(pool);
   const clock = systemClock;
+  const aiConfig = buildAiConfig({
+    dataClass: cfg.AI_DATA_CLASS,
+    appEnv: cfg.APP_ENV,
+    keys: cfg,
+    ollamaBaseUrl: cfg.OLLAMA_BASE_URL,
+  });
+  // Throws on AI_DATA_CLASS=real with an unapproved provider, so startup fails (ADR-006).
+  const llm = createGateway({ db, config: aiConfig, clock, keys: cfg });
   const runtime = createJobsRuntime({ db, connectionString: cfg.DATABASE_URL });
   const notify = createNotify({
     db,
@@ -74,7 +86,7 @@ function build(): Container {
     files: createFileStore(db),
   });
   const idempotent = createIdempotency(db, clock);
-  return { pool, db, clock, audit, runtime, notify, identity, jobs, pipeline, idempotent };
+  return { pool, db, clock, audit, aiConfig, llm, runtime, notify, identity, jobs, pipeline, idempotent };
 }
 
 // Survives Next dev hot reloads so we never open a second pool or worker.
