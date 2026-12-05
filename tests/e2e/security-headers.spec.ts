@@ -38,3 +38,8 @@ test('pages also carry the CSP with a nonce', async ({ request }) => {
   expect(res.headers()['content-security-policy']).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
   expect(res.headers()['x-request-id']).toBeTruthy();
 });
+
+test('API paths ending in an extension still go through the proxy', async ({ request }) => {
+  const res = await request.post('/api/v1/file.json', { headers: { origin: 'https://evil.example' } });
+  expect(res.status()).toBe(403);
+});

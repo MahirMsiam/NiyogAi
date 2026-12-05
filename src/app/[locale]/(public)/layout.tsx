@@ -1,10 +1,12 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LanguageToggle } from '@/ui/LanguageToggle';
 import type { Locale } from '@/shared/kernel';
 
 export default async function PublicLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = (await params).locale as Locale;
+  // Segments render in parallel, so each one sets the locale itself before translating.
+  setRequestLocale(locale);
   const t = await getTranslations('common');
   return (
     <>

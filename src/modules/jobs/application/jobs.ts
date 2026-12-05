@@ -166,6 +166,7 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       return withTx(deps.db, async (tx) => {
         const [job] = await tx.select().from(jobPostings).where(eq(jobPostings.id, jobId)).for('update');
         if (!job) return err(new DomainError('not_found', 'Job not found'));
+        if (job.status !== 'draft') return err(new DomainError('conflict', 'Only a draft can be published'));
         if (!job.currentConfigVersionId)
           return err(new DomainError('validation_failed', 'Set the job configuration first'));
         await tx.update(jobPostings).set({ status: 'published' }).where(eq(jobPostings.id, jobId));
@@ -187,12 +188,15 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       const a = allow(actor, HR);
       if (!a.ok) return a;
       return withTx(deps.db, async (tx) => {
-        const [row] = await tx
-          .update(jobPostings)
-          .set({ status: 'closed' })
+        const [job] = await tx
+          .select({ status: jobPostings.status })
+          .from(jobPostings)
           .where(eq(jobPostings.id, jobId))
-          .returning({ id: jobPostings.id });
-        if (!row) return err(new DomainError('not_found', 'Job not found'));
+          .for('update');
+        if (!job) return err(new DomainError('not_found', 'Job not found'));
+        if (job.status !== 'published')
+          return err(new DomainError('conflict', 'Only a published job can be closed'));
+        await tx.update(jobPostings).set({ status: 'closed' }).where(eq(jobPostings.id, jobId));
         await deps.audit.append(tx, {
           actor: actorOf(actor),
           action: 'job.closed',

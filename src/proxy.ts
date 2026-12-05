@@ -77,5 +77,9 @@ function withHeaders(res: NextResponse, csp: string, dev: boolean, requestId: st
 
 export const config = {
   // Skip Next internals and files with an extension (static assets); everything else gets headers.
-  matcher: [{ source: '/((?!_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)' }],
+  // API routes are listed separately so a path like /api/x.pdf cannot skip the origin check.
+  matcher: [
+    { source: '/((?!_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)' },
+    { source: '/api/:path*' },
+  ],
 };

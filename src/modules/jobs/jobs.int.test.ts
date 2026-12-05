@@ -126,6 +126,20 @@ describe('jobs', () => {
     expect(forApply).toMatchObject({ jobPostingId: id, configVersionId: v.ok ? v.value.id : '' });
   });
 
+  it('only a draft can be published and only a published job can be closed', async () => {
+    const id = await draftJob();
+    await jobs.setJobConfig(admin, id, config);
+    const code = async (p: ReturnType<Jobs['publishJob']>) => {
+      const r = await p;
+      return r.ok ? 'ok' : r.error.code;
+    };
+    expect(await code(jobs.closeJob(admin, id))).toBe('conflict');
+    expect(await code(jobs.publishJob(admin, id))).toBe('ok');
+    expect(await code(jobs.publishJob(admin, id))).toBe('conflict');
+    expect(await code(jobs.closeJob(admin, id))).toBe('ok');
+    expect(await code(jobs.publishJob(admin, id))).toBe('conflict');
+  });
+
   it('position salary band must have min <= max', async () => {
     const r = await jobs.createPosition(admin, {
       titleBn: 'x',

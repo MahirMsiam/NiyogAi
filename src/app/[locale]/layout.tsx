@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { Noto_Sans_Bengali } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isLocale } from '@/shared/i18n/request';
-import { LOCALES } from '@/shared/kernel';
 import '../globals.css';
 
 // Self-hosted at build time by next/font: no runtime request to a font CDN (02 §2.2).
@@ -14,8 +14,6 @@ const noto = Noto_Sans_Bengali({
   variable: '--font-bengali',
   display: 'swap',
 });
-
-export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
 
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
   const { locale } = await params;
@@ -27,6 +25,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
+  // Render per request: job lists must be current, and the CSP nonce only exists for a real request.
+  await connection();
   const t = await getTranslations('common');
   return (
     <html lang={locale} className={noto.variable}>
