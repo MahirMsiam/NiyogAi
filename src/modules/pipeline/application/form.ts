@@ -1,0 +1,93 @@
+import { z } from 'zod';
+import { EDUCATION_LEVELS } from '@/modules/jobs';
+import type { Locale } from '@/shared/kernel';
+
+export const DISTRICTS = [
+  'Bagerhat',
+  'Bandarban',
+  'Barguna',
+  'Barishal',
+  'Bhola',
+  'Bogura',
+  'Brahmanbaria',
+  'Chandpur',
+  'Chapai Nawabganj',
+  'Chattogram',
+  'Chuadanga',
+  "Cox's Bazar",
+  'Cumilla',
+  'Dhaka',
+  'Dinajpur',
+  'Faridpur',
+  'Feni',
+  'Gaibandha',
+  'Gazipur',
+  'Gopalganj',
+  'Habiganj',
+  'Jamalpur',
+  'Jashore',
+  'Jhalokati',
+  'Jhenaidah',
+  'Joypurhat',
+  'Khagrachhari',
+  'Khulna',
+  'Kishoreganj',
+  'Kurigram',
+  'Kushtia',
+  'Lakshmipur',
+  'Lalmonirhat',
+  'Madaripur',
+  'Magura',
+  'Manikganj',
+  'Meherpur',
+  'Moulvibazar',
+  'Munshiganj',
+  'Mymensingh',
+  'Naogaon',
+  'Narail',
+  'Narayanganj',
+  'Narsingdi',
+  'Natore',
+  'Netrokona',
+  'Nilphamari',
+  'Noakhali',
+  'Pabna',
+  'Panchagarh',
+  'Patuakhali',
+  'Pirojpur',
+  'Rajbari',
+  'Rajshahi',
+  'Rangamati',
+  'Rangpur',
+  'Satkhira',
+  'Shariatpur',
+  'Sherpur',
+  'Sirajganj',
+  'Sunamganj',
+  'Sylhet',
+  'Tangail',
+  'Thakurgaon',
+] as const;
+
+/** Every consent text a candidate can have agreed to; add a new one when the wording changes. */
+export const CONSENT_VERSIONS = ['consent.v1'] as const;
+
+const text = (min: number, max: number) => z.string().trim().min(min).max(max);
+
+export const applicationForm = (now: Date) =>
+  z.object({
+    educationLevel: z.enum(EDUCATION_LEVELS),
+    subject: text(1, 100),
+    passingYear: z.number().int().min(1980).max(now.getUTCFullYear()),
+    experienceYears: z.number().min(0).max(50),
+    dateOfBirth: z.iso.date().optional(),
+    district: z.enum(DISTRICTS),
+    gender: z.enum(['female', 'male', 'other', 'prefer_not']).optional(),
+    university: text(1, 150),
+    phone: z.string().regex(/^(\+?88)?01[3-9]\d{8}$/),
+    fullName: text(2, 100),
+    preferredLocale: z.enum(['bn', 'en'] satisfies Locale[]),
+    consentVersion: z.enum(CONSENT_VERSIONS),
+  });
+
+export type ApplicationForm = z.infer<ReturnType<typeof applicationForm>>;

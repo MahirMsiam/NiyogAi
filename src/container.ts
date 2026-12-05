@@ -8,6 +8,9 @@ import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
+import { createPipeline, type Pipeline } from '@/modules/pipeline';
+import { createIdempotency } from '@/shared/http/idempotency';
+import { createFileStore } from '@/shared/storage';
 
 /** The composition root: the only place long-lived infrastructure and modules are created and wired. */
 export type Container = {
@@ -19,6 +22,8 @@ export type Container = {
   notify: Notify;
   identity: Identity;
   jobs: Jobs;
+  pipeline: Pipeline;
+  idempotent: ReturnType<typeof createIdempotency>;
 };
 
 function build(): Container {
@@ -59,7 +64,17 @@ function build(): Container {
   });
   const audit = createAuditWriter(clock);
   const jobs = createJobs({ db, clock, audit, publisher: runtime.publisher });
-  return { pool, db, clock, audit, runtime, notify, identity, jobs };
+  const pipeline = createPipeline({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    files: createFileStore(db),
+  });
+  const idempotent = createIdempotency(db, clock);
+  return { pool, db, clock, audit, runtime, notify, identity, jobs, pipeline, idempotent };
 }
 
 // Survives Next dev hot reloads so we never open a second pool or worker.

@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, lte, max } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, lte, max } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
@@ -228,6 +228,17 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       return row?.config ?? null;
     },
 
+    /** Titles for any job, open or not, in one query. */
+    async getJobTitles(ids: string[]): Promise<Map<string, { titleBn: string; titleEn: string }>> {
+      if (ids.length === 0) return new Map();
+      const rows = await deps.db
+        .select({ id: jobPostings.id, titleBn: jobPostings.titleBn, titleEn: jobPostings.titleEn })
+        .from(jobPostings)
+        .where(inArray(jobPostings.id, ids));
+      return new Map(rows.map((r) => [r.id, r]));
+    },
+
+    /** A published job that has opened, even if past its deadline: the caller reports "closed". */
     async getJobForApplication(
       slug: string,
       now: Date,
@@ -247,7 +258,9 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
           titleEn: jobPostings.titleEn,
         })
         .from(jobPostings)
-        .where(and(eq(jobPostings.slug, slug), isOpen(now)));
+        .where(
+          and(eq(jobPostings.slug, slug), eq(jobPostings.status, 'published'), lte(jobPostings.opensAt, now)),
+        );
       return row?.configVersionId ? { ...row, configVersionId: row.configVersionId } : null;
     },
   };

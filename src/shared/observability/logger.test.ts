@@ -31,6 +31,21 @@ describe('logger', () => {
     expect(lines.join('')).not.toMatch(/Bearer abc|s=1/);
   });
 
+  it('keeps query parameters and row values out of logged database errors', () => {
+    const { lines, stream } = capture();
+    const message = 'Failed query: insert into candidates values ($1, $2)\nparams: Rahim Uddin,01712345678';
+    const cause = Object.assign(new Error('violates check constraint'), {
+      detail: 'Failing row contains (Rahim Uddin).',
+    });
+    const err = Object.assign(new Error(message, { cause }), { params: ['Rahim Uddin', '01712345678'] });
+    createLogger(stream).error({ err }, 'unhandled route error');
+    const out = lines.join('');
+    expect(out).not.toMatch(/Rahim|01712345678/);
+    expect(out).toContain('Failed query: insert into candidates');
+    expect(out).toContain('violates check constraint');
+    expect(out).toContain('logger.test.ts');
+  });
+
   it('adds the correlation id from the request context', () => {
     const { lines, stream } = capture();
     const log = createLogger(stream);
