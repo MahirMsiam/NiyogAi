@@ -1,0 +1,14 @@
+title = "niyog-ai gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Non-secret placeholders and generated output"
+paths = [
+  '''pnpm-lock\.yaml$''',
+  '''\.env\.example$''',
+  '''^\.next/''',
+  '''^coverage/''',
+  '''^playwright-report/''',
+]

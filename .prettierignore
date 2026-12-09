@@ -5,3 +5,4 @@ coverage
 docs/**/*.md
 DOCS
 AGENTS.md
+drizzle/meta

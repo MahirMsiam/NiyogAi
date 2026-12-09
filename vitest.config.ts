@@ -4,6 +4,12 @@ import path from 'node:path';
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/modules/**/{domain,application}/**/*.ts'],
+      exclude: ['**/*.test.ts', '**/*.int.test.ts', '**/index.ts'],
+      thresholds: { lines: 80, branches: 70 },
+    },
     projects: [
       {
         extends: true,
