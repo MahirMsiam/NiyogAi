@@ -24,6 +24,7 @@ export function FileUpload({
   maxBytes,
   accept = '.pdf,.docx',
   labels,
+  progress = null,
   onChange,
 }: {
   id: string;
@@ -32,28 +33,63 @@ export function FileUpload({
   error?: string;
   maxBytes: number;
   accept?: string;
-  labels: { selected: (name: string, kb: number) => string; remove: string };
+  labels: {
+    selected: (name: string, kb: number) => string;
+    remove: string;
+    drop: string;
+    progress: string;
+  };
+  /** 0-100 while uploading, null otherwise. */
+  progress?: number | null;
   onChange: (file: File | null) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [over, setOver] = useState(false);
+  const pick = (f: File | null) => {
+    setFile(f);
+    onChange(f);
+  };
   return (
     <Field id={id} label={label} helper={helper} error={error}>
-      <input
-        ref={input}
-        id={id}
-        name={id}
-        type="file"
-        accept={accept}
-        className={`${controlClass} py-2`}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy({ id, helper, error })}
-        onChange={(e) => {
-          const f = e.target.files?.[0] ?? null;
-          setFile(f);
-          onChange(f);
+      {/* The native input is the keyboard and screen reader path; the drop zone only adds a pointer shortcut. */}
+      <div
+        className={`rounded-md border-2 border-dashed p-3 ${over ? 'border-primary' : 'border-border-strong'}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
         }}
-      />
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          const f = e.dataTransfer.files[0];
+          if (f && input.current) {
+            input.current.files = e.dataTransfer.files;
+            pick(f);
+          }
+        }}
+      >
+        <p className="mb-2 text-body-sm text-muted-foreground">{labels.drop}</p>
+        <input
+          ref={input}
+          id={id}
+          name={id}
+          type="file"
+          accept={accept}
+          className={`${controlClass} py-2`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy({ id, helper, error })}
+          onChange={(e) => pick(e.target.files?.[0] ?? null)}
+        />
+      </div>
+      {progress !== null ? (
+        <label className="flex items-center gap-3 text-body-sm">
+          {labels.progress}
+          <progress max={100} value={progress} className="h-3 flex-1" />
+          <span aria-hidden="true">{progress}%</span>
+        </label>
+      ) : null}
       {file ? (
         <p className="flex flex-wrap items-center gap-3 text-body-sm" data-max={maxBytes}>
           <span>{labels.selected(file.name, Math.ceil(file.size / 1024))}</span>

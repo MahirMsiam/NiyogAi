@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button';
 import { FileUpload, cvProblem } from '@/ui/FileUpload';
 import { FormErrorSummary } from '@/ui/FormErrorSummary';
 import { Input } from '@/ui/Input';
+import { sendWithProgress } from '@/ui/send-with-progress';
 import { Select } from '@/ui/Select';
 
 const CONSENT_VERSION = 'consent.v1';
@@ -37,6 +38,7 @@ export function ApplyForm({ slug, locale, districts, educationLevels, maxCvBytes
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const cv = useRef<File | null>(null);
   // One key per form instance: a double click or a retry after a dropped connection is the same application.
   const key = useRef<string>(null);
@@ -81,15 +83,13 @@ export function ApplyForm({ slug, locale, districts, educationLevels, maxCvBytes
     key.current ??= crypto.randomUUID();
     setBusy(true);
     try {
-      const res = await fetch('/api/v1/applications', {
-        method: 'POST',
+      setProgress(0);
+      const res = await sendWithProgress('POST', '/api/v1/applications', body, {
         headers: { 'idempotency-key': key.current },
-        body,
+        onProgress: setProgress,
       });
       if (res.ok) return router.push(nextHref);
-      const problem = (await res.json().catch(() => ({}))) as {
-        errors?: { path: string; message: string }[];
-      };
+      const problem = res.json as { errors?: { path: string; message: string }[] };
       const server: Record<string, string> = {};
       for (const { path } of problem.errors ?? []) {
         const id = path === 'cv' ? 'cv' : (FIELDS as readonly string[]).includes(path) ? path : '';
@@ -107,6 +107,7 @@ export function ApplyForm({ slug, locale, districts, educationLevels, maxCvBytes
       setFormError(t('errorGeneric'));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -188,7 +189,13 @@ export function ApplyForm({ slug, locale, districts, educationLevels, maxCvBytes
           helper={t('cvHint')}
           error={errors.cv}
           maxBytes={maxCvBytes}
-          labels={{ selected: (name, kb) => t('cvSelected', { name, size: kb }), remove: t('cvRemove') }}
+          progress={progress}
+          labels={{
+            selected: (name, kb) => t('cvSelected', { name, size: kb }),
+            remove: t('cvRemove'),
+            drop: t('cvDrop'),
+            progress: t('cvProgress'),
+          }}
           onChange={(f) => (cv.current = f)}
         />
       </fieldset>

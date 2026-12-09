@@ -197,6 +197,7 @@ describe('INT-STAFF-ROUTES', () => {
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(JSON.parse(text).data).toHaveLength(1);
+    expect(JSON.parse(text).data[0]).toMatchObject({ jobTitleEn: 'Officer' });
     for (const pii of [
       FORM.fullName,
       'Rahim',

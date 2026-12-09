@@ -6,3 +6,5 @@ docs/**/*.md
 DOCS
 AGENTS.md
 drizzle/meta
+playwright-report
+test-results

@@ -28,6 +28,7 @@ export type { TransitionEvent } from './domain/transitions';
 export {
   staffQueue,
   candidateCode,
+  isUuid,
   type BlindQueueItem,
   type BlindReview,
   type ReviewDecision,

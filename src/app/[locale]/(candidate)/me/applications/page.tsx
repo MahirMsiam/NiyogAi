@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { getContainer } from '@/container';
 import { isStaff } from '@/modules/identity';
+import { MAX_CV_BYTES } from '@/modules/pipeline';
 import type { Locale } from '@/shared/kernel';
 import { ButtonLink } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -9,6 +10,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { Stepper, type StepState } from '@/ui/Stepper';
 import { currentUser } from '../../../_session';
+import { ReuploadCv } from './ReuploadCv';
 import { STATUS_VIEW, STOPPED } from './status-view';
 
 const STEPS = ['applied', 'screening', 'assessment', 'viva', 'offer', 'onboarding'] as const;
@@ -61,6 +63,11 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
                   {t('updated', { date: format.dateTime(a.statusChangedAt, { dateStyle: 'medium' }) })}
                 </p>
                 {a.nextStep !== 'none' ? <p className="mt-3">{t(`next.${a.nextStep}`)}</p> : null}
+                <ReuploadCv
+                  applicationId={a.id}
+                  maxCvBytes={MAX_CV_BYTES}
+                  active={a.status === 'needs_text_cv'}
+                />
                 <div className="mt-4">
                   <Stepper
                     label={t('progress', { title })}

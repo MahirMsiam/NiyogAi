@@ -28,7 +28,8 @@ export type ScreeningReader = (applicationId: string) => Promise<ScreeningView |
 export type BlindQueueItem = {
   applicationId: string;
   candidateCode: string;
-  jobTitle: string;
+  jobTitleBn: string;
+  jobTitleEn: string;
   status: 'screen_review';
   aiBand: Band | null;
   fitScore: number | null;
@@ -43,7 +44,14 @@ export type BlindReview = {
   version: number;
   redactedCv: string;
   eligibility: { eligible: boolean; failed: string[] };
-  criteria: { id: string; label: string; rating: number; evidence: string[]; reason: string }[];
+  criteria: {
+    id: string;
+    labelBn: string;
+    labelEn: string;
+    rating: number;
+    evidence: string[];
+    reason: string;
+  }[];
   fitScore: number | null;
   aiBand: Band | null;
   injectionFlag: boolean;
@@ -69,7 +77,7 @@ type Deps = {
 };
 
 const REVIEWERS = ['hr_recruiter', 'hr_admin'] as const;
-const isUuid = (v: string) => z.uuid().safeParse(v).success;
+export const isUuid = (v: string) => z.uuid().safeParse(v).success;
 const MAX_LIMIT = 100;
 
 export const candidateCode = (applicationId: string) =>
@@ -94,13 +102,17 @@ const toEligibility = (raw: unknown): BlindReview['eligibility'] => {
   return { eligible: e.eligible === true, failed };
 };
 
-function toCriteria(raw: unknown, labels: Map<string, string>): BlindReview['criteria'] {
+function toCriteria(
+  raw: unknown,
+  labels: Map<string, { labelBn: string; labelEn: string }>,
+): BlindReview['criteria'] {
   if (!Array.isArray(raw)) return [];
   return raw.map((c: { id?: unknown; rating?: unknown; evidence?: unknown; reason?: unknown }) => {
     const id = String(c.id);
     return {
       id,
-      label: labels.get(id) ?? id,
+      labelBn: labels.get(id)?.labelBn ?? id,
+      labelEn: labels.get(id)?.labelEn ?? id,
       rating: Number(c.rating),
       evidence: Array.isArray(c.evidence) ? c.evidence.map(String) : [],
       reason: String(c.reason ?? ''),
@@ -156,7 +168,8 @@ export function staffQueue(deps: Deps) {
       data.push({
         applicationId: r.id,
         candidateCode: candidateCode(r.id),
-        jobTitle: titles.get(r.jobPostingId)?.titleEn ?? '',
+        jobTitleBn: titles.get(r.jobPostingId)?.titleBn ?? '',
+        jobTitleEn: titles.get(r.jobPostingId)?.titleEn ?? '',
         status: 'screen_review',
         aiBand: s?.aiBand ?? null,
         fitScore: s?.fitScore ?? null,
@@ -170,6 +183,28 @@ export function staffQueue(deps: Deps) {
       data,
       nextCursor: rows.length > limit && last ? encode(last.changedAt, last.id) : null,
     });
+  }
+
+  /** Jobs that currently have items waiting, for the queue's job filter. */
+  async function listReviewJobs(
+    user: SessionUser,
+  ): Promise<Result<{ id: string; titleBn: string; titleEn: string }[]>> {
+    const allowed = reviewer(user);
+    if (!allowed.ok) return allowed;
+    const rows = await deps.db
+      .selectDistinct({ id: applications.jobPostingId })
+      .from(applications)
+      .where(eq(applications.status, 'screen_review'));
+    const titles = await deps.jobs.getJobTitles(rows.map((r) => r.id));
+    return ok(
+      rows
+        .map((r) => ({
+          id: r.id,
+          titleBn: titles.get(r.id)?.titleBn ?? '',
+          titleEn: titles.get(r.id)?.titleEn ?? '',
+        }))
+        .sort((a, b) => a.titleEn.localeCompare(b.titleEn)),
+    );
   }
 
   async function getBlindReview(user: SessionUser, applicationId: string): Promise<Result<BlindReview>> {
@@ -188,7 +223,7 @@ export function staffQueue(deps: Deps) {
     if (!app || app.status !== 'screen_review') return notFound;
     const s = await deps.screening(applicationId);
     const rules = await deps.jobs.getConfigVersion(app.configVersionId);
-    const labels = new Map((rules?.screeningRubric.criteria ?? []).map((c) => [c.id, c.labelEn]));
+    const labels = new Map((rules?.screeningRubric.criteria ?? []).map((c) => [c.id, c]));
     return ok({
       applicationId,
       candidateCode: candidateCode(applicationId),
@@ -267,5 +302,5 @@ export function staffQueue(deps: Deps) {
     }
   }
 
-  return { listReviewQueue, getBlindReview, decideReview };
+  return { listReviewQueue, listReviewJobs, getBlindReview, decideReview };
 }

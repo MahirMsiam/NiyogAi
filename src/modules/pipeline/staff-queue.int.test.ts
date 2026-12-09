@@ -18,6 +18,8 @@ let rt: JobsRuntime;
 let pipeline: Pipeline;
 let queue: ReturnType<typeof staffQueue>;
 let appId: string;
+let jobId: string;
+let idleJobId: string;
 const clock = fixedClock('2026-11-27T10:00:00.000Z');
 const admin = { id: '00000000-0000-4000-8000-0000000000a1', role: 'hr_admin' as const };
 const staff = (role: string): SessionUser =>
@@ -75,29 +77,37 @@ beforeAll(async () => {
     salaryMax: 2,
   });
   if (!pos.ok) throw pos.error;
-  const job = await jobs.createJob(admin, {
-    positionId: pos.value.id,
-    slug: 'mio',
-    titleBn: 'পদ',
-    titleEn: 'Officer',
-    descriptionBn: 'x',
-    descriptionEn: 'x',
-    location: 'Dhaka',
-    vacancies: 1,
-    opensAt: new Date('2026-11-01T00:00:00Z'),
-    closesAt: new Date('2026-12-31T18:00:00Z'),
-  });
-  if (!job.ok) throw job.error;
-  await jobs.setJobConfig(admin, job.value.id, {
-    eligibility: { minEducationLevel: 'bachelor', allowedSubjects: [], minExperienceYears: 0 },
-    screeningRubric: {
-      criteria: [
-        { id: 'k', labelBn: 'a', labelEn: 'Skills', weight: 100, descriptors: { 0: 'a', 2: 'b', 4: 'c' } },
-      ],
-    },
-    ...TEMPLATE_DEFAULTS,
-  });
-  await jobs.publishJob(admin, job.value.id);
+  // The second job never gets a screen_review item: it must not appear in the filter list.
+  for (const [slug, titleEn] of [
+    ['mio', 'Officer'],
+    ['idle', 'Idle Officer'],
+  ] as const) {
+    const job = await jobs.createJob(admin, {
+      positionId: pos.value.id,
+      slug,
+      titleBn: 'পদ',
+      titleEn,
+      descriptionBn: 'x',
+      descriptionEn: 'x',
+      location: 'Dhaka',
+      vacancies: 1,
+      opensAt: new Date('2026-11-01T00:00:00Z'),
+      closesAt: new Date('2026-12-31T18:00:00Z'),
+    });
+    if (!job.ok) throw job.error;
+    if (slug === 'mio') jobId = job.value.id;
+    else idleJobId = job.value.id;
+    await jobs.setJobConfig(admin, job.value.id, {
+      eligibility: { minEducationLevel: 'bachelor', allowedSubjects: [], minExperienceYears: 0 },
+      screeningRubric: {
+        criteria: [
+          { id: 'k', labelBn: 'a', labelEn: 'Skills', weight: 100, descriptors: { 0: 'a', 2: 'b', 4: 'c' } },
+        ],
+      },
+      ...TEMPLATE_DEFAULTS,
+    });
+    await jobs.publishJob(admin, job.value.id);
+  }
 });
 afterAll(async () => {
   await rt?.stop();
@@ -120,6 +130,15 @@ beforeEach(async () => {
   });
   if (!r.ok) throw r.error;
   appId = r.value.applicationId;
+  // An application on the idle job that stays out of screen_review: the status filter must exclude it.
+  const idle = await pipeline.apply({
+    user: rahim,
+    jobSlug: 'idle',
+    form: FORM,
+    cv: { bytes: PDF, fileName: 'cv.pdf' },
+    now: clock.now(),
+  });
+  if (!idle.ok) throw idle.error;
   await pipeline.transition({ applicationId: appId, event: 'start_screening', actor: SYSTEM });
   await pipeline.transition({ applicationId: appId, event: 'screen_to_review', actor: SYSTEM });
   await t.db.insert(screenings).values({
@@ -166,7 +185,34 @@ describe('INT-STAFF-QUEUE', () => {
       candidateCode: expect.stringMatching(/^C-[0-9A-F]{4}$/),
       reason: 'borderline',
     });
-    expect(r.ok && r.value.criteria[0]).toMatchObject({ label: 'Skills', rating: 3 });
+    expect(r.ok && r.value.criteria[0]).toMatchObject({ labelEn: 'Skills', labelBn: 'a', rating: 3 });
+    expect(q.ok && q.value.data[0]).toMatchObject({ jobTitleEn: 'Officer', jobTitleBn: 'পদ' });
+    // Exact key allow-list: nothing new can reach the blind DTO unnoticed.
+    expect(Object.keys(q.ok ? q.value.data[0]! : {}).sort()).toEqual(
+      [
+        'aiBand',
+        'applicationId',
+        'candidateCode',
+        'fitScore',
+        'jobTitleBn',
+        'jobTitleEn',
+        'reason',
+        'status',
+        'submittedAt',
+        'version',
+      ].sort(),
+    );
+    expect(Object.keys(r.ok ? r.value.criteria[0]! : {}).sort()).toEqual(
+      ['evidence', 'id', 'labelBn', 'labelEn', 'rating', 'reason'].sort(),
+    );
+  });
+
+  it('lists the jobs that have review items, titles in both languages', async () => {
+    const j = await queue.listReviewJobs(recruiter);
+    expect(j.ok && j.value).toEqual([{ id: jobId, titleBn: 'পদ', titleEn: 'Officer' }]);
+    expect(j.ok && j.value.map((x) => x.id)).not.toContain(idleJobId);
+    const denied = await queue.listReviewJobs(staff('panel'));
+    expect(denied.ok || denied.error.code).toBe('forbidden');
   });
 
   it('recruiter decision with a 5-character reason is rejected', async () => {
@@ -199,6 +245,13 @@ describe('INT-STAFF-QUEUE', () => {
     await decide();
     const r = await queue.getBlindReview(recruiter, appId);
     expect(r.ok || r.error.code).toBe('not_found');
+  });
+
+  it('a valid jobId narrows the queue to that job', async () => {
+    const mine = await queue.listReviewQueue(recruiter, { jobId });
+    expect(mine.ok && mine.value.data.map((d) => d.applicationId)).toEqual([appId]);
+    const idle = await queue.listReviewQueue(recruiter, { jobId: idleJobId });
+    expect(idle.ok && idle.value.data).toEqual([]);
   });
 
   it('a NaN limit is bounded, not an unbounded query', async () => {

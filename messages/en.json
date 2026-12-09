@@ -116,6 +116,8 @@
     "cvHint": "PDF or Word (.docx), up to 5 MB. It must contain real text, not a scan.",
     "cvSelected": "{name} ({size} KB)",
     "cvRemove": "Remove file",
+    "cvDrop": "Drag your CV here, or use the file chooser below.",
+    "cvProgress": "Uploading",
     "cvTypeError": "Upload a PDF or a Word (.docx) file.",
     "cvSizeError": "The file is larger than 5 MB.",
     "cvRequired": "Choose your CV file.",
@@ -152,6 +154,14 @@
       "viva": "Viva",
       "offer": "Offer",
       "onboarding": "Onboarding"
+    },
+    "reupload": {
+      "label": "New CV file",
+      "submit": "Upload CV",
+      "submitting": "Uploading…",
+      "success": "CV received. We are checking it now.",
+      "errorRejected": "We could not use this file. Upload a PDF or Word file that contains real text, not a scan.",
+      "errorGeneric": "The CV could not be uploaded. Please try again."
     },
     "stepState": {
       "done": "done",
@@ -208,6 +218,9 @@
         "text_deadline": "CV text not provided in time"
       },
       "more": "Next page",
+      "filterJob": "Position",
+      "allJobs": "All positions",
+      "filter": "Filter",
       "forbidden": "Your role cannot review applications."
     },
     "review": {

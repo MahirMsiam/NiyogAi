@@ -64,7 +64,7 @@ export default async function ReviewPage({ params }: PageProps<'/[locale]/staff/
                 labels={{ evidence: t('evidence'), noEvidence: t('noEvidence') }}
                 items={r.criteria.map((c) => ({
                   id: c.id,
-                  label: c.label,
+                  label: locale === 'bn' ? c.labelBn : c.labelEn,
                   ratingText: `${format.number(c.rating)} / ${format.number(4)}`,
                   percent: (c.rating / 4) * 100,
                   evidence: c.evidence,
