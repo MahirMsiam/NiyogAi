@@ -3,7 +3,7 @@ import { config as appConfig } from '@/shared/config/config';
 import { buildCsp, isForbiddenCrossOrigin, securityHeaders } from '@/shared/http/security-headers';
 import { createRateLimiter } from '@/shared/http/rate-limit';
 
-const authLimiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
+let authLimiter: ReturnType<typeof createRateLimiter> | undefined;
 
 const problem = (status: number, code: string, detail: string, correlationId: string) =>
   new NextResponse(
@@ -37,6 +37,7 @@ export function proxy(request: NextRequest) {
 
   if (request.nextUrl.pathname.startsWith('/api/auth/')) {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    authLimiter ??= createRateLimiter({ limit: cfg.AUTH_RATE_LIMIT_PER_MIN, windowMs: 60_000 });
     if (!authLimiter(ip)) {
       return withHeaders(
         problem(429, 'rate_limited', 'Too many requests', requestId),

@@ -1,0 +1,6 @@
+# Replaces Semgrep's default ignores, which skip tests/ and would hide the rule fixtures in tests/semgrep.
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/

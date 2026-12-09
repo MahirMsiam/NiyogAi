@@ -31,6 +31,8 @@ const schema = z
     AI_DATA_CLASS: z.enum(['synthetic', 'real']),
     /** Canned AI replies for local and E2E runs; refused outside dev and test. */
     AI_FAKE: bool,
+    /** Per-IP auth requests per minute; only dev and test may change the default of 20 (E2E signs in many times from one IP). */
+    AUTH_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(10_000).default(20),
     GROQ_API_KEY: optionalString,
     GEMINI_API_KEY: optionalString,
     OPENROUTER_API_KEY: optionalString,
@@ -61,6 +63,10 @@ const schema = z
   .refine((c) => !c.AI_FAKE || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
     path: ['AI_FAKE'],
     message: 'is only allowed when APP_ENV is dev or test',
+  })
+  .refine((c) => c.AUTH_RATE_LIMIT_PER_MIN === 20 || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
+    path: ['AUTH_RATE_LIMIT_PER_MIN'],
+    message: 'may only differ from 20 when APP_ENV is dev or test',
   });
 
 export type Config = Readonly<z.infer<typeof schema>>;

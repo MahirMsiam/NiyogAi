@@ -54,6 +54,8 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e --project mobile --project desktop
+        env:
+          AUTH_RATE_LIMIT_PER_MIN: '1000'
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:

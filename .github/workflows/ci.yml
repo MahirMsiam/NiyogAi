@@ -87,6 +87,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # playwright.config.ts starts `pnpm start` on port 3100 when CI is set.
       - run: pnpm test:e2e --project mobile
+        env:
+          AUTH_RATE_LIMIT_PER_MIN: '1000'
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
