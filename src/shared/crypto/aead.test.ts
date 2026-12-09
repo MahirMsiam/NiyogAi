@@ -12,6 +12,10 @@ describe('aead', () => {
     c[c.length - 1]! ^= 1;
     expect(() => decrypt(c.toString('base64'), key)).toThrow();
   });
+  it('rejects a payload too short to hold iv and tag', () => {
+    const c = Buffer.from(encrypt('secret', key), 'base64');
+    expect(() => decrypt(c.subarray(0, 20).toString('base64'), key)).toThrow(/Invalid ciphertext/);
+  });
   it('rejects the wrong key', () =>
     expect(() => decrypt(encrypt('s', key), Buffer.alloc(32, 8).toString('base64'))).toThrow());
 });

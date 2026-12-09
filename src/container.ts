@@ -75,6 +75,8 @@ function build(): Container {
     secret: cfg.BETTER_AUTH_SECRET,
     baseURL: cfg.APP_URL,
     dataEncryptionKey: cfg.DATA_ENCRYPTION_KEY,
+    // Config only lets dev/test move this off 20, so production keeps Better Auth's default of 3.
+    otpRequestsPerMin: cfg.AUTH_RATE_LIMIT_PER_MIN === 20 ? undefined : cfg.AUTH_RATE_LIMIT_PER_MIN,
     sendOtp: (to, code) =>
       notify.sendNow({
         to,

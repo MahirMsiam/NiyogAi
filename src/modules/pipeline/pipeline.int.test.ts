@@ -103,8 +103,11 @@ const applied = async (user = rahim) => {
   if (!r.ok) throw r.error;
   return r.value.applicationId;
 };
-const count = async (table: string) =>
-  Number((await t.db.execute(sql.raw(`SELECT count(*) AS n FROM ${table}`))).rows[0]!.n);
+const count = async (table: string) => {
+  const [schema, name] = table.split('.') as [string, string];
+  const q = sql`SELECT count(*) AS n FROM ${sql.identifier(schema)}.${sql.identifier(name)}`;
+  return Number((await t.db.execute(q)).rows[0]!.n);
+};
 const boss = async (name: string) =>
   Number((await t.db.execute(sql`SELECT count(*) AS n FROM pgboss.job WHERE name = ${name}`)).rows[0]!.n);
 
