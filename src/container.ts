@@ -43,6 +43,7 @@ function build(): Container {
     appEnv: cfg.APP_ENV,
     keys: cfg,
     ollamaBaseUrl: cfg.OLLAMA_BASE_URL,
+    fake: cfg.AI_FAKE,
   });
   // AI_FAKE is refused by config outside dev/test. Shadow mode is off so the fake can advance a candidate.
   const aiConfig = cfg.AI_FAKE ? { ...base, shadow: { ...base.shadow, 'screening.fit': false } } : base;
