@@ -114,7 +114,14 @@ export function createJobsRuntime(deps: {
           h.name,
           { localConcurrency: h.opts.concurrency, batchSize: 1, pollingIntervalSeconds },
           async ([job]: Job<DomainEvent>[]) => {
-            if (job) await deliver(h.name, job.data);
+            if (!job) return;
+            try {
+              await deliver(h.name, job.data);
+            } catch (err) {
+              // pg-boss retries silently; without this a failing handler leaves no trace in the logs.
+              logger.warn({ handler: h.name, eventId: job.data.id, err }, 'job failed; pg-boss will retry');
+              throw err;
+            }
           },
         );
         const onDead = deadLetterFns.get(h.name);
