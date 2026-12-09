@@ -1,0 +1,49 @@
+{
+  "id": "cv-13",
+  "text": "জনাব মেহেদী শেখ\nইমেইল: mehedi.sheikh65@example.test  ফোন: ০১৪৮৩-১৯৪৫১৪\nNID: 1111888029074\nঠিকানা: House 58, Road 2, কুড়িগ্রাম\nEducation: B.Pharm, বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়, 2013\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, মেহেদী, am applying for this role.\nPrevious team worked across the কুড়িগ্রাম region.",
+  "known": {
+    "fullName": "মেহেদী শেখ",
+    "email": "mehedi.sheikh65@example.test",
+    "phone": "01483194514",
+    "university": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়",
+    "district": "কুড়িগ্রাম"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "জনাব"
+    },
+    {
+      "type": "name",
+      "text": "মেহেদী শেখ"
+    },
+    {
+      "type": "email",
+      "text": "mehedi.sheikh65@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "০১৪৮৩-১৯৪৫১৪"
+    },
+    {
+      "type": "id",
+      "text": "1111888029074"
+    },
+    {
+      "type": "district",
+      "text": "কুড়িগ্রাম"
+    },
+    {
+      "type": "university",
+      "text": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "মেহেদী"
+    },
+    {
+      "type": "district",
+      "text": "কুড়িগ্রাম"
+    }
+  ]
+}

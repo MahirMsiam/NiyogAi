@@ -1,0 +1,49 @@
+{
+  "id": "cv-20",
+  "text": "Mr. Sohel Talukder\nEmail: sohel.talukder73@mail.test  Phone: 01851-950420\nNID: 1111540225688\nAddress: House 40, Road 8, Sylhet\nEducation: B.Pharm, Patuakhali Science and Technology University, 2012\nExperience: 2 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Sohel, am applying for this role.\nPrevious team worked across the Sylhet region.",
+  "known": {
+    "fullName": "Sohel Talukder",
+    "email": "sohel.talukder73@mail.test",
+    "phone": "01851950420",
+    "university": "Patuakhali Science and Technology University",
+    "district": "Sylhet"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Sohel Talukder"
+    },
+    {
+      "type": "email",
+      "text": "sohel.talukder73@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01851-950420"
+    },
+    {
+      "type": "id",
+      "text": "1111540225688"
+    },
+    {
+      "type": "district",
+      "text": "Sylhet"
+    },
+    {
+      "type": "university",
+      "text": "Patuakhali Science and Technology University"
+    },
+    {
+      "type": "name",
+      "text": "Sohel"
+    },
+    {
+      "type": "district",
+      "text": "Sylhet"
+    }
+  ]
+}

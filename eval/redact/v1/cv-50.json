@@ -1,0 +1,49 @@
+{
+  "id": "cv-50",
+  "text": "Ms. Anisur Chowdhury\nEmail: anisur.chowdhury16@example.test  Phone: 01654985124\nNID: 1111776786376\nAddress: House 54, Road 6, Shariatpur\nEducation: B.Pharm, AUST, 2013\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Anisur, am applying for this role.\nPrevious team worked across the Shariatpur region.",
+  "known": {
+    "fullName": "Anisur Chowdhury",
+    "email": "anisur.chowdhury16@example.test",
+    "phone": "01654985124",
+    "university": "AUST",
+    "district": "Shariatpur"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Anisur Chowdhury"
+    },
+    {
+      "type": "email",
+      "text": "anisur.chowdhury16@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01654985124"
+    },
+    {
+      "type": "id",
+      "text": "1111776786376"
+    },
+    {
+      "type": "district",
+      "text": "Shariatpur"
+    },
+    {
+      "type": "university",
+      "text": "AUST"
+    },
+    {
+      "type": "name",
+      "text": "Anisur"
+    },
+    {
+      "type": "district",
+      "text": "Shariatpur"
+    }
+  ]
+}

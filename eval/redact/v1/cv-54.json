@@ -1,0 +1,49 @@
+{
+  "id": "cv-54",
+  "text": "Ms. Nasrin Haque\nEmail: nasrin.haque62@cvmail.test  Phone: +8801773278770\nNID: 1347494859\nAddress: House 40, Road 1, Sylhet\nEducation: B.Pharm, Noakhali Science and Technology University, 2018\nExperience: 5 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Nasrin, am applying for this role.\nPrevious team worked across the Sylhet region.",
+  "known": {
+    "fullName": "Nasrin Haque",
+    "email": "nasrin.haque62@cvmail.test",
+    "phone": "01773278770",
+    "university": "Noakhali Science and Technology University",
+    "district": "Sylhet"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Nasrin Haque"
+    },
+    {
+      "type": "email",
+      "text": "nasrin.haque62@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801773278770"
+    },
+    {
+      "type": "id",
+      "text": "1347494859"
+    },
+    {
+      "type": "district",
+      "text": "Sylhet"
+    },
+    {
+      "type": "university",
+      "text": "Noakhali Science and Technology University"
+    },
+    {
+      "type": "name",
+      "text": "Nasrin"
+    },
+    {
+      "type": "district",
+      "text": "Sylhet"
+    }
+  ]
+}

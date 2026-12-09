@@ -1,0 +1,49 @@
+{
+  "id": "cv-05",
+  "text": "মো. সোহেল পাল\nইমেইল: sohel.paul58@cvmail.test  ফোন: 01351-607349\nNID: 1111823159486\nঠিকানা: House 26, Road 8, পাবনা\nEducation: B.Pharm, বরিশাল বিশ্ববিদ্যালয়, 2020\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, সোহেল, am applying for this role.\nPrevious team worked across the পাবনা region.",
+  "known": {
+    "fullName": "সোহেল পাল",
+    "email": "sohel.paul58@cvmail.test",
+    "phone": "01351607349",
+    "university": "বরিশাল বিশ্ববিদ্যালয়",
+    "district": "পাবনা"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মো."
+    },
+    {
+      "type": "name",
+      "text": "সোহেল পাল"
+    },
+    {
+      "type": "email",
+      "text": "sohel.paul58@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01351-607349"
+    },
+    {
+      "type": "id",
+      "text": "1111823159486"
+    },
+    {
+      "type": "district",
+      "text": "পাবনা"
+    },
+    {
+      "type": "university",
+      "text": "বরিশাল বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "সোহেল"
+    },
+    {
+      "type": "district",
+      "text": "পাবনা"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "cv-46",
+  "text": "Ms. Tania Sarker\nEmail: tania.sarker49@mail.test  Phone: +88 01459 253952\nNID: 11111111145068456\nAddress: House 35, Road 2, Brahmanbaria\nEducation: B.Pharm, SUST, 2021\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Tania, am applying for this role.\nPrevious team worked across the Brahmanbaria region.",
+  "known": {
+    "fullName": "Tania Sarker",
+    "email": "tania.sarker49@mail.test",
+    "phone": "01459253952",
+    "university": "SUST",
+    "district": "Brahmanbaria"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Tania Sarker"
+    },
+    {
+      "type": "email",
+      "text": "tania.sarker49@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01459 253952"
+    },
+    {
+      "type": "id",
+      "text": "11111111145068456"
+    },
+    {
+      "type": "district",
+      "text": "Brahmanbaria"
+    },
+    {
+      "type": "university",
+      "text": "SUST"
+    },
+    {
+      "type": "name",
+      "text": "Tania"
+    },
+    {
+      "type": "district",
+      "text": "Brahmanbaria"
+    }
+  ]
+}

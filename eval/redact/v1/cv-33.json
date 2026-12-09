@@ -1,0 +1,49 @@
+{
+  "id": "cv-33",
+  "text": "মো. রাকিব খান\nইমেইল: rakib.khan64@mail.test  ফোন: +88 01906 361564\nNID: 11111111132295825\nঠিকানা: House 12, Road 8, পিরোজপুর\nEducation: B.Pharm, চট্টগ্রাম বিশ্ববিদ্যালয়, 2014\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, রাকিব, am applying for this role.\nPrevious team worked across the পিরোজপুর region.",
+  "known": {
+    "fullName": "রাকিব খান",
+    "email": "rakib.khan64@mail.test",
+    "phone": "01906361564",
+    "university": "চট্টগ্রাম বিশ্ববিদ্যালয়",
+    "district": "পিরোজপুর"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মো."
+    },
+    {
+      "type": "name",
+      "text": "রাকিব খান"
+    },
+    {
+      "type": "email",
+      "text": "rakib.khan64@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01906 361564"
+    },
+    {
+      "type": "id",
+      "text": "11111111132295825"
+    },
+    {
+      "type": "district",
+      "text": "পিরোজপুর"
+    },
+    {
+      "type": "university",
+      "text": "চট্টগ্রাম বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "রাকিব"
+    },
+    {
+      "type": "district",
+      "text": "পিরোজপুর"
+    }
+  ]
+}

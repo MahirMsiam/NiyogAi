@@ -1,0 +1,49 @@
+{
+  "id": "cv-56",
+  "text": "Mr. Nasrin Mondal\nEmail: nasrin.mondal55@example.test  Phone: 01960446806\nNID: 11111111657350245\nAddress: House 18, Road 12, Chandpur\nEducation: B.Pharm, AUST, 2013\nExperience: 5 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Nasrin, am applying for this role.\nPrevious team worked across the Chandpur region.",
+  "known": {
+    "fullName": "Nasrin Mondal",
+    "email": "nasrin.mondal55@example.test",
+    "phone": "01960446806",
+    "university": "AUST",
+    "district": "Chandpur"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Nasrin Mondal"
+    },
+    {
+      "type": "email",
+      "text": "nasrin.mondal55@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01960446806"
+    },
+    {
+      "type": "id",
+      "text": "11111111657350245"
+    },
+    {
+      "type": "district",
+      "text": "Chandpur"
+    },
+    {
+      "type": "university",
+      "text": "AUST"
+    },
+    {
+      "type": "name",
+      "text": "Nasrin"
+    },
+    {
+      "type": "district",
+      "text": "Chandpur"
+    }
+  ]
+}

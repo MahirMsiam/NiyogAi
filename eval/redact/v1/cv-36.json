@@ -1,0 +1,49 @@
+{
+  "id": "cv-36",
+  "text": "Mrs. Shiuli Pramanik\nEmail: shiuli.pramanik69@mail.test  Phone: 01494856796\nNID: 11111111197427712\nAddress: House 4, Road 4, Moulvibazar\nEducation: B.Pharm, HSTU, 2022\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Shiuli, am applying for this role.\nPrevious team worked across the Moulvibazar region.",
+  "known": {
+    "fullName": "Shiuli Pramanik",
+    "email": "shiuli.pramanik69@mail.test",
+    "phone": "01494856796",
+    "university": "HSTU",
+    "district": "Moulvibazar"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mrs."
+    },
+    {
+      "type": "name",
+      "text": "Shiuli Pramanik"
+    },
+    {
+      "type": "email",
+      "text": "shiuli.pramanik69@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01494856796"
+    },
+    {
+      "type": "id",
+      "text": "11111111197427712"
+    },
+    {
+      "type": "district",
+      "text": "Moulvibazar"
+    },
+    {
+      "type": "university",
+      "text": "HSTU"
+    },
+    {
+      "type": "name",
+      "text": "Shiuli"
+    },
+    {
+      "type": "district",
+      "text": "Moulvibazar"
+    }
+  ]
+}

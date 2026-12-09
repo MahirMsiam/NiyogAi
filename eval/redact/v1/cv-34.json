@@ -1,0 +1,49 @@
+{
+  "id": "cv-34",
+  "text": "Mr. Samuel Chowdhury\nEmail: samuel.chowdhury71@cvmail.test  Phone: 01766-020095\nNID: 1111619759746\nAddress: House 54, Road 1, Brahmanbaria\nEducation: B.Pharm, Hajee Mohammad Danesh Science and Technology University, 2015\nExperience: 0 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Samuel, am applying for this role.\nPrevious team worked across the Brahmanbaria region.",
+  "known": {
+    "fullName": "Samuel Chowdhury",
+    "email": "samuel.chowdhury71@cvmail.test",
+    "phone": "01766020095",
+    "university": "Hajee Mohammad Danesh Science and Technology University",
+    "district": "Brahmanbaria"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Samuel Chowdhury"
+    },
+    {
+      "type": "email",
+      "text": "samuel.chowdhury71@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01766-020095"
+    },
+    {
+      "type": "id",
+      "text": "1111619759746"
+    },
+    {
+      "type": "district",
+      "text": "Brahmanbaria"
+    },
+    {
+      "type": "university",
+      "text": "Hajee Mohammad Danesh Science and Technology University"
+    },
+    {
+      "type": "name",
+      "text": "Samuel"
+    },
+    {
+      "type": "district",
+      "text": "Brahmanbaria"
+    }
+  ]
+}

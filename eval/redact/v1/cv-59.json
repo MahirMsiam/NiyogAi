@@ -1,0 +1,49 @@
+{
+  "id": "cv-59",
+  "text": "মোছা. জান্নাত হোসেন\nইমেইল: jannat.hossain16@cvmail.test  ফোন: +8801461992690\nNID: 1111238992959\nঠিকানা: House 12, Road 1, কুমিল্লা\nEducation: B.Pharm, ইসলামী বিশ্ববিদ্যালয়, 2013\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, জান্নাত, am applying for this role.\nPrevious team worked across the কুমিল্লা region.",
+  "known": {
+    "fullName": "জান্নাত হোসেন",
+    "email": "jannat.hossain16@cvmail.test",
+    "phone": "01461992690",
+    "university": "ইসলামী বিশ্ববিদ্যালয়",
+    "district": "কুমিল্লা"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মোছা."
+    },
+    {
+      "type": "name",
+      "text": "জান্নাত হোসেন"
+    },
+    {
+      "type": "email",
+      "text": "jannat.hossain16@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801461992690"
+    },
+    {
+      "type": "id",
+      "text": "1111238992959"
+    },
+    {
+      "type": "district",
+      "text": "কুমিল্লা"
+    },
+    {
+      "type": "university",
+      "text": "ইসলামী বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "জান্নাত"
+    },
+    {
+      "type": "district",
+      "text": "কুমিল্লা"
+    }
+  ]
+}

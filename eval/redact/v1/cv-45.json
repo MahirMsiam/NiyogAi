@@ -1,0 +1,49 @@
+{
+  "id": "cv-45",
+  "text": "মোছা. মেহেদী মিয়া\nইমেইল: mehedi.miah17@mail.test  ফোন: +88 01734 872365\nNID: 11111111526695171\nঠিকানা: House 23, Road 8, নীলফামারী\nEducation: B.Pharm, জাহাঙ্গীরনগর বিশ্ববিদ্যালয়, 2020\nExperience: 2 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, মেহেদী, am applying for this role.\nPrevious team worked across the নীলফামারী region.",
+  "known": {
+    "fullName": "মেহেদী মিয়া",
+    "email": "mehedi.miah17@mail.test",
+    "phone": "01734872365",
+    "university": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়",
+    "district": "নীলফামারী"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মোছা."
+    },
+    {
+      "type": "name",
+      "text": "মেহেদী মিয়া"
+    },
+    {
+      "type": "email",
+      "text": "mehedi.miah17@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01734 872365"
+    },
+    {
+      "type": "id",
+      "text": "11111111526695171"
+    },
+    {
+      "type": "district",
+      "text": "নীলফামারী"
+    },
+    {
+      "type": "university",
+      "text": "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "মেহেদী"
+    },
+    {
+      "type": "district",
+      "text": "নীলফামারী"
+    }
+  ]
+}

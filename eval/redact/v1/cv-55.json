@@ -1,0 +1,49 @@
+{
+  "id": "cv-55",
+  "text": "মো. ইমরান মণ্ডল\nইমেইল: adnan.mondal33@mail.test  ফোন: +88 01431 912366\nNID: 11111111445641053\nঠিকানা: House 13, Road 5, ঢাকা\nEducation: B.Pharm, বরিশাল বিশ্ববিদ্যালয়, 2018\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, ইমরান, am applying for this role.\nPrevious team worked across the ঢাকা region.",
+  "known": {
+    "fullName": "ইমরান মণ্ডল",
+    "email": "adnan.mondal33@mail.test",
+    "phone": "01431912366",
+    "university": "বরিশাল বিশ্ববিদ্যালয়",
+    "district": "ঢাকা"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মো."
+    },
+    {
+      "type": "name",
+      "text": "ইমরান মণ্ডল"
+    },
+    {
+      "type": "email",
+      "text": "adnan.mondal33@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01431 912366"
+    },
+    {
+      "type": "id",
+      "text": "11111111445641053"
+    },
+    {
+      "type": "district",
+      "text": "ঢাকা"
+    },
+    {
+      "type": "university",
+      "text": "বরিশাল বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "ইমরান"
+    },
+    {
+      "type": "district",
+      "text": "ঢাকা"
+    }
+  ]
+}

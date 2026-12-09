@@ -1,0 +1,49 @@
+{
+  "id": "cv-01",
+  "text": "মোছা. রহিম হোসেন\nইমেইল: rahim.hossain72@example.test  ফোন: +8801546623263\nNID: 11111111518402545\nঠিকানা: House 12, Road 5, ফেনী\nEducation: B.Pharm, বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়, 2015\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, রহিম, am applying for this role.\nPrevious team worked across the ফেনী region.",
+  "known": {
+    "fullName": "রহিম হোসেন",
+    "email": "rahim.hossain72@example.test",
+    "phone": "01546623263",
+    "university": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়",
+    "district": "ফেনী"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মোছা."
+    },
+    {
+      "type": "name",
+      "text": "রহিম হোসেন"
+    },
+    {
+      "type": "email",
+      "text": "rahim.hossain72@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801546623263"
+    },
+    {
+      "type": "id",
+      "text": "11111111518402545"
+    },
+    {
+      "type": "district",
+      "text": "ফেনী"
+    },
+    {
+      "type": "university",
+      "text": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "রহিম"
+    },
+    {
+      "type": "district",
+      "text": "ফেনী"
+    }
+  ]
+}

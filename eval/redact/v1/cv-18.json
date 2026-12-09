@@ -1,0 +1,49 @@
+{
+  "id": "cv-18",
+  "text": "Ms. Farhan Mallik\nEmail: farhan.mallik61@cvmail.test  Phone: +8801451807974\nNID: 1570174615\nAddress: House 23, Road 1, Rangamati\nEducation: B.Pharm, NSU, 2023\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Farhan, am applying for this role.\nPrevious team worked across the Rangamati region.",
+  "known": {
+    "fullName": "Farhan Mallik",
+    "email": "farhan.mallik61@cvmail.test",
+    "phone": "01451807974",
+    "university": "NSU",
+    "district": "Rangamati"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Farhan Mallik"
+    },
+    {
+      "type": "email",
+      "text": "farhan.mallik61@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801451807974"
+    },
+    {
+      "type": "id",
+      "text": "1570174615"
+    },
+    {
+      "type": "district",
+      "text": "Rangamati"
+    },
+    {
+      "type": "university",
+      "text": "NSU"
+    },
+    {
+      "type": "name",
+      "text": "Farhan"
+    },
+    {
+      "type": "district",
+      "text": "Rangamati"
+    }
+  ]
+}

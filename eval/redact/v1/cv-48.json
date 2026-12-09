@@ -1,0 +1,49 @@
+{
+  "id": "cv-48",
+  "text": "Ms. Farhan Sheikh\nEmail: farhan.sheikh14@example.test  Phone: +88 01588 651247\nNID: 11111111726576987\nAddress: House 48, Road 6, Cumilla\nEducation: B.Pharm, Rajshahi University, 2023\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Farhan, am applying for this role.\nPrevious team worked across the Cumilla region.",
+  "known": {
+    "fullName": "Farhan Sheikh",
+    "email": "farhan.sheikh14@example.test",
+    "phone": "01588651247",
+    "university": "Rajshahi University",
+    "district": "Cumilla"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Farhan Sheikh"
+    },
+    {
+      "type": "email",
+      "text": "farhan.sheikh14@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01588 651247"
+    },
+    {
+      "type": "id",
+      "text": "11111111726576987"
+    },
+    {
+      "type": "district",
+      "text": "Cumilla"
+    },
+    {
+      "type": "university",
+      "text": "Rajshahi University"
+    },
+    {
+      "type": "name",
+      "text": "Farhan"
+    },
+    {
+      "type": "district",
+      "text": "Cumilla"
+    }
+  ]
+}

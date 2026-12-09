@@ -1,0 +1,49 @@
+{
+  "id": "cv-30",
+  "text": "Mrs. Shiuli Mallik\nEmail: shiuli.mallik57@cvmail.test  Phone: 01933863217\nNID: 1496796499\nAddress: House 58, Road 9, Moulvibazar\nEducation: B.Pharm, Stamford University Bangladesh, 2016\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Shiuli, am applying for this role.\nPrevious team worked across the Moulvibazar region.",
+  "known": {
+    "fullName": "Shiuli Mallik",
+    "email": "shiuli.mallik57@cvmail.test",
+    "phone": "01933863217",
+    "university": "Stamford University Bangladesh",
+    "district": "Moulvibazar"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mrs."
+    },
+    {
+      "type": "name",
+      "text": "Shiuli Mallik"
+    },
+    {
+      "type": "email",
+      "text": "shiuli.mallik57@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01933863217"
+    },
+    {
+      "type": "id",
+      "text": "1496796499"
+    },
+    {
+      "type": "district",
+      "text": "Moulvibazar"
+    },
+    {
+      "type": "university",
+      "text": "Stamford University Bangladesh"
+    },
+    {
+      "type": "name",
+      "text": "Shiuli"
+    },
+    {
+      "type": "district",
+      "text": "Moulvibazar"
+    }
+  ]
+}

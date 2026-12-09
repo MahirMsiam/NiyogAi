@@ -1,0 +1,49 @@
+{
+  "id": "cv-16",
+  "text": "Mr. Nasrin Das\nEmail: nasrin.das58@mail.test  Phone: +88 01830 320594\nNID: 11111111892934217\nAddress: House 17, Road 11, Barguna\nEducation: B.Pharm, ULAB, 2019\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Nasrin, am applying for this role.\nPrevious team worked across the Barguna region.",
+  "known": {
+    "fullName": "Nasrin Das",
+    "email": "nasrin.das58@mail.test",
+    "phone": "01830320594",
+    "university": "ULAB",
+    "district": "Barguna"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Nasrin Das"
+    },
+    {
+      "type": "email",
+      "text": "nasrin.das58@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01830 320594"
+    },
+    {
+      "type": "id",
+      "text": "11111111892934217"
+    },
+    {
+      "type": "district",
+      "text": "Barguna"
+    },
+    {
+      "type": "university",
+      "text": "ULAB"
+    },
+    {
+      "type": "name",
+      "text": "Nasrin"
+    },
+    {
+      "type": "district",
+      "text": "Barguna"
+    }
+  ]
+}

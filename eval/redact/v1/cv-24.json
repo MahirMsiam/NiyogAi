@@ -1,0 +1,49 @@
+{
+  "id": "cv-24",
+  "text": "Mr. Daniel Sheikh\nEmail: daniel.sheikh98@mail.test  Phone: +88 01903 772849\nNID: 1327205195\nAddress: House 43, Road 8, Sylhet\nEducation: B.Pharm, KUET, 2015\nExperience: 0 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Daniel, am applying for this role.\nPrevious team worked across the Sylhet region.",
+  "known": {
+    "fullName": "Daniel Sheikh",
+    "email": "daniel.sheikh98@mail.test",
+    "phone": "01903772849",
+    "university": "KUET",
+    "district": "Sylhet"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Daniel Sheikh"
+    },
+    {
+      "type": "email",
+      "text": "daniel.sheikh98@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01903 772849"
+    },
+    {
+      "type": "id",
+      "text": "1327205195"
+    },
+    {
+      "type": "district",
+      "text": "Sylhet"
+    },
+    {
+      "type": "university",
+      "text": "KUET"
+    },
+    {
+      "type": "name",
+      "text": "Daniel"
+    },
+    {
+      "type": "district",
+      "text": "Sylhet"
+    }
+  ]
+}

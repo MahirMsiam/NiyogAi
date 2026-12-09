@@ -1,0 +1,49 @@
+{
+  "id": "cv-52",
+  "text": "Ms. Tanvir Sheikh\nEmail: tanvir.sheikh33@example.test  Phone: 01809-870995\nNID: 1111513233241\nAddress: House 11, Road 7, Rajbari\nEducation: B.Pharm, Bangladesh University of Engineering and Technology, 2021\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Tanvir, am applying for this role.\nPrevious team worked across the Rajbari region.",
+  "known": {
+    "fullName": "Tanvir Sheikh",
+    "email": "tanvir.sheikh33@example.test",
+    "phone": "01809870995",
+    "university": "Bangladesh University of Engineering and Technology",
+    "district": "Rajbari"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Tanvir Sheikh"
+    },
+    {
+      "type": "email",
+      "text": "tanvir.sheikh33@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01809-870995"
+    },
+    {
+      "type": "id",
+      "text": "1111513233241"
+    },
+    {
+      "type": "district",
+      "text": "Rajbari"
+    },
+    {
+      "type": "university",
+      "text": "Bangladesh University of Engineering and Technology"
+    },
+    {
+      "type": "name",
+      "text": "Tanvir"
+    },
+    {
+      "type": "district",
+      "text": "Rajbari"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "cv-43",
+  "text": "জনাব সাদিয়া তালুকদার\nইমেইল: sadia.talukder34@example.test  ফোন: ০১৫১৭৪৯১৫১১\nNID: 11111111873802450\nঠিকানা: House 19, Road 10, কুষ্টিয়া\nEducation: B.Pharm, বুয়েট, 2018\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, সাদিয়া, am applying for this role.\nPrevious team worked across the কুষ্টিয়া region.",
+  "known": {
+    "fullName": "সাদিয়া তালুকদার",
+    "email": "sadia.talukder34@example.test",
+    "phone": "01517491511",
+    "university": "বুয়েট",
+    "district": "কুষ্টিয়া"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "জনাব"
+    },
+    {
+      "type": "name",
+      "text": "সাদিয়া তালুকদার"
+    },
+    {
+      "type": "email",
+      "text": "sadia.talukder34@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "০১৫১৭৪৯১৫১১"
+    },
+    {
+      "type": "id",
+      "text": "11111111873802450"
+    },
+    {
+      "type": "district",
+      "text": "কুষ্টিয়া"
+    },
+    {
+      "type": "university",
+      "text": "বুয়েট"
+    },
+    {
+      "type": "name",
+      "text": "সাদিয়া"
+    },
+    {
+      "type": "district",
+      "text": "কুষ্টিয়া"
+    }
+  ]
+}

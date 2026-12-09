@@ -1,0 +1,49 @@
+{
+  "id": "cv-04",
+  "text": "Ms. Jannat Chowdhury\nEmail: jannat.chowdhury39@mail.test  Phone: +88 01792 137177\nNID: 1529929089\nAddress: House 39, Road 11, Panchagarh\nEducation: B.Pharm, University of Liberal Arts Bangladesh, 2023\nExperience: 5 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Jannat, am applying for this role.\nPrevious team worked across the Panchagarh region.",
+  "known": {
+    "fullName": "Jannat Chowdhury",
+    "email": "jannat.chowdhury39@mail.test",
+    "phone": "01792137177",
+    "university": "University of Liberal Arts Bangladesh",
+    "district": "Panchagarh"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Jannat Chowdhury"
+    },
+    {
+      "type": "email",
+      "text": "jannat.chowdhury39@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01792 137177"
+    },
+    {
+      "type": "id",
+      "text": "1529929089"
+    },
+    {
+      "type": "district",
+      "text": "Panchagarh"
+    },
+    {
+      "type": "university",
+      "text": "University of Liberal Arts Bangladesh"
+    },
+    {
+      "type": "name",
+      "text": "Jannat"
+    },
+    {
+      "type": "district",
+      "text": "Panchagarh"
+    }
+  ]
+}

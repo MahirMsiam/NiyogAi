@@ -1,0 +1,49 @@
+{
+  "id": "cv-41",
+  "text": "মো. রুমানা মিয়া\nইমেইল: zara.miah24@mail.test  ফোন: +৮৮০১৬৫৬১৩৯৬৬৪\nNID: 11111111674980006\nঠিকানা: House 26, Road 11, মেহেরপুর\nEducation: B.Pharm, ব্র্যাক বিশ্ববিদ্যালয়, 2017\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, রুমানা, am applying for this role.\nPrevious team worked across the মেহেরপুর region.",
+  "known": {
+    "fullName": "রুমানা মিয়া",
+    "email": "zara.miah24@mail.test",
+    "phone": "01656139664",
+    "university": "ব্র্যাক বিশ্ববিদ্যালয়",
+    "district": "মেহেরপুর"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মো."
+    },
+    {
+      "type": "name",
+      "text": "রুমানা মিয়া"
+    },
+    {
+      "type": "email",
+      "text": "zara.miah24@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+৮৮০১৬৫৬১৩৯৬৬৪"
+    },
+    {
+      "type": "id",
+      "text": "11111111674980006"
+    },
+    {
+      "type": "district",
+      "text": "মেহেরপুর"
+    },
+    {
+      "type": "university",
+      "text": "ব্র্যাক বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "রুমানা"
+    },
+    {
+      "type": "district",
+      "text": "মেহেরপুর"
+    }
+  ]
+}

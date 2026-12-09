@@ -1,0 +1,49 @@
+{
+  "id": "cv-12",
+  "text": "Ms. Nusrat Akand\nEmail: nusrat.akand38@mail.test  Phone: 01372035709\nNID: 1978757992\nAddress: House 17, Road 7, Tangail\nEducation: B.Pharm, Southeast University, 2016\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Nusrat, am applying for this role.\nPrevious team worked across the Tangail region.",
+  "known": {
+    "fullName": "Nusrat Akand",
+    "email": "nusrat.akand38@mail.test",
+    "phone": "01372035709",
+    "university": "Southeast University",
+    "district": "Tangail"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Nusrat Akand"
+    },
+    {
+      "type": "email",
+      "text": "nusrat.akand38@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01372035709"
+    },
+    {
+      "type": "id",
+      "text": "1978757992"
+    },
+    {
+      "type": "district",
+      "text": "Tangail"
+    },
+    {
+      "type": "university",
+      "text": "Southeast University"
+    },
+    {
+      "type": "name",
+      "text": "Nusrat"
+    },
+    {
+      "type": "district",
+      "text": "Tangail"
+    }
+  ]
+}
