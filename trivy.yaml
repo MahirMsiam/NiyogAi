@@ -3,7 +3,6 @@ scan:
   scanners:
     - vuln
     - secret
-    - license
   skip-dirs:
     - node_modules/.cache
     - .next
@@ -13,18 +12,4 @@ severity:
 vulnerability:
   ignore-unfixed: true # severity policy: block only when a fix exists
 exit-code: 1
-license:
-  # shortcut: Trivy has no allow-list mode; allowed licences are hidden and anything else is reported by
-  # Trivy's own severity classes, so only HIGH/CRITICAL (e.g. GPL/AGPL) fail the build. Tighten when a
-  # licence outside the list shows up in a report.
-  full: true
-  ignored:
-    - MIT
-    - Apache-2.0
-    - BSD-2-Clause
-    - BSD-3-Clause
-    - ISC
-    - MPL-2.0
-    - OFL-1.1
-    - 0BSD
-    - CC0-1.0
+# Licences are enforced by scripts/check-licenses.mjs (allow-list; exceptions in docs/security/risk-acceptances.md RA-03).
