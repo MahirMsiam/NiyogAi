@@ -19,6 +19,9 @@ export default defineConfig({
     url: `${baseURL}/api/v1/ping`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Pino writes to stdout; without this a CI failure inside the app (worker, job retries) is invisible.
+    stdout: process.env.CI ? 'pipe' : 'ignore',
+    stderr: 'pipe',
     env: { APP_URL: baseURL, AI_FAKE: '1' },
   },
 });
