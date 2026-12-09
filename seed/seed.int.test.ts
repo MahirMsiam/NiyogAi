@@ -21,11 +21,17 @@ const opts = () => ({
 
 async function snapshot() {
   return t.db
-    .select({ name: candidates.fullName, score: screenings.fitScore, band: screenings.band })
+    .select({
+      email: user.email,
+      name: candidates.fullName,
+      score: screenings.fitScore,
+      band: screenings.band,
+    })
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+    .innerJoin(user, eq(user.id, candidates.userId))
     .leftJoin(screenings, eq(screenings.applicationId, applications.id))
-    .orderBy(asc(candidates.fullName), asc(applications.jobPostingId));
+    .orderBy(asc(user.email), asc(applications.jobPostingId));
 }
 
 beforeAll(async () => {
@@ -40,7 +46,8 @@ describe('seed', () => {
     const { secrets } = await runSeed(opts());
     const second = await snapshot();
     expect(first).toHaveLength(24);
-    expect(second.map((r) => [r.name, r.score])).toEqual(first.map((r) => [r.name, r.score]));
+    const key = (r: (typeof first)[number]) => [r.email, r.name, r.score, r.band];
+    expect(second.map(key)).toEqual(first.map(key));
     expect(Object.keys(secrets).sort()).toEqual([
       'hr.admin@shapla.test',
       'hr.recruiter@shapla.test',

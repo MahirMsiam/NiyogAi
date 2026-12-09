@@ -22,3 +22,16 @@ export async function latestEmail(to: string, since: Date): Promise<{ subject: s
 }
 
 export const otpFrom = (text: string): string => /\b(\d{6})\b/.exec(text)?.[1] ?? '';
+
+/** First message to `to` after `since` whose subject matches `subject`, polling up to 30 s. */
+export async function emailWithSubject(to: string, since: Date, subject: RegExp): Promise<string> {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
+    const { messages } = (await res.json()) as { messages: Summary[] };
+    const m = messages.find((x) => new Date(x.Created) >= since && subject.test(x.Subject));
+    if (m) return m.Subject;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No email to ${to} matching ${subject} within 30 s`);
+}

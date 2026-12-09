@@ -38,7 +38,10 @@ export type SeedOptions = {
   dataEncryptionKey: string;
 };
 
-/** Removes only what an earlier seed run created. The audit log is append-only, so it stays. */
+/**
+ * Removes what an earlier seed run created. The audit log is append-only, so it stays.
+ * WARNING: this deletes ALL applications on the three seed job slugs, including those of non-seed users.
+ */
 async function wipe(db: Db) {
   await withTx(db, async (tx) => {
     const users = (await tx.select({ id: user.id }).from(user).where(like(user.email, SEED_EMAILS))).map(
@@ -91,7 +94,10 @@ async function wipe(db: Db) {
   });
 }
 
-/** Seeds the fictional company, jobs, staff and synthetic candidates. Safe to run again. */
+/**
+ * Seeds the fictional company, jobs, staff and synthetic candidates. Safe to run again, but a reseed deletes
+ * ALL applications on the three seed job slugs, including those of non-seed users.
+ */
 export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string, string> }> {
   if (!ALLOWED_ENVS.includes(o.appEnv))
     throw new Error(`Refusing to seed: APP_ENV is "${o.appEnv}"; seeding runs only in dev, test or demo`);
@@ -103,7 +109,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
   const secrets: Record<string, string> = {};
   const staff: Record<string, string> = {};
   for (const s of SEED_STAFF) {
-    const r = await upsertStaff({ db: o.db, clock, dataEncryptionKey: o.dataEncryptionKey }, s, {
+    const r = await upsertStaff({ db: o.db, clock, dataEncryptionKey: o.dataEncryptionKey, audit }, s, {
       resetMfa: true,
     });
     secrets[s.email] = r.secret;
@@ -223,17 +229,15 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
         inputHash: scored ? createHash('sha256').update(text).digest('hex') : null,
         completedAt,
       });
-      await tx
-        .insert(decisions)
-        .values({
-          applicationId: app!.id,
-          stage: 'screening',
-          outcome: band,
-          actorType: 'system',
-          aiBand: c.aiBand,
-          isOverride: false,
-          decidedAt: completedAt,
-        });
+      await tx.insert(decisions).values({
+        applicationId: app!.id,
+        stage: 'screening',
+        outcome: band,
+        actorType: 'system',
+        aiBand: c.aiBand,
+        isOverride: false,
+        decidedAt: completedAt,
+      });
       await audit.append(tx, {
         actor: scored ? { type: 'ai', id: null } : SYSTEM,
         action: 'screening.scored',

@@ -207,6 +207,14 @@ describe('identity', () => {
       await expect(identity.mfa.enrol(u.id)).rejects.toMatchObject({ code: 'conflict' });
     });
 
+    it('an admin reset also signs the user out everywhere', async () => {
+      const h = await staffSession('hr_admin');
+      const u = (await identity.getSessionUser(h))!;
+      await identity.mfa.enrol(u.id);
+      await identity.mfa.reset(u.id);
+      expect(await identity.getSessionUser(h)).toBeNull();
+    });
+
     it('the TOTP secret is stored encrypted', async () => {
       const h = await staffSession('hr_admin');
       const u = (await identity.getSessionUser(h))!;

@@ -24,6 +24,11 @@ describe('parseConfig', () => {
     expect(c.MAINTENANCE).toBe(false);
   });
 
+  it('allows AI_FAKE only in dev and test', () => {
+    expect(parseConfig({ ...validEnv, AI_FAKE: '1' }).AI_FAKE).toBe(true);
+    expect(() => parseConfig({ ...validEnv, APP_ENV: 'demo', AI_FAKE: '1' })).toThrow(/AI_FAKE/);
+  });
+
   it('rejects a short BETTER_AUTH_SECRET', () => {
     expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(ConfigError);
     expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 3100;
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -14,10 +14,11 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: {
-    command: `pnpm dev --port ${PORT}`,
+    // CI runs the production build (`pnpm build` happens in the workflow); locally use the dev server.
+    command: process.env.CI ? `pnpm start --port ${PORT}` : `pnpm dev --port ${PORT}`,
     url: `${baseURL}/api/v1/ping`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { APP_URL: baseURL },
+    env: { APP_URL: baseURL, AI_FAKE: '1' },
   },
 });

@@ -18,4 +18,6 @@ pnpm seed
 pnpm dev
 ```
 
+Note: `pnpm seed` can be re-run, but each run deletes ALL applications on the three seed job slugs, including those of non-seed users.
+
 Tests: `pnpm test` (unit), `pnpm test:int` (needs Docker), `pnpm test:e2e`.

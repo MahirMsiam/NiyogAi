@@ -19,3 +19,4 @@ export function createEvaluation(deps: ScreenDeps) {
 export type Evaluation = ReturnType<typeof createEvaluation>;
 export { screenings, type ReviewReason } from './screening/infrastructure/schema';
 export type { RedactedText } from './screening/domain/redact';
+export { createScreeningReader } from './screening/application/reader';
