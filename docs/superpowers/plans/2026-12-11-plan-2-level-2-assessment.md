@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** Draft for review. Nothing in it is implemented.
+**Status:** Decisions D1–D7 accepted on 2026-12-11. Nothing in it is implemented.
 
 **Goal:** A candidate who passes Level 1 takes a three-stage assessment (knowledge test, written task, voice interview), gets a decision and, if declined, feedback and the right to a human review. HR reviews borderline cases and a daily audit sample, and automatic declines pause when the audit says the AI is wrong too often.
 
@@ -12,11 +12,11 @@
 
 **Spec:** `docs/01-prd.md` (ASM-01..08, DEC-03/04/07, FBK-01..03), `docs/02-design-system.md` (QuestionCard, VoiceRecorder, assessment mode), `docs/03-architecture.md` §B–F, `docs/04-ai-agent-spec.md` (A2–A4, §7), `docs/adr/ADR-007`, `ADR-008`, `docs/06-test-strategy.md`.
 
-## Decisions for the reviewer
+## Decisions
 
-The spec does not settle these. The tasks below assume the **proposed** answer; change any before implementation.
+The spec does not settle these. The repository owner accepted every proposed answer on 2026-12-11.
 
-| # | Question | Proposed |
+| # | Question | Decision |
 |---|---|---|
 | D1 | The window closes while an assessment is half done | Submit what exists; unfinished stages score 0; send it to HR review. Never auto-decline an incomplete assessment. |
 | D2 | A voice answer fails to upload and the stage timer runs out | Accept uploads for 5 minutes after the deadline. The server cannot know when the audio was recorded, so this is also 5 minutes of possible extra recording; the lateness is stored as an integrity flag. |
