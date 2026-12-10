@@ -89,13 +89,13 @@
       "textEn": "Which is a well-known adverse effect of NSAIDs such as ibuprofen?",
       "optionsBn": [
         "দীর্ঘস্থায়ী শুকনো কাশি",
-        "খাবারের মাঝে রক্তে শর্করা কমে যাওয়া",
+        "রক্তে শর্করা কমে যাওয়া",
         "পাকস্থলীতে জ্বালা ও রক্তক্ষরণ",
         "হৃৎস্পন্দন ধীর হওয়া ও হাত ঠান্ডা লাগা"
       ],
       "optionsEn": [
         "A persistent dry cough",
-        "Low blood sugar between meals",
+        "Low blood sugar",
         "Stomach irritation and bleeding",
         "Slow heart rate and cold hands"
       ],
@@ -160,13 +160,13 @@
       "textBn": "একজন চিকিৎসক জানালেন, আপনার কোম্পানির ওষুধ খেয়ে একজন রোগীর র‍্যাশ হয়েছে। আপনার প্রথম কাজ কী?",
       "textEn": "A doctor tells you a patient developed a rash after taking your company’s medicine. What should you do first?",
       "optionsBn": [
-        "রিপোর্টের আগে পরীক্ষা করে কারণ নিশ্চিত করতে চিকিৎসককে বলা",
+        "রিপোর্টের আগে পরীক্ষায় কারণ নিশ্চিত করা",
         "টুকে রেখে মাসিক বিক্রয় প্রতিবেদনে যোগ করা",
         "লিফলেটে র‍্যাশের উল্লেখ না থাকলে তবেই রিপোর্ট করা",
         "বিস্তারিত লিখে সেফটি টিমকে জানানো"
       ],
       "optionsEn": [
-        "Ask the doctor to confirm the cause with tests before reporting",
+        "Confirm the cause with tests before reporting",
         "Note it and include it in your monthly sales report",
         "Check the leaflet, and report it only if rash is not listed",
         "Record the details and report them to the safety team"
@@ -529,13 +529,13 @@
       "textEn": "A doctor asked for a study at your last visit. At the next visit you should",
       "optionsBn": [
         "এর সেরা ফলটি উদ্ধৃত করা কোম্পানির এক পাতার প্রচারপত্র নেওয়া",
-        "চিকিৎসকের পড়ার সময় বাঁচাতে স্মৃতি থেকে ফলাফল বলে দেওয়া",
+        "স্মৃতি থেকে ফলাফল বলে দেওয়া",
         "সেটি নিয়ে গিয়ে কী প্রমাণ হয় আর কী হয় না তা বলা",
         "শুধু সারাংশটুকু ইমেইল করে অনুরোধটি শেষ বলে ধরা"
       ],
       "optionsEn": [
         "bring a one-page company leaflet that quotes its best result",
-        "tell the doctor the finding from memory to save their reading time",
+        "tell the doctor the finding from memory",
         "bring it and say what it does and does not show",
         "email only the abstract and treat the request as closed"
       ],

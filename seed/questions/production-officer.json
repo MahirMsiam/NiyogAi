@@ -242,13 +242,13 @@
       "textBn": "ট্যাবলেটে ফিল্ম কোটিং সাধারণত কেন দেওয়া হয়?",
       "textEn": "What is the usual purpose of film coating a tablet?",
       "optionsBn": [
-        "পাউডার জুড়ে ট্যাবলেটের আকার ধরে রাখতে",
+        "পাউডার জুড়ে রাখতে",
         "সুরক্ষা, স্বাদ ঢাকা বা নিঃসরণ নিয়ন্ত্রণে",
         "গেলার আগেই ট্যাবলেট যেন ভেঙে যায়",
         "বাড়তি সক্রিয় উপাদান যোগ করতে"
       ],
       "optionsEn": [
-        "To bind the powder so the tablet holds its shape",
+        "To hold the powder together",
         "To protect it, mask taste or control release",
         "To make the tablet break up before it is swallowed",
         "To add extra active ingredient"
@@ -332,13 +332,13 @@
       "textBn": "ডিজলিউশন টেস্ট কী পরিমাপ করে?",
       "textEn": "What does a dissolution test measure?",
       "optionsBn": [
-        "ট্যাবলেট ভেঙে টুকরো হতে কত সময় লাগে",
+        "ট্যাবলেট ভাঙতে কত সময় লাগে",
         "প্রতিটি ট্যাবলেটে কতটা সক্রিয় উপাদান আছে",
         "সময়ের সঙ্গে কতটা ওষুধ দ্রবণে মুক্ত হয়",
         "সংরক্ষণে ওষুধ কত দ্রুত নষ্ট হয়"
       ],
       "optionsEn": [
-        "How long a tablet takes to break into small pieces",
+        "How long the tablet takes to disintegrate",
         "How much of the active ingredient each tablet contains",
         "How much drug is released into solution over time",
         "How quickly the drug breaks down during storage"
@@ -368,13 +368,13 @@
       "textBn": "প্রস্তুত ব্যাচ বাজারজাতের জন্য ছাড় দিতে পারেন কে?",
       "textEn": "Who can release a finished batch for sale?",
       "optionsBn": [
-        "উৎপাদন শিফটের সুপারভাইজার",
+        "কর্তব্যরত সুপারভাইজার",
         "গুদাম ব্যবস্থাপক",
         "বিক্রয় ও বিতরণ বিভাগের প্রধান",
         "অনুমোদিত কোয়ালিটি কর্মকর্তা"
       ],
       "optionsEn": [
-        "The production shift supervisor",
+        "The shift supervisor on duty",
         "The warehouse manager",
         "The head of sales and distribution",
         "The authorised quality person"
@@ -528,7 +528,7 @@
       "optionsEn": [
         "keep running it while a colleague watches the exposed part",
         "stop the machine and report it",
-        "put up a warning sign",
+        "put up a warning sign and keep running it",
         "fix a temporary cardboard cover over it and finish the batch"
       ],
       "correct": 1

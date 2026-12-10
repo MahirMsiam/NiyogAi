@@ -84,13 +84,13 @@
       "optionsBn": [
         "কাউন্সেলর, কারণ পদ্ধতিগুলো তিনিই ভালো জানেন",
         "পরিবারের প্রধান হিসেবে স্বামী",
-        "সেবাগ্রহীতাকে পরীক্ষা করার পর চিকিৎসক",
+        "পরীক্ষা শেষে চিকিৎসক",
         "পূর্ণ তথ্য জানার পর সেবাগ্রহীতা নিজে"
       ],
       "optionsEn": [
         "The counsellor, who knows the methods best",
         "The husband, as head of the household",
-        "The doctor, after examining the client",
+        "The doctor, after an examination",
         "The client, once fully informed"
       ],
       "correct": 3
@@ -387,13 +387,13 @@
       "optionsBn": [
         "পুরো প্যাকেট লেখা পরিমাণ নিরাপদ পানিতে গোলা",
         "শিশুর তেষ্টা পেলেই গ্লাসে অল্প একটু গুঁড়া গোলা",
-        "বেশি কার্যকর করতে অর্ধেক পানিতে পুরো প্যাকেট গোলা",
+        "কড়া করতে অর্ধেক পানিতে গোলা",
         "পানিতে গুলে খাওয়ানোর আগে ফুটিয়ে নেওয়া"
       ],
       "optionsEn": [
         "Mix the whole packet in the stated amount of safe water",
         "Mix a little powder in a glass each time the child is thirsty",
-        "Mix the whole packet in half the water so that it is stronger",
+        "Mix it in half the water to make it stronger",
         "Mix it in water and then boil it before giving"
       ],
       "correct": 0
@@ -458,13 +458,13 @@
       "textEn": "Informed consent means the client",
       "optionsBn": [
         "কাউন্সেলর সেরাটি বেছে দেওয়ার পর রাজি হন",
-        "বুঝিয়ে বলা হোক বা না হোক, ফরমে সই করে রাজি হন",
+        "না বুঝেই সই করে রাজি হন",
         "পরিবার অনুমোদন দেওয়ার পর রাজি হন",
         "বিকল্প ও ঝুঁকি বুঝে স্বেচ্ছায় রাজি হন"
       ],
       "optionsEn": [
         "agrees after the counsellor has chosen what is best for them",
-        "agrees by signing the form, whether or not it was explained",
+        "agrees by signing an unexplained form",
         "agrees once their family has approved the decision",
         "agrees freely after understanding the options and risks"
       ],
@@ -549,13 +549,13 @@
       "optionsBn": [
         "বাড়ি বাদ দিয়ে শুধু মুখ দেখা যায় এমনভাবে ছবি কাটা",
         "ওই ব্যবহারের জন্য তাঁর স্পষ্ট অনুমতি নেওয়া",
-        "আগে ছবি তুলে রেখে প্রতিবেদন ছাপা হলে অনুমতি চাওয়া",
+        "আগে ছবি তুলে পরে অনুমতি চাওয়া",
         "ছবির নিচে তাঁর নাম বদলে লেখা"
       ],
       "optionsEn": [
         "Crop the photo so that only their face and not the house is shown",
         "Get their clear permission for that use",
-        "Take it first and ask permission if the report gets published",
+        "Take it now and ask permission later",
         "Change their name in the caption underneath"
       ],
       "correct": 1
@@ -704,8 +704,8 @@
     },
     {
       "topic": "field_work",
-      "textBn": "মাঠে থাকতে কোনো পদ্ধতির মজুত ফুরিয়ে গেল। আপনার উচিত",
-      "textEn": "Your supplies of a method run out in the field. You should",
+      "textBn": "একজন নারী তাঁর নিয়মিত পদ্ধতিটি চাইলেন, কিন্তু মাঠে আপনার মজুত ফুরিয়ে গেছে। আপনার উচিত",
+      "textEn": "A woman asks you for her usual method, but your field supplies have run out. You should",
       "optionsBn": [
         "গ্রামে পরের নির্ধারিত সফর পর্যন্ত অপেক্ষা করতে বলা",
         "অন্য যেকোনো পদ্ধতি দেওয়া",

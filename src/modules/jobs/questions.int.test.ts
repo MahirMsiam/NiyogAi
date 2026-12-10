@@ -69,24 +69,17 @@ describe('question bank', () => {
     for (const id of jobIds) {
       const bank = mcqs(await jobs.getQuestions(id, 'mcq'));
       for (const lang of ['optionsEn', 'optionsBn'] as const) {
-        const share = (isTell: (key: number, others: number[]) => boolean) =>
-          bank.filter((q) => {
-            const lengths = q[lang].map((o) => o.length);
-            const [key] = lengths.splice(q.correct, 1);
-            return isTell(key!, lengths);
-          }).length / bank.length;
-        expect
-          .soft(
-            share((key, others) => key > Math.max(...others)),
-            `${lang} longest`,
-          )
-          .toBeLessThanOrEqual(0.35);
-        expect
-          .soft(
-            share((key, others) => key < Math.min(...others)),
-            `${lang} shortest`,
-          )
-          .toBeLessThanOrEqual(0.35);
+        // How often the key is the longest, 2nd, 3rd and shortest option; tied options share their ranks.
+        const ranks = [0, 0, 0, 0];
+        for (const q of bank) {
+          const key = q[lang][q.correct]!.length;
+          const longer = q[lang].filter((o) => o.length > key).length;
+          const tied = q[lang].filter((o) => o.length === key).length;
+          for (let r = longer; r < longer + tied; r++) ranks[r]! += 1 / tied;
+        }
+        ranks.forEach((n, r) =>
+          expect.soft(n / bank.length, `${lang} rank ${r + 1}`).toBeLessThanOrEqual(0.35),
+        );
       }
     }
   });
