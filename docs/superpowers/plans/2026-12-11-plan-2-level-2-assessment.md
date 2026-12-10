@@ -162,9 +162,9 @@ interface SttPort {
 }
 assessment.putAudio(user, applicationId, questionId, upload: { bytes: Uint8Array }): Promise<Result<{ status: 'received' }>>;
 ```
-Purpose `'voice.stt'` (budget class `evaluation`), Groq `whisper-large-v3`, same quota reservation and `ai_calls` logging as the LLM gateway. Event `AudioUploaded` → handler `evaluation.transcribe`.
+Purpose `'voice.stt'` (budget class `evaluation`), Groq `whisper-large-v3`, logged in `ai_calls` like the LLM calls. Its quota is **not** token-based (ADR-007: ≈ 2,000 requests and 28,800 audio-seconds a day, 20 requests a minute): reserve one request and 120 audio-seconds before the call, then commit the real `durationSec`. Add an audio-seconds limit to the provider config and a counter column to the quota table. Event `AudioUploaded` → handler `evaluation.transcribe`.
 
-- [ ] **Step 1: Failing tests:** webm, ogg and mp4 signatures accepted; a PDF renamed `.webm` → `validation_failed`; 5,242,881 bytes → `validation_failed`; unknown or undrawn `questionId` → `not_found`; same `Idempotency-Key` twice → one file; re-upload before stage submit replaces the audio and deletes the old file; upload 299 s after the deadline accepted and flagged, 300 s refused (D2); transcript under 3 words → response `no_speech`; STT quota exhausted → deferred, never failed; the fake STT is refused outside dev/test.
+- [ ] **Step 1: Failing tests:** webm, ogg and mp4 signatures accepted; a PDF renamed `.webm` → `validation_failed`; 5,242,881 bytes → `validation_failed`; unknown or undrawn `questionId` → `not_found`; same `Idempotency-Key` twice → one file; re-upload before stage submit replaces the audio and deletes the old file; upload 299 s after the deadline accepted and flagged, 300 s refused (D2); transcript under 3 words → response `no_speech`; either the request or the audio-seconds limit exhausted → deferred, never failed; a 30 s clip commits 30 s, not 120; the fake STT is refused outside dev/test.
 - [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** PASS.
 - [ ] **Step 5:** Commit `feat(assessment): audio upload and transcription`.
 
@@ -180,9 +180,11 @@ Purpose `'voice.stt'` (budget class `evaluation`), Groq `whisper-large-v3`, same
 
 ### Task 7: Voice flow end to end
 
-**Files:** Create `tests/e2e/assessment-voice.spec.ts`. Modify `playwright.config.ts` (Chromium `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`).
+**Files:** Create `tests/e2e/assessment-voice.spec.ts`. Modify `src/container.ts`, `playwright.config.ts` (Chromium `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`).
 
-- [ ] **Step 1: Tests (E2E-02):** record and submit 5 answers → application reaches review; block the upload route, record, reload, unblock → the same answer uploads without recording again; deny the microphone → help text and the "ask for a written alternative" button.
+With `AI_FAKE` on, also turn shadow off for `written.score` and `voice.score` in `src/container.ts` (as Plan 1 does for `screening.fit`), so E2E-02 can reach the viva invitation. Outside dev/test both stay in shadow.
+
+- [ ] **Step 1: Tests (E2E-02):** record and submit 5 answers → application reaches `viva_invited`; block the upload route, record, reload, unblock → the same answer uploads without recording again; deny the microphone → help text and the "ask for a written alternative" button.
 - [ ] **Step 2:** Run, fix what fails. **Step 3:** Try once by hand on a real Android phone and note the result in the PR; if not done, report it as not verified.
 - [ ] **Step 4:** Commit `test(e2e): voice interview including a failed upload`.
 
