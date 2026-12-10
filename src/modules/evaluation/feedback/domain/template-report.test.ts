@@ -61,3 +61,43 @@ describe.each(LOCALES)('template report (%s)', (language) => {
     expect(areas.filter((a) => r.strengths.includes(a))).toEqual([]);
   });
 });
+
+describe('template report duplicates', () => {
+  // exact seed labelBn values that are also general filler areas
+  const role = 'পদটি সম্পর্কে ধারণা';
+  const example = 'বাস্তব উদাহরণ';
+  const build = (criteria: CriterionResult[]) =>
+    templateReport({ language: 'bn', criteria, practiceTopics: [] });
+  const expectDistinct = (r: ReturnType<typeof build>) => {
+    const all = [...r.strengths, ...r.improvements.map((i) => i.area)];
+    expect(r.improvements).toHaveLength(3);
+    expect(new Set(all).size).toBe(all.length);
+  };
+
+  it('never suggests improving a strength through general advice', () => {
+    const r = build([
+      { label: role, ratingBand: 'strong' },
+      { label: example, ratingBand: 'strong' },
+    ]);
+    expect(r.strengths).toEqual([role, example]);
+    expectDistinct(r);
+  });
+
+  it('does not repeat a weak area as general advice', () => {
+    const r = build([
+      { label: role, ratingBand: 'weak' },
+      { label: example, ratingBand: 'weak' },
+    ]);
+    expect(r.improvements.slice(0, 2).map((i) => i.area)).toEqual([role, example]);
+    expectDistinct(r);
+  });
+
+  it('lists a repeated input label once', () => {
+    const strong: CriterionResult = { label: 'ক', ratingBand: 'strong' };
+    const weak: CriterionResult = { label: 'খ', ratingBand: 'weak' };
+    const r = build([strong, strong, weak, weak]);
+    expect(r.strengths[0]).toBe('ক');
+    expect(r.improvements[0]?.area).toBe('খ');
+    expectDistinct(r);
+  });
+});

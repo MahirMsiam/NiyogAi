@@ -39,6 +39,19 @@ describe('feedback leak check', () => {
     expect(leaksBank(report({ summary: bn }), [cases.bn.bank])).toBe(true);
   });
 
+  it('treats Bangla and ASCII digits as the same', () => {
+    const bank = 'শিশুর বয়স ৫ বছর হলে তাকে ১২ মাসে ২ বার';
+    const summary = 'শিশুর বয়স 5 বছর হলে তাকে 12 মাসে 2 বার';
+    expect(leaksBank(report({ summary }), [bank])).toBe(true);
+    expect(leaksBank(report({ summary: bank }), [summary])).toBe(true);
+  });
+
+  it('ignores compatibility forms, format characters and other apostrophes', () => {
+    const bank = ["we can't say it isn't theirs or wasn't ours today"];
+    const summary = 'ｗｅ can\u2018t sa\u00ADy it isn\u02BCt the\u200Birs or wasn\uFF07t ours today';
+    expect(leaksBank(report({ summary }), bank)).toBe(true);
+  });
+
   it('checks every text field', () => {
     const leak = cases.en.bank;
     const fields: Partial<FeedbackReport>[] = [

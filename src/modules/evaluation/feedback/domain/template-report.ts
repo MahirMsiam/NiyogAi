@@ -16,8 +16,8 @@ type Copy = {
   strengths: [string, string];
   /** Actions for the candidate's own weak areas, one per position. */
   actions: [string, string, string];
-  /** Used when fewer than 3 areas need work. */
-  general: [Improvement, Improvement, Improvement];
+  /** Used when fewer than 3 areas need work. 5, because up to 2 may already be strengths. */
+  general: [Improvement, Improvement, Improvement, Improvement, Improvement];
   study: (topic: string) => string;
   practice: string;
 };
@@ -46,6 +46,14 @@ const COPY: Record<Locale, Copy> = {
         area: 'Clear answers',
         action: 'Answer the question first, then give your reason. Read it once before you submit.',
       },
+      {
+        area: 'Time management',
+        action: 'Set a timer while you practise and leave a few minutes to check your answers.',
+      },
+      {
+        area: 'Understanding the question',
+        action: 'Read each question twice and note every part it asks for before you answer.',
+      },
     ],
     study: (topic) => `Study this topic: ${topic}`,
     practice: 'Practise answering common interview questions aloud, in two minutes each.',
@@ -72,6 +80,14 @@ const COPY: Record<Locale, Copy> = {
         area: 'গোছানো উত্তর',
         action: 'আগে প্রশ্নের সরাসরি উত্তর দিন, তারপর কারণ বলুন। জমা দেওয়ার আগে একবার পড়ে নিন।',
       },
+      {
+        area: 'সময় ব্যবস্থাপনা',
+        action: 'ঘড়ি ধরে অনুশীলন করুন এবং উত্তর যাচাই করার জন্য কয়েক মিনিট হাতে রাখুন।',
+      },
+      {
+        area: 'প্রশ্ন বোঝা',
+        action: 'উত্তর দেওয়ার আগে প্রশ্নটি দুবার পড়ুন এবং কী কী জানতে চাওয়া হয়েছে তা টুকে নিন।',
+      },
     ],
     study: (topic) => `এ বিষয়টি পড়ুন: ${topic}`,
     practice: 'সাক্ষাৎকারের সাধারণ প্রশ্নগুলোর উত্তর মুখে বলে অনুশীলন করুন, প্রতিটি দুই মিনিটে।',
@@ -91,18 +107,22 @@ export function templateReport(input: {
   const copy = COPY[language];
   const labels = (band: CriterionResult['ratingBand']) =>
     criteria.filter((c) => c.ratingBand === band).map((c) => c.label);
+  const unique = (list: string[]) => [...new Set(list)];
 
-  const strengths = [...labels('strong'), ...labels('ok')].slice(0, 2);
-  const toImprove = [...labels('weak'), ...labels('ok')].filter((l) => !strengths.includes(l));
+  const strengths = unique([...labels('strong'), ...labels('ok')]).slice(0, 2);
+  const toImprove = unique([...labels('weak'), ...labels('ok')]).filter((l) => !strengths.includes(l));
   const own = copy.actions.flatMap((action, i) => {
     const area = toImprove[i];
     return area ? [{ area, action }] : [];
   });
 
+  const used = new Set([...strengths, ...own.map((i) => i.area)]);
+  const general = copy.general.filter((i) => !used.has(i.area));
+
   return {
     summary: copy.summary,
     strengths: [...strengths, ...copy.strengths].slice(0, 2),
-    improvements: [...own, ...copy.general].slice(0, 3),
+    improvements: [...own, ...general].slice(0, 3),
     practiceSuggestions: [...practiceTopics.map(copy.study), copy.practice],
     language,
     source: 'template',
