@@ -75,6 +75,8 @@ function Recorder({
   const starting = useRef(false);
   const mounted = useRef(true);
   const audio = useRef<HTMLAudioElement>(null);
+  const recordButton = useRef<HTMLButtonElement>(null);
+  const submitButton = useRef<HTMLButtonElement>(null);
   const canSpeak = useSyncExternalStore(
     subscribeVoices,
     () => !!voiceFor(window.speechSynthesis?.getVoices() ?? [], locale),
@@ -104,6 +106,12 @@ function Recorder({
     audio.current.src = url;
     return () => URL.revokeObjectURL(url);
   }, [clip]);
+
+  // The focused button unmounts after "allow" and is disabled while uploading: put keyboard focus back.
+  useEffect(() => {
+    if (state.status === 'idle') recordButton.current?.focus();
+    if (state.status === 'upload-failed') submitButton.current?.focus();
+  }, [state.status]);
 
   const stop = () => {
     if (recorder.current?.state === 'recording') recorder.current.stop();
@@ -195,7 +203,11 @@ function Recorder({
       if (next.blob.size) {
         await pendingAudio.put(applicationId, questionId, next).then(
           () => setNotSaved(false),
-          () => setNotSaved(true),
+          () => {
+            setNotSaved(true);
+            // An earlier take still saved would come back after a reload and pass for this one.
+            void pendingAudio.delete(applicationId, questionId).catch(() => {});
+          },
         );
       }
       dispatch({ type: 'stopped', clip: next });
@@ -281,6 +293,7 @@ function Recorder({
       {hasRecordButton ? (
         <div className="flex items-center gap-3">
           <button
+            ref={recordButton}
             type="button"
             onClick={recording ? stop : start}
             aria-label={recordLabel}
@@ -303,7 +316,12 @@ function Recorder({
         <>
           <audio ref={audio} controls aria-label={labels.playback} className="w-full" />
           <div>
-            <Button type="button" onClick={() => submit(clip)} loading={status === 'uploading'}>
+            <Button
+              ref={submitButton}
+              type="button"
+              onClick={() => submit(clip)}
+              loading={status === 'uploading'}
+            >
               {status === 'upload-failed' ? labels.retry : labels.submit}
             </Button>
           </div>

@@ -3,8 +3,21 @@ import type { Clip } from './voice-recorder-state';
 /** Recordings not yet confirmed by the server, kept in IndexedDB so a reload or phone sleep loses nothing. */
 
 const STORE = 'pending-audio';
+const TIMEOUT_MS = 5000;
 
-async function run<T>(mode: IDBTransactionMode, op: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+/** IndexedDB can hang without ever erroring, and the candidate's screen must not wait on it forever. */
+function run<T>(mode: IDBTransactionMode, op: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('indexeddb timeout')), TIMEOUT_MS);
+  });
+  return Promise.race([transact(mode, op), timeout]).finally(() => clearTimeout(timer));
+}
+
+async function transact<T>(
+  mode: IDBTransactionMode,
+  op: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const open = indexedDB.open('niyog-assessment', 1);
     open.onupgradeneeded = () => open.result.createObjectStore(STORE);
