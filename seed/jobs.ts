@@ -1,8 +1,13 @@
 import type { Db } from '@/shared/db/client';
 import { createJobs, TEMPLATE_DEFAULTS, type Criterion, type JobConfig } from '@/modules/jobs';
+import { questions } from '@/modules/jobs/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import { fixedClock } from '@/shared/kernel';
 import { COMPANY, POSITIONS } from './company';
+// Synthetic question banks, not reviewed by HR (Plan 2, D5).
+import counsellorBank from './questions/field-counsellor.json';
+import officerBank from './questions/medical-information-officer.json';
+import productionBank from './questions/production-officer.json';
 
 const DAY = 86_400_000;
 
@@ -36,9 +41,11 @@ const SPECS: {
   subjects: string[];
   eligibility: JobConfig['eligibility'];
   criteria: Criterion[];
+  bank: typeof officerBank;
 }[] = [
   {
     slug: 'shapla-medical-information-officer',
+    bank: officerBank,
     subjects: ['Pharmacy', 'Microbiology', 'Biochemistry'],
     eligibility: {
       minEducationLevel: 'bachelor',
@@ -54,6 +61,7 @@ const SPECS: {
   },
   {
     slug: 'shapla-field-counsellor',
+    bank: counsellorBank,
     subjects: ['Sociology', 'Psychology', 'Public Health', 'Pharmacy'],
     eligibility: { minEducationLevel: 'hsc', allowedSubjects: [], minExperienceYears: 1 },
     criteria: [
@@ -65,6 +73,7 @@ const SPECS: {
   },
   {
     slug: 'shapla-production-officer',
+    bank: productionBank,
     subjects: ['Pharmacy', 'Chemistry', 'Industrial Chemistry'],
     eligibility: {
       minEducationLevel: 'bachelor',
@@ -81,7 +90,14 @@ const SPECS: {
   },
 ];
 
-/** Three published jobs with full configs, closing 30 days after `now`, via the real job commands. */
+const bankRows = (jobPostingId: string, bank: typeof officerBank) => [
+  ...bank.mcq.map((q) => ({ ...q, jobPostingId, kind: 'mcq' as const })),
+  ...(['scenario', 'voice'] as const).flatMap((kind) =>
+    bank[kind].map((q, i) => ({ ...q, jobPostingId, kind, position: i + 1 })),
+  ),
+];
+
+/** Three published jobs with full configs and question banks, closing 30 days after `now`, via the real job commands. */
 export async function seedJobs(db: Db, admin: { id: string }, now: Date): Promise<SeededJob[]> {
   const clock = fixedClock(now.toISOString());
   const jobs = createJobs({
@@ -121,6 +137,8 @@ export async function seedJobs(db: Db, admin: { id: string }, now: Date): Promis
       screeningRubric: { criteria: [...spec.criteria] },
     };
     const version = must(await jobs.setJobConfig(actor, job.id, config));
+    // No command writes the bank yet (PRD JOB-04 is P1), so the seed inserts it directly.
+    await db.insert(questions).values(bankRows(job.id, spec.bank));
     must(await jobs.publishJob(actor, job.id));
     out.push({
       slug: spec.slug,

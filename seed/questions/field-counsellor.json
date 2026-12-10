@@ -1,0 +1,989 @@
+{
+  "meta": {
+    "synthetic": true,
+    "hrReviewed": false,
+    "note": "Generated demo content (Plan 2, D5). Not reviewed by HR or a subject expert. Do not use for real hiring."
+  },
+  "mcq": [
+    {
+      "topic": "counselling_skills",
+      "textBn": "সক্রিয়ভাবে শোনা বলতে কী বোঝায়?",
+      "textEn": "What does active listening involve?",
+      "optionsBn": [
+        "অন্যজন কথা বলার সময় নিজের উত্তর গোছানো",
+        "সময় বাঁচাতে মাঝখানে থামিয়ে দেওয়া",
+        "যা বলা হয় তাতেই সায় দেওয়া",
+        "পূর্ণ মনোযোগ দেওয়া এবং ঠিকমতো বুঝেছেন কি না যাচাই করা"
+      ],
+      "optionsEn": [
+        "Preparing your reply while the person talks",
+        "Interrupting to save time",
+        "Agreeing with everything said",
+        "Giving full attention and checking that you understood"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "কোন প্রশ্নটি সেবাগ্রহীতাকে খোলামনে কথা বলতে সবচেয়ে বেশি উৎসাহ দেয়?",
+      "textEn": "Which question best encourages a client to talk openly?",
+      "optionsBn": [
+        "“এ নিয়ে আপনার কেমন লাগছে?”",
+        "“আপনি তো ভালোই আছেন, তাই না?”",
+        "“বড়ি খেয়েছেন, হ্যাঁ না না?”",
+        "“গতবার কথা শোনেননি কেন?”"
+      ],
+      "optionsEn": [
+        "“How have you been feeling about this?”",
+        "“You are fine, aren’t you?”",
+        "“Did you take the pill, yes or no?”",
+        "“Why did you not listen last time?”"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "একজন সেবাগ্রহীতা বললেন, “স্বামী জেনে যাবে ভেবে ভয় লাগছে।” সবচেয়ে ভালো জবাব কোনটি?",
+      "textEn": "A client says, “I am scared my husband will find out.” What is the best reply?",
+      "optionsBn": [
+        "“ভয় পাওয়ার কিছু নেই।”",
+        "“আজই তাঁকে বলে দিন।”",
+        "“বুঝতে পারছি আপনি চিন্তিত। কী নিয়ে ভয় পাচ্ছেন, একটু খুলে বলবেন?”",
+        "“অনেকের এর চেয়েও বড় সমস্যা আছে।”"
+      ],
+      "optionsEn": [
+        "“There is nothing to be scared of.”",
+        "“You should tell him today.”",
+        "“It sounds like you are worried. Can you tell me more about what you fear?”",
+        "“Many people have bigger problems.”"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "কাউন্সেলিংয়ে প্যারাফ্রেজিং মানে",
+      "textEn": "Paraphrasing in counselling means",
+      "optionsBn": [
+        "লিফলেট হুবহু পড়ে শোনানো",
+        "সেবাগ্রহীতার কথা নিজের ভাষায় আবার বলা",
+        "নিজের জীবনের একই রকম গল্প বলা",
+        "পরামর্শ ইংরেজিতে লিখে দেওয়া"
+      ],
+      "optionsEn": [
+        "reading a leaflet word for word",
+        "restating the client’s message in your own words",
+        "giving your own similar story",
+        "writing the advice in English"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "পরিবার পরিকল্পনার কোন পদ্ধতি নেওয়া হবে, সেই চূড়ান্ত সিদ্ধান্ত কার?",
+      "textEn": "Who should make the final choice of a family planning method?",
+      "optionsBn": [
+        "কাউন্সেলরের",
+        "আগে ব্যবহার করেছেন এমন প্রতিবেশীর",
+        "গ্রামের মাতব্বরের",
+        "পূর্ণ তথ্য পাওয়ার পর সেবাগ্রহীতার"
+      ],
+      "optionsEn": [
+        "The counsellor",
+        "A neighbour who has used one",
+        "The village leader",
+        "The client, after receiving full information"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "আলাপের মাঝখানে একজন সেবাগ্রহীতার চোখে পানি এল। আপনি কী করবেন?",
+      "textEn": "A client becomes tearful during a session. What should you do?",
+      "optionsBn": [
+        "কান্না থামাতে বলা",
+        "আগের মতোই বক্তব্য চালিয়ে যাওয়া",
+        "একটু থেমে সময় দেওয়া এবং বোঝানো যে আপনি শুনছেন",
+        "প্রতিবেশীদের ডেকে আনা"
+      ],
+      "optionsEn": [
+        "Ask them to stop crying",
+        "Carry on with the script",
+        "Pause, give them time and show that you are listening",
+        "Call the neighbours in"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "কোন আচরণটি বিচারমূলক মনোভাব না থাকার পরিচয় দেয়?",
+      "textEn": "Which behaviour shows a non-judgemental attitude?",
+      "optionsBn": [
+        "অবিবাহিত তরুণের স্বাস্থ্যবিষয়ক প্রশ্নের শান্তভাবে উত্তর দেওয়া",
+        "কেন জানতে চায় তা নিয়ে জেরা করা",
+        "আগে তার মা-বাবাকে জানানো",
+        "নৈতিকতা নিয়ে উপদেশ দেওয়া"
+      ],
+      "optionsEn": [
+        "Responding calmly to an unmarried young person’s health question",
+        "Asking them why they need to know",
+        "Telling their parents first",
+        "Lecturing them about morals"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "সেবাগ্রহীতা নির্দেশনা বুঝেছেন কি না কীভাবে যাচাই করবেন?",
+      "textEn": "How can you check that a client understood the instructions?",
+      "optionsBn": [
+        "“বুঝেছেন?” জিজ্ঞেস করে পরের কথায় গিয়ে",
+        "ধাপগুলো তাঁর নিজের ভাষায় বলতে অনুরোধ করে",
+        "আরও বড় একটি লিফলেট দিয়ে",
+        "নির্দেশনা আরও জোরে বলে"
+      ],
+      "optionsEn": [
+        "Ask “Understood?” and move on",
+        "Ask them to explain the steps back in their own words",
+        "Give them a longer leaflet",
+        "Repeat the instructions more loudly"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "counselling_skills",
+      "textBn": "সেবাগ্রহীতা এমন কিছু জানতে চাইলেন যা আপনার জানা নেই। সবচেয়ে ভালো কাজ হলো",
+      "textEn": "A client asks something you do not know. The best action is to",
+      "optionsBn": [
+        "অনুমানকে সত্য বলে চালিয়ে দেওয়া",
+        "প্রশ্নটি এড়িয়ে যাওয়া",
+        "বলা যে এটি জরুরি নয়",
+        "সৎভাবে তা বলা এবং জেনে জানানো বা অন্যত্র পাঠানো"
+      ],
+      "optionsEn": [
+        "give your best guess as fact",
+        "ignore the question",
+        "say it is not important",
+        "say so honestly and refer them or find out"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "কোন পদ্ধতিটি যৌনবাহিত সংক্রমণ থেকেও সুরক্ষা দেয়?",
+      "textEn": "Which method also helps protect against sexually transmitted infections?",
+      "optionsBn": ["খাবার বড়ি", "জন্মনিরোধক ইনজেকশন", "আইইউডি (জরায়ুতে স্থাপনযোগ্য পদ্ধতি)", "কনডম"],
+      "optionsEn": ["Oral contraceptive pill", "Injectable contraceptive", "Intrauterine device", "Condom"],
+      "correct": 3
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "ডিএমপিএ জন্মনিরোধক ইনজেকশন সাধারণত কত দিন পরপর দিতে হয়?",
+      "textEn": "How often is the DMPA injectable contraceptive usually given?",
+      "optionsBn": ["প্রতি তিন মাসে", "প্রতি সপ্তাহে", "বছরে একবার", "প্রতিদিন"],
+      "optionsEn": ["Every three months", "Every week", "Once a year", "Every day"],
+      "correct": 0
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "জরুরি জন্মনিরোধক বড়ি সবচেয়ে বেশি কার্যকর হয় যখন খাওয়া হয়",
+      "textEn": "Emergency contraceptive pills are most effective when taken",
+      "optionsBn": [
+        "অরক্ষিত সহবাসের পর যত দ্রুত সম্ভব",
+        "এক মাস পরে",
+        "শুধু মাসিক বন্ধ হওয়ার পর",
+        "সহবাসের এক সপ্তাহ আগে"
+      ],
+      "optionsEn": [
+        "as soon as possible after unprotected sex",
+        "one month later",
+        "only after a missed period",
+        "a week before sex"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "নিচের কোনটি দীর্ঘমেয়াদি কিন্তু পরে বন্ধ করা যায় এমন পদ্ধতি?",
+      "textEn": "Which of these is a long-acting reversible method?",
+      "optionsBn": ["ভ্যাসেকটমি", "ইমপ্ল্যান্ট", "কনডম", "দৈনিক খাবার বড়ি"],
+      "optionsEn": ["Vasectomy", "Contraceptive implant", "Condom", "Daily pill"],
+      "correct": 1
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "কোন পদ্ধতিটি স্থায়ী?",
+      "textEn": "Which method is intended to be permanent?",
+      "optionsBn": ["আইইউডি", "ইমপ্ল্যান্ট", "ইনজেকশন", "টিউবেকটমি"],
+      "optionsEn": ["Intrauterine device", "Implant", "Injectable", "Tubal ligation"],
+      "correct": 3
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "একজন নারী একটি মিশ্র খাবার বড়ি খেতে ভুলে গেছেন। সাধারণ পরামর্শ কী?",
+      "textEn": "A woman misses one combined oral contraceptive pill. What is the usual advice?",
+      "optionsBn": [
+        "এক মাসের জন্য বড়ি বন্ধ রাখা",
+        "মনে পড়ামাত্র সেটি খাওয়া এবং আগের নিয়মে চালিয়ে যাওয়া",
+        "পুরো পাতা একসঙ্গে খেয়ে ফেলা",
+        "অ্যান্টিবায়োটিক খাওয়া শুরু করা"
+      ],
+      "optionsEn": [
+        "Stop the pack for a month",
+        "Take it as soon as she remembers and continue as usual",
+        "Take the whole pack at once",
+        "Switch to antibiotics"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "মিশ্র খাবার বড়ি শুরুর আগে কোন সেবাগ্রহীতাকে চিকিৎসকের কাছে পাঠানো উচিত?",
+      "textEn": "Which client should be referred to a clinician before starting a combined pill?",
+      "optionsBn": [
+        "২২ বছরের সুস্থ নারী",
+        "৩৫ বছরের বেশি বয়সী ধূমপায়ী নারী",
+        "কফির চেয়ে চা বেশি পছন্দ করেন এমন নারী",
+        "অফিসে চাকরি করেন এমন নারী"
+      ],
+      "optionsEn": [
+        "A healthy woman of 22",
+        "A woman over 35 who smokes",
+        "A woman who prefers tea to coffee",
+        "A woman who works in an office"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "মা ও শিশুর স্বাস্থ্যের জন্য একটি সন্তান জন্মের পর পরের গর্ভধারণের চেষ্টার আগে কত দিন অপেক্ষা করা ভালো?",
+      "textEn": "For the health of mother and baby, how long is it advised to wait after a birth before trying for the next pregnancy?",
+      "optionsBn": ["প্রায় ২ মাস", "অন্তত ২৪ মাস", "প্রায় ৬ মাস", "অপেক্ষার দরকার নেই"],
+      "optionsEn": ["About 2 months", "At least 24 months", "About 6 months", "No wait is needed"],
+      "correct": 1
+    },
+    {
+      "topic": "family_planning",
+      "textBn": "একজন সেবাগ্রহীতা শুনেছেন, খাবার বড়ি খেলে স্থায়ী বন্ধ্যাত্ব হয়। আপনি তাঁকে কী বলবেন?",
+      "textEn": "A client has heard that the pill causes permanent infertility. What should you tell her?",
+      "optionsBn": [
+        "বেশির ভাগ নারীর ক্ষেত্রে কথাটি সত্য",
+        "এক বছর খেলে তবেই কথাটি সত্য",
+        "দ্বিতীয় বিয়ে করলেই কেবল ক্ষমতা ফেরে",
+        "বড়ি বন্ধ করলে সন্তান ধারণের ক্ষমতা ফিরে আসে"
+      ],
+      "optionsEn": [
+        "It is true for most women",
+        "It is true only after one year of use",
+        "Only a second marriage can restore fertility",
+        "Fertility returns after stopping the pill"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "ডায়রিয়ায় খাবার স্যালাইনের (ওআরএস) প্রধান কাজ কী?",
+      "textEn": "What is the main purpose of oral rehydration saline (ORS) in diarrhoea?",
+      "optionsBn": [
+        "জীবাণু মেরে ফেলা",
+        "শিশুর ক্ষুধা বন্ধ করা",
+        "জ্বর কমানো",
+        "শরীর থেকে বেরিয়ে যাওয়া পানি ও লবণ পূরণ করা"
+      ],
+      "optionsEn": [
+        "To kill bacteria",
+        "To stop the child feeling hungry",
+        "To bring down fever",
+        "To replace lost water and salts"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "শিশুকে কত দিন শুধু বুকের দুধ খাওয়ানোর পরামর্শ দেওয়া হয়?",
+      "textEn": "For how long is exclusive breastfeeding recommended?",
+      "optionsBn": ["প্রথম ২ সপ্তাহ", "প্রথম ২ মাস", "প্রথম ৬ মাস", "প্রথম ২ বছর"],
+      "optionsEn": ["The first 2 weeks", "The first 2 months", "The first 6 months", "The first 2 years"],
+      "correct": 2
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "গর্ভাবস্থায় কোন লক্ষণ দেখলে জরুরি চিকিৎসা দরকার?",
+      "textEn": "Which sign during pregnancy needs urgent medical care?",
+      "optionsBn": ["হালকা ক্লান্তি", "যোনিপথে রক্তক্ষরণ", "বিশেষ কিছু খেতে ইচ্ছা করা", "ঘনঘন প্রস্রাব হওয়া"],
+      "optionsEn": [
+        "Mild tiredness",
+        "Vaginal bleeding",
+        "Wanting particular foods",
+        "Passing urine more often"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "গর্ভাবস্থায় রক্তস্বল্পতা ঠেকাতে সাধারণত কোন সাপ্লিমেন্ট দেওয়া হয়?",
+      "textEn": "Which supplement is commonly advised during pregnancy to prevent anaemia?",
+      "optionsBn": ["অতিমাত্রায় ভিটামিন এ", "আয়রন ও ফলিক অ্যাসিড", "ঘুমের ওষুধ", "শুধু প্রোটিন পাউডার"],
+      "optionsEn": [
+        "Vitamin A in very high doses",
+        "Iron with folic acid",
+        "Sleeping tablets",
+        "Protein powder only"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "ডায়রিয়ায় আক্রান্ত শিশুকে খাবার স্যালাইনের সঙ্গে কোন খনিজটি দেওয়ার পরামর্শ আছে?",
+      "textEn": "Which mineral, given with ORS, is recommended for children with diarrhoea?",
+      "optionsBn": ["জিংক", "সিসা", "পারদ", "অ্যালুমিনিয়াম"],
+      "optionsEn": ["Zinc", "Lead", "Mercury", "Aluminium"],
+      "correct": 0
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "ডায়রিয়ায় ভোগা একটি শিশু খুব নিস্তেজ, কিছু পান করতে পারছে না। পরিবারের কী করা উচিত?",
+      "textEn": "A child with diarrhoea is very drowsy and cannot drink. What should the family do?",
+      "optionsBn": [
+        "এখনই শিশুকে স্বাস্থ্যকেন্দ্রে নেওয়া",
+        "পরদিন সকাল পর্যন্ত অপেক্ষা করা",
+        "সব ধরনের তরল বন্ধ করা",
+        "বড়দের ওষুধ খাওয়ানো"
+      ],
+      "optionsEn": [
+        "Take the child to a health facility immediately",
+        "Wait until the next morning",
+        "Stop all fluids",
+        "Give an adult medicine"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "জন্মের কতক্ষণের মধ্যে বুকের দুধ খাওয়ানো শুরু করা সবচেয়ে ভালো?",
+      "textEn": "When should breastfeeding ideally begin after birth?",
+      "optionsBn": ["এক ঘণ্টার মধ্যে", "তিন দিন পর", "এক সপ্তাহ পর", "প্রথম মাস পার হলে"],
+      "optionsEn": ["Within one hour", "After three days", "After one week", "After the first month"],
+      "correct": 0
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "ওআরএস-এর প্যাকেট কীভাবে গোলাতে হয়?",
+      "textEn": "How should a packet of ORS be prepared?",
+      "optionsBn": [
+        "প্যাকেটে লেখা পরিমাণ নিরাপদ পানিতে পুরো প্যাকেট গুলে",
+        "অর্ধেক প্যাকেট এক কাপ দুধে গুলে",
+        "আগে গুঁড়া শুকনো অবস্থায় গরম করে",
+        "কোমল পানীয়ের সঙ্গে মিশিয়ে"
+      ],
+      "optionsEn": [
+        "Dissolve the whole packet in the amount of safe water stated on it",
+        "Use half the packet in a cup of milk",
+        "Boil the powder dry first",
+        "Mix it with a soft drink"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "maternal_child_health",
+      "textBn": "শিশুদের নির্দিষ্ট সময়সূচি মেনে টিকা দেওয়া হয় কেন?",
+      "textEn": "Why are children vaccinated on a fixed schedule?",
+      "optionsBn": [
+        "যাতে ক্লিনিক তাড়াতাড়ি বন্ধ করা যায়",
+        "কারণ টিকা খাবারের বিকল্প",
+        "রোগের সংস্পর্শে আসার আগেই সুরক্ষা দিতে",
+        "যাতে জন্মনিবন্ধন করতে না হয়"
+      ],
+      "optionsEn": [
+        "So that clinics can close early",
+        "Because vaccines replace food",
+        "To protect them before they are likely to meet the disease",
+        "To avoid registering births"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "এক প্রতিবেশী জানতে চাইলেন, আপনার একজন সেবাগ্রহীতা কোন পদ্ধতি নিচ্ছেন। আপনি কী করবেন?",
+      "textEn": "A neighbour asks which method a client of yours is using. What do you do?",
+      "optionsBn": [
+        "বিনয়ের সঙ্গে কোনো তথ্য দিতে অস্বীকার করা",
+        "গোপন রাখার কথা দিলে বলে দেওয়া",
+        "রেজিস্টার খুলে দেখানো",
+        "ইঙ্গিতে বুঝিয়ে দেওয়া"
+      ],
+      "optionsEn": [
+        "Politely decline to share any information",
+        "Tell them if they promise secrecy",
+        "Show them your register",
+        "Hint at the answer"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "কাউন্সেলিংয়ের আলাপ কোথায় করা সবচেয়ে ভালো?",
+      "textEn": "Where is the best place to hold a counselling conversation?",
+      "optionsBn": [
+        "ব্যস্ত চায়ের দোকানে",
+        "এমন নিরিবিলি জায়গায় যেখানে অন্য কেউ শুনতে পায় না",
+        "অনুমতি ছাড়াই পুরো পরিবারের সামনে",
+        "মাইকে"
+      ],
+      "optionsEn": [
+        "At a busy tea stall",
+        "Somewhere private where others cannot overhear",
+        "In front of the whole family without asking",
+        "Over a loudspeaker"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "অবহিত সম্মতি মানে সেবাগ্রহীতা",
+      "textEn": "Informed consent means the client",
+      "optionsBn": [
+        "না পড়েই ফরমে সই করেন",
+        "আত্মীয়ের সিদ্ধান্ত মেনে নেন",
+        "পরে আর মত বদলাতে পারেন না",
+        "উপকার, ঝুঁকি ও বিকল্প বুঝে স্বেচ্ছায় রাজি হন"
+      ],
+      "optionsEn": [
+        "signs a form without reading it",
+        "does what a relative decides",
+        "cannot change their mind later",
+        "agrees freely after understanding the benefits, risks and alternatives"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "একজন সেবাগ্রহীতা জানালেন, বাড়িতে তাঁকে মারধর করা হয়। সবচেয়ে উপযুক্ত সাড়া কোনটি?",
+      "textEn": "A client discloses that she is being beaten at home. What is the most appropriate response?",
+      "optionsBn": [
+        "মানিয়ে নিয়ে ধৈর্য ধরতে বলা",
+        "তখনই নিজে গিয়ে স্বামীর সঙ্গে ঝগড়া করা",
+        "প্রতিবেশীদের সঙ্গে বিষয়টি আলোচনা করা",
+        "মন দিয়ে শোনা, এখন তিনি নিরাপদ কি না দেখা এবং কোথায় সাহায্য মিলবে জানানো"
+      ],
+      "optionsEn": [
+        "Tell her to adjust and be patient",
+        "Confront the husband yourself at once",
+        "Discuss it with her neighbours",
+        "Listen, check her immediate safety and tell her where help is available"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "নির্দিষ্ট একটি পদ্ধতিতে সেবাগ্রহীতাদের রাজি করানোর জন্য আপনাকে টাকা দিতে চাওয়া হলো। আপনার উচিত",
+      "textEn": "You are offered money to push clients toward one method. You should",
+      "optionsBn": [
+        "পদ্ধতিটি নিরাপদ হলে নেওয়া",
+        "নিয়ে সহকর্মীদের সঙ্গে ভাগ করা",
+        "প্রত্যাখ্যান করে বিষয়টি কর্তৃপক্ষকে জানানো",
+        "যে মাসে আয় কম শুধু তখন নেওয়া"
+      ],
+      "optionsEn": [
+        "accept if the method is safe",
+        "accept and share it with colleagues",
+        "refuse and report the offer",
+        "accept only in slow months"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "সেবাগ্রহীতার রেকর্ড রাখতে হবে",
+      "textEn": "Client records should be",
+      "optionsBn": [
+        "টেবিলে খোলা, যে কেউ পড়তে পারে",
+        "সুরক্ষিতভাবে, যাতে শুধু প্রয়োজনীয় ব্যক্তিরাই দেখতে পারেন",
+        "সামাজিক মাধ্যমের গ্রুপে পোস্ট করে",
+        "দিনশেষে ফেলে দিয়ে"
+      ],
+      "optionsEn": [
+        "left on a table for anyone to read",
+        "kept secure and seen only by those who need them",
+        "posted in a social media group",
+        "thrown away after each day"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "সেবাগ্রহীতা আপনার সুপারিশ করা সেবা নিতে রাজি হলেন না। আপনি কী করবেন?",
+      "textEn": "A client refuses the service you recommend. What should you do?",
+      "optionsBn": [
+        "অন্য সেবাও বন্ধ করে দেওয়া",
+        "এলাকার লোকজনকে বলা যে তিনি দায়িত্বহীন",
+        "রাজি না হওয়া পর্যন্ত রোজ যাওয়া",
+        "সিদ্ধান্তকে সম্মান করা এবং পরে প্রশ্ন থাকলে আসতে বলা"
+      ],
+      "optionsEn": [
+        "Withhold other services",
+        "Tell the community they are careless",
+        "Keep visiting daily until they agree",
+        "Respect the choice and leave the door open for questions"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "একজন সেবাগ্রহীতার ছবি প্রতিবেদনে দিতে চান। আগে কী করতে হবে?",
+      "textEn": "You want to use a client’s photo in a report. What must you do first?",
+      "optionsBn": [
+        "দূর থেকে তোলা যাতে টের না পান",
+        "কীভাবে ব্যবহার হবে বুঝিয়ে তাঁর স্পষ্ট অনুমতি নেওয়া",
+        "প্রতিবেশীর অনুমতি নেওয়া",
+        "কিছুই না, কারণ কাজটি জনস্বাস্থ্যের"
+      ],
+      "optionsEn": [
+        "Take it from a distance so they do not notice",
+        "Get their clear permission and explain how it will be used",
+        "Ask a neighbour for permission",
+        "Nothing, because the work is for public health"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "ethics_privacy",
+      "textBn": "সেবাগ্রহীতা আপনার পারিবারিক বন্ধু। তাঁর বলা কথা আপনি কীভাবে রাখবেন?",
+      "textEn": "A client is a friend of your family. How should you treat what she tells you?",
+      "optionsBn": [
+        "পরিবারের সবাই আপন বলে তাঁদের জানিয়ে",
+        "শুধু মজার অংশগুলো বলে",
+        "নিজের সামাজিক মাধ্যমে লিখে রেখে",
+        "অন্য সবার মতোই গোপনীয় হিসেবে"
+      ],
+      "optionsEn": [
+        "Share it with your family because they care",
+        "Share only the interesting parts",
+        "Record it on your personal social media",
+        "As confidential, the same as for any client"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "field_work",
+      "textBn": "নতুন এলাকায় কাজ শুরু করলে কোনটি সবচেয়ে বেশি সাহায্য করে?",
+      "textEn": "What helps most when you first start work in a new community?",
+      "optionsBn": [
+        "প্রথম দিনেই ঘরে ঘরে বিক্রি শুরু করা",
+        "স্থানীয় নেতা ও স্বাস্থ্যকর্মীদের সঙ্গে পরিচিত হয়ে এলাকার সমস্যা জানা",
+        "কারিগরি ইংরেজিতে কথা বলা",
+        "পরিকল্পনা না হওয়া পর্যন্ত স্থানীয়দের এড়িয়ে চলা"
+      ],
+      "optionsEn": [
+        "Starting door-to-door sales immediately",
+        "Introducing yourself to community leaders and health workers and learning local concerns",
+        "Using technical English",
+        "Avoiding local people until you have a plan"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "field_work",
+      "textBn": "৫ দিনে সমানভাবে ৪০টি পরিবারে যেতে হবে। দিনে কয়টি?",
+      "textEn": "You have 40 households to cover in 5 days, spread evenly. How many per day?",
+      "optionsBn": ["৫টি", "১০টি", "১২টি", "৮টি"],
+      "optionsEn": ["5", "10", "12", "8"],
+      "correct": 3
+    },
+    {
+      "topic": "field_work",
+      "textBn": "ফলো-আপ দরকার এমন ৬০ জনের মধ্যে ৪৫ জনের কাছে যাওয়া হয়েছে। এটি কত শতাংশ?",
+      "textEn": "Of 60 clients due for a follow-up, 45 were visited. What percentage is that?",
+      "optionsBn": ["৪৫%", "৭৫%", "৬০%", "৮৫%"],
+      "optionsEn": ["45%", "75%", "60%", "85%"],
+      "correct": 1
+    },
+    {
+      "topic": "field_work",
+      "textBn": "বাড়ি পরিদর্শনের তথ্য কখন লিখে রাখা উচিত?",
+      "textEn": "When should you record a household visit?",
+      "optionsBn": [
+        "মাসের শেষে মনে করে করে",
+        "শুধু পরিদর্শক আসার খবর পেলে",
+        "সময় বাঁচাতে যাওয়ার আগেই",
+        "পরিদর্শনের সময় বা ঠিক পরেই"
+      ],
+      "optionsEn": [
+        "At the end of the month from memory",
+        "Only when an inspector is coming",
+        "Before going, to save time",
+        "During or immediately after the visit"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "field_work",
+      "textBn": "একজন সেবাগ্রহীতা ফলো-আপের তারিখে আসেননি। এরপর কী করা সবচেয়ে ভালো?",
+      "textEn": "A client missed her follow-up date. What is the best next step?",
+      "optionsBn": [
+        "রেজিস্টার থেকে নাম কেটে দেওয়া",
+        "সভায় তাঁর নাম ঘোষণা করা",
+        "ফলো-আপ হয়েছে বলে লিখে রাখা",
+        "একান্তে যোগাযোগ করে খোঁজ নেওয়া ও নতুন তারিখ ঠিক করা"
+      ],
+      "optionsEn": [
+        "Remove her from the register",
+        "Announce her name at a meeting",
+        "Mark the follow-up as done",
+        "Contact her privately to ask how she is and arrange a new date"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "field_work",
+      "textBn": "কমিউনিটি স্বাস্থ্য সভা পরিচালনার সবচেয়ে ভালো উপায় কোনটি?",
+      "textEn": "Which is the best way to run a community health session?",
+      "optionsBn": [
+        "লম্বা একটি প্রতিবেদন পড়ে শোনানো",
+        "শুধু উপস্থিত পুরুষদের উদ্দেশে বলা",
+        "ধান কাটার মৌসুমে না জানিয়ে সভা ডাকা",
+        "সহজ স্থানীয় শব্দ ও উদাহরণ ব্যবহার করে প্রশ্নের সুযোগ রাখা"
+      ],
+      "optionsEn": [
+        "Read a long report aloud",
+        "Speak only to the men present",
+        "Hold it at harvest time without notice",
+        "Use simple local words, examples and time for questions"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "field_work",
+      "textBn": "এলাকায় গুজব ছড়িয়েছে যে একটি স্বাস্থ্য কর্মসূচি ক্ষতিকর। আপনি কী করবেন?",
+      "textEn": "A local rumour says a health programme is harmful. What should you do?",
+      "optionsBn": [
+        "যাঁরা বিশ্বাস করেন তাঁদের নিয়ে ঠাট্টা করা",
+        "একেবারে পাত্তা না দেওয়া",
+        "পেছনের ভয়টি জেনে বিশ্বস্ত মানুষের মাধ্যমে সঠিক তথ্য দেওয়া",
+        "পাল্টা আরেকটি গুজব ছড়ানো"
+      ],
+      "optionsEn": [
+        "Mock those who believe it",
+        "Ignore it completely",
+        "Find out the worry behind it and answer with facts through trusted people",
+        "Spread a different rumour"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "field_work",
+      "textBn": "একা মাঠে গেলে নিরাপদ থাকতে কোনটি সবচেয়ে কাজে দেয়?",
+      "textEn": "What keeps you safest when making field visits alone?",
+      "optionsBn": [
+        "ফোন বন্ধ রাখা",
+        "অফিসকে নিজের রুট ও ফেরার সম্ভাব্য সময় জানিয়ে রাখা",
+        "শুধু গভীর রাতে চলাচল করা",
+        "কোথায় যাচ্ছেন কাউকে না বলা"
+      ],
+      "optionsEn": [
+        "Switching off your phone",
+        "Sharing your route and expected return time with your office",
+        "Travelling only late at night",
+        "Telling nobody where you are going"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "field_work",
+      "textBn": "মাঠে থাকতে কোনো পদ্ধতির মজুত ফুরিয়ে গেল। আপনার উচিত",
+      "textEn": "Your supplies of a method run out in the field. You should",
+      "optionsBn": [
+        "না জানিয়ে অন্য পদ্ধতি ধরিয়ে দেওয়া",
+        "মেয়াদোত্তীর্ণ মজুত বিলি করা",
+        "অন্য সেবাগ্রহীতার থেকে ভাগ করে নিতে বলা",
+        "সেবাগ্রহীতাকে সত্যটা বলে অন্য কোথায় পাওয়া যাবে জানানো ও মজুত আনা"
+      ],
+      "optionsEn": [
+        "give a different method without telling her",
+        "hand out expired stock",
+        "ask her to share another client’s supply",
+        "tell the client honestly, direct her to another source and restock"
+      ],
+      "correct": 3
+    }
+  ],
+  "scenario": [
+    {
+      "textBn": "বাড়ি পরিদর্শনে এক তরুণী মা পরিবার পরিকল্পনার পদ্ধতি শুরু করতে চান, কিন্তু ঘরে থাকা শাশুড়ি বলছেন এর দরকার নেই এবং সব প্রশ্নের উত্তর তিনিই দিচ্ছেন। আপনি পরিদর্শনটি কীভাবে সামলাবেন, লিখুন।",
+      "textEn": "During a home visit a young mother says she wants to start a family planning method, but her mother-in-law, who is in the room, says there is no need and answers every question for her. Describe how you would handle the visit.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "client_choice",
+            "labelBn": "সেবাগ্রহীতার নিজের সিদ্ধান্ত রক্ষা",
+            "labelEn": "Protecting the client’s own choice",
+            "weight": 40,
+            "descriptors": {
+              "0": "Lets the mother-in-law decide",
+              "2": "Notes the mother’s wish but does not act on it",
+              "4": "Creates a way for the mother to decide for herself"
+            }
+          },
+          {
+            "id": "family_respect",
+            "labelBn": "পরিবারের সঙ্গে সম্মানজনক আচরণ",
+            "labelEn": "Respectful handling of the family",
+            "weight": 30,
+            "descriptors": {
+              "0": "Dismisses or argues with the mother-in-law",
+              "2": "Is polite but does not address her concern",
+              "4": "Acknowledges her concern and answers it with facts"
+            }
+          },
+          {
+            "id": "privacy_safety",
+            "labelBn": "গোপনীয়তা ও নিরাপত্তা",
+            "labelEn": "Privacy and safety",
+            "weight": 30,
+            "descriptors": {
+              "0": "No thought for privacy or consequences",
+              "2": "Mentions privacy only",
+              "4": "Arranges a private talk without putting the mother at risk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "একটি গ্রামে “এতে কঠিন রোগ হয়” শুনে কয়েকজন নারী জন্মনিরোধক ইনজেকশন নেওয়া বন্ধ করে দিয়েছেন। আপনার হাতে এক সপ্তাহ। আপনি কী করবেন?",
+      "textEn": "In one village, several women have stopped using their injectable contraceptive after hearing that it causes serious illness. You have one week. What would you do?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "find_cause",
+            "labelBn": "উদ্বেগের উৎস খোঁজা",
+            "labelEn": "Finding the source of the worry",
+            "weight": 30,
+            "descriptors": {
+              "0": "Assumes the cause",
+              "2": "Asks one person",
+              "4": "Listens to affected women and finds what was said and by whom"
+            }
+          },
+          {
+            "id": "accurate_information",
+            "labelBn": "সঠিক ও সৎ তথ্য",
+            "labelEn": "Accurate, honest information",
+            "weight": 40,
+            "descriptors": {
+              "0": "Gives false reassurance",
+              "2": "Gives general reassurance",
+              "4": "Explains real side effects, dispels the false claim and offers referral and other methods"
+            }
+          },
+          {
+            "id": "practical_plan",
+            "labelBn": "এক সপ্তাহের বাস্তব পরিকল্পনা",
+            "labelEn": "Practical one-week plan",
+            "weight": 30,
+            "descriptors": {
+              "0": "No plan",
+              "2": "A few unordered actions",
+              "4": "Ordered actions with trusted local people and a follow-up"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "voice": [
+    {
+      "textBn": "আপনি কেন ফিল্ড কাউন্সেলর হিসেবে কাজ করতে চান?",
+      "textEn": "Why do you want to work as a Field Counsellor?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "role_understanding",
+            "labelBn": "পদটি সম্পর্কে ধারণা",
+            "labelEn": "Understanding of the role",
+            "weight": 50,
+            "descriptors": {
+              "0": "No idea what the job involves",
+              "2": "Names some duties",
+              "4": "Describes the duties and who they help"
+            }
+          },
+          {
+            "id": "motivation",
+            "labelBn": "সুনির্দিষ্ট আগ্রহের কারণ",
+            "labelEn": "Specific motivation",
+            "weight": 50,
+            "descriptors": {
+              "0": "No reason given",
+              "2": "A general reason",
+              "4": "A specific reason linked to their own experience"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "একজন নারী জানতে চাইলেন, তাঁর জন্য কোন পরিবার পরিকল্পনা পদ্ধতি সবচেয়ে ভালো। আপনি কীভাবে উত্তর দেবেন?",
+      "textEn": "A woman asks you which family planning method is best for her. How do you answer?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "assessment",
+            "labelBn": "আগে তাঁর অবস্থা জানতে চাওয়া",
+            "labelEn": "Asks about her situation first",
+            "weight": 40,
+            "descriptors": {
+              "0": "Names a method straight away",
+              "2": "Asks one question",
+              "4": "Asks about health, plans and preferences"
+            }
+          },
+          {
+            "id": "information",
+            "labelBn": "সঠিক বিকল্প ও পার্শ্বপ্রতিক্রিয়ার তথ্য",
+            "labelEn": "Accurate options and side effects",
+            "weight": 35,
+            "descriptors": {
+              "0": "Wrong or no information",
+              "2": "Some options",
+              "4": "Several suitable options with side effects and referral where needed"
+            }
+          },
+          {
+            "id": "choice",
+            "labelBn": "সিদ্ধান্ত তাঁর হাতে রাখা",
+            "labelEn": "Leaves the decision to her",
+            "weight": 25,
+            "descriptors": {
+              "0": "Decides for her",
+              "2": "Mentions her choice",
+              "4": "Clearly supports her own informed decision"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "শুরুতে কথা বলতে চাননি, এমন কাউকে সাহায্য করার একটি অভিজ্ঞতা বলুন।",
+      "textEn": "Tell us about a time you helped someone who did not want to talk at first.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "concrete_example",
+            "labelBn": "বাস্তব উদাহরণ",
+            "labelEn": "A concrete example",
+            "weight": 40,
+            "descriptors": {
+              "0": "No example",
+              "2": "A vague example",
+              "4": "A specific situation with their own actions"
+            }
+          },
+          {
+            "id": "trust_building",
+            "labelBn": "কীভাবে আস্থা তৈরি হলো",
+            "labelEn": "How trust was built",
+            "weight": 40,
+            "descriptors": {
+              "0": "Pressured the person",
+              "2": "Was patient",
+              "4": "Used listening, privacy and patience deliberately"
+            }
+          },
+          {
+            "id": "outcome",
+            "labelBn": "ফলাফল ও শিক্ষা",
+            "labelEn": "Result and lesson",
+            "weight": 20,
+            "descriptors": {
+              "0": "No result",
+              "2": "A result without reflection",
+              "4": "A clear result and a lesson"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "এলাকার মুরুব্বিরা আপনার স্বাস্থ্য সভায় আপত্তি করলে আপনি কী করবেন?",
+      "textEn": "How would you respond if community leaders objected to your health session?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "listening",
+            "labelBn": "আপত্তির কারণ বোঝা",
+            "labelEn": "Understanding the objection",
+            "weight": 40,
+            "descriptors": {
+              "0": "Ignores the objection",
+              "2": "Hears it briefly",
+              "4": "Asks and restates the real concern"
+            }
+          },
+          {
+            "id": "engagement",
+            "labelBn": "গঠনমূলক সম্পৃক্ততা",
+            "labelEn": "Constructive engagement",
+            "weight": 40,
+            "descriptors": {
+              "0": "Confronts or gives up",
+              "2": "Explains the programme once",
+              "4": "Seeks common ground and involves them in an adjusted plan"
+            }
+          },
+          {
+            "id": "escalation",
+            "labelBn": "কখন সহায়তা নিতে হবে তা জানা",
+            "labelEn": "Knows when to seek support",
+            "weight": 20,
+            "descriptors": {
+              "0": "Never considers support or safety",
+              "2": "Mentions a supervisor",
+              "4": "Says when and why to involve a supervisor"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "দিনে অনেক বাড়িতে গেলে আপনি কীভাবে সঠিক রেকর্ড রাখবেন?",
+      "textEn": "How do you keep accurate records when you visit many households in a day?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "method",
+            "labelBn": "রেকর্ড রাখার বাস্তব পদ্ধতি",
+            "labelEn": "Practical recording method",
+            "weight": 50,
+            "descriptors": {
+              "0": "Relies on memory",
+              "2": "Records at the end of the day",
+              "4": "Records at each visit and checks daily"
+            }
+          },
+          {
+            "id": "confidentiality",
+            "labelBn": "রেকর্ডের গোপনীয়তা",
+            "labelEn": "Keeping records private",
+            "weight": 30,
+            "descriptors": {
+              "0": "Not considered",
+              "2": "Mentioned only",
+              "4": "Says how records are kept from others"
+            }
+          },
+          {
+            "id": "follow_up",
+            "labelBn": "ফলো-আপে রেকর্ডের ব্যবহার",
+            "labelEn": "Using records for follow-up",
+            "weight": 20,
+            "descriptors": {
+              "0": "Not considered",
+              "2": "Mentioned only",
+              "4": "Uses them to plan who needs a visit next"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

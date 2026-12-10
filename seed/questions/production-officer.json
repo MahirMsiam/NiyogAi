@@ -1,0 +1,1029 @@
+{
+  "meta": {
+    "synthetic": true,
+    "hrReviewed": false,
+    "note": "Generated demo content (Plan 2, D5). Not reviewed by HR or a subject expert. Do not use for real hiring."
+  },
+  "mcq": [
+    {
+      "topic": "gmp",
+      "textBn": "জিএমপি (GMP)-এর পূর্ণরূপ কী?",
+      "textEn": "What does GMP stand for?",
+      "optionsBn": [
+        "গুড ম্যানুফ্যাকচারিং প্র্যাকটিস",
+        "জেনারেল মেশিন প্রসিডিউর",
+        "গ্রস ম্যাটেরিয়াল প্ল্যানিং",
+        "গভর্নমেন্ট মেডিসিন পারমিট"
+      ],
+      "optionsEn": [
+        "Good Manufacturing Practice",
+        "General Machine Procedure",
+        "Gross Material Planning",
+        "Government Medicine Permit"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "gmp",
+      "textBn": "নতুন ব্যাচ শুরুর আগে লাইন ক্লিয়ারেন্স কেন করা হয়?",
+      "textEn": "Why is line clearance done before starting a new batch?",
+      "optionsBn": [
+        "আগের পণ্যের কোনো কিছু রয়ে যায়নি তা নিশ্চিত করতে",
+        "অপারেটরদের বিশ্রাম দিতে",
+        "মেশিনের গতি বাড়াতে",
+        "বিদ্যুৎ বিল কমাতে"
+      ],
+      "optionsEn": [
+        "To make sure nothing from the previous product remains",
+        "To rest the operators",
+        "To increase machine speed",
+        "To reduce the electricity bill"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "gmp",
+      "textBn": "ক্রস-কনটামিনেশন কী?",
+      "textEn": "What is cross-contamination?",
+      "optionsBn": [
+        "ফর্মুলা অনুযায়ী দুটি উপাদান মেশানো",
+        "দুই শিফটের মাঝে দেরি হওয়া",
+        "একটি কার্টনে দুবার লেবেল লাগানো",
+        "এক উপাদান বা পণ্য অনিচ্ছাকৃতভাবে অন্যটিতে মিশে যাওয়া"
+      ],
+      "optionsEn": [
+        "Mixing two ingredients as the formula requires",
+        "A delay between two shifts",
+        "Labelling a carton twice",
+        "Unintended transfer of one material or product into another"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "gmp",
+      "textBn": "হাতে খোলা ক্ষত নিয়ে একজন অপারেটর ট্যাবলেট উৎপাদনে এলেন। কী করা উচিত?",
+      "textEn": "An operator with an open wound on the hand reports for tablet production. What should happen?",
+      "optionsBn": [
+        "অনুমতি না পাওয়া পর্যন্ত খোলা পণ্য থেকে দূরে রাখা",
+        "তাড়াতাড়ি শেষ করতে দ্রুত কাজ করতে দেওয়া",
+        "একবার হাত ধুলে কাজ করতে দেওয়া",
+        "শুধু অন্য হাত ব্যবহার করতে বলা"
+      ],
+      "optionsEn": [
+        "Keep them away from exposed product until cleared",
+        "Let them work faster to finish early",
+        "Allow it if they wash once",
+        "Ask them to use only the other hand"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "gmp",
+      "textBn": "স্ট্যান্ডার্ড অপারেটিং প্রসিডিউর (এসওপি)-এর উদ্দেশ্য কী?",
+      "textEn": "What is the purpose of a standard operating procedure (SOP)?",
+      "optionsBn": [
+        "কর্মীদের ছুটির হিসাব রাখা",
+        "পণ্যের বিজ্ঞাপন দেওয়া",
+        "প্রতিবার কাজটি একই অনুমোদিত পদ্ধতিতে করা নিশ্চিত করা",
+        "প্রশিক্ষণের বিকল্প হওয়া"
+      ],
+      "optionsEn": [
+        "To record staff holidays",
+        "To advertise the product",
+        "To make sure a task is done the same approved way every time",
+        "To replace training"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "gmp",
+      "textBn": "অনেক ওষুধ কারখানার পরিচ্ছন্ন কক্ষে করিডরের তুলনায় বাতাসের চাপ বেশি (পজিটিভ প্রেশার) রাখা হয় কেন?",
+      "textEn": "Why do clean areas keep a positive air pressure difference against corridors in many tablet and sterile facilities?",
+      "optionsBn": [
+        "কর্মীদের ঠান্ডা অনুভব করাতে",
+        "মেঝে দ্রুত শুকাতে",
+        "মেশিনের কাঁপুনি বন্ধ করতে",
+        "যাতে অপরিশোধিত বাতাস পরিচ্ছন্ন কক্ষে ঢুকতে না পারে"
+      ],
+      "optionsEn": [
+        "To make workers feel cooler",
+        "To dry the floor faster",
+        "To stop machines vibrating",
+        "So that unfiltered air does not flow into the clean area"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "gmp",
+      "textBn": "কোনো যন্ত্র ব্যবহারের আগে অপারেটরের দেখা উচিত",
+      "textEn": "Before using a piece of equipment, an operator should check",
+      "optionsBn": [
+        "যন্ত্রটির রং",
+        "কে কিনেছিলেন",
+        "পরিষ্কারের স্ট্যাটাস লেবেল ও ক্যালিব্রেশনের অবস্থা",
+        "পুরোনো দামে কত বিক্রি হবে"
+      ],
+      "optionsEn": [
+        "its colour",
+        "who bought it",
+        "its cleaned status label and calibration status",
+        "its resale value"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "gmp",
+      "textBn": "উৎপাদন এলাকায় পোশাক পরার সঠিক নিয়ম কোনটি?",
+      "textEn": "Which is correct gowning practice in a production area?",
+      "optionsBn": [
+        "কোনো আবরণ ছাড়া বাইরের পোশাকে ঢোকা",
+        "নির্ধারিত পরিষ্কার পোশাক পরা ও গয়না খুলে রাখা",
+        "গ্লাভসের ওপর ঘড়ি পরা",
+        "অন্যের ব্যবহার করা মাস্ক পরা"
+      ],
+      "optionsEn": [
+        "Wear street clothes under no cover",
+        "Wear the specified clean garments and remove jewellery",
+        "Wear a watch over the glove",
+        "Share a used mask"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "gmp",
+      "textBn": "মান অনুমোদনের অপেক্ষায় থাকা কাঁচামাল",
+      "textEn": "Materials awaiting quality approval should be",
+      "optionsBn": [
+        "দেরি এড়াতে সঙ্গে সঙ্গে ব্যবহার করতে হবে",
+        "অনুমোদিত মজুতের সঙ্গে মিশিয়ে রাখতে হবে",
+        "লেবেল ছাড়াই রাখতে হবে",
+        "স্পষ্ট লেবেল দিয়ে কোয়ারেন্টিনে রাখতে হবে"
+      ],
+      "optionsEn": [
+        "used immediately to avoid delay",
+        "mixed with approved stock",
+        "stored without a label",
+        "kept in quarantine and clearly labelled"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "production_process",
+      "textBn": "ট্যাবলেট তৈরিতে গ্র্যানুলেশনের প্রধান উদ্দেশ্য কী?",
+      "textEn": "What is the main purpose of granulation in tablet manufacturing?",
+      "optionsBn": [
+        "পাউডারের প্রবাহ ও চাপে জমাট বাঁধার ক্ষমতা বাড়ানো",
+        "সক্রিয় উপাদান বদলে ফেলা",
+        "পাউডার জীবাণুমুক্ত করা",
+        "ব্র্যান্ডের নাম ছাপানো"
+      ],
+      "optionsEn": [
+        "To improve powder flow and compressibility",
+        "To change the active ingredient",
+        "To sterilise the powder",
+        "To print the brand name"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "production_process",
+      "textBn": "অটোক্লেভ জীবাণুমুক্ত করে",
+      "textEn": "An autoclave sterilises using",
+      "optionsBn": ["উচ্চচাপের বাষ্প দিয়ে", "ঠান্ডা পানি দিয়ে", "সাধারণ আলো দিয়ে", "চাপ দেওয়া ড্রাই আইস দিয়ে"],
+      "optionsEn": ["steam under pressure", "cold water", "ordinary light", "compressed dry ice"],
+      "correct": 0
+    },
+    {
+      "topic": "production_process",
+      "textBn": "একটি ব্যাচের তাত্ত্বিক ফলন ৫০০ কেজি, প্রকৃত ফলন ৪৭৫ কেজি। ফলনের হার কত?",
+      "textEn": "A batch’s theoretical yield is 500 kg and the actual yield is 475 kg. What is the percentage yield?",
+      "optionsBn": ["৯৫%", "৯০%", "৯৭.৫%", "১০৫%"],
+      "optionsEn": ["95%", "90%", "97.5%", "105%"],
+      "correct": 0
+    },
+    {
+      "topic": "production_process",
+      "textBn": "একটি লাইনে ঘণ্টায় ১,২০০ প্যাক তৈরি হয়। বিরতি ছাড়া ৭ ঘণ্টায় কত প্যাক?",
+      "textEn": "A line produces 1,200 packs an hour. How many packs does it produce in a 7-hour run without stoppage?",
+      "optionsBn": ["৭,২০০", "৮,২০০", "৯,৬০০", "৮,৪০০"],
+      "optionsEn": ["7,200", "8,200", "9,600", "8,400"],
+      "correct": 3
+    },
+    {
+      "topic": "production_process",
+      "textBn": "গ্র্যানিউল শুকানোর পর আর্দ্রতার পরিমাণ নিয়ন্ত্রণ করা হয় কেন?",
+      "textEn": "Why is moisture content controlled after drying granules?",
+      "optionsBn": [
+        "এটি কমপ্রেশন ও পণ্যের স্থায়িত্বকে প্রভাবিত করে",
+        "এতে ব্যাচ নম্বর বদলে যায়",
+        "এটি কার্টনের আকার ঠিক করে",
+        "এটি শিফটের সময় নির্ধারণ করে"
+      ],
+      "optionsEn": [
+        "It affects compression and product stability",
+        "It changes the batch number",
+        "It determines the carton size",
+        "It sets the shift timing"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "production_process",
+      "textBn": "ট্যাবলেটে ফিল্ম কোটিং সাধারণত কেন দেওয়া হয়?",
+      "textEn": "What is the usual purpose of film coating a tablet?",
+      "optionsBn": [
+        "ওষুধের মাত্রা বাড়াতে",
+        "সুরক্ষা দিতে, স্বাদ ঢাকতে বা ওষুধ নিঃসরণ নিয়ন্ত্রণ করতে",
+        "ব্লিস্টার প্যাকের প্রয়োজন দূর করতে",
+        "সক্রিয় উপাদান সরিয়ে ফেলতে"
+      ],
+      "optionsEn": [
+        "To increase the dose",
+        "To protect it, mask taste or control release",
+        "To replace the blister pack",
+        "To remove the active ingredient"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "production_process",
+      "textBn": "কমপ্রেশন মেশিনের সেটিং সরে গিয়ে ট্যাবলেটের ওজন সীমার বাইরে গেলে কী করতে হবে?",
+      "textEn": "What should be done if compression machine settings drift and tablet weight goes out of limit?",
+      "optionsBn": [
+        "ভালো ট্যাবলেটের সঙ্গে মিশিয়ে গড় ওজন ঠিক করা",
+        "শিফট শেষ হওয়া পর্যন্ত চালিয়ে যাওয়া",
+        "রেকর্ডে সীমাটাই বদলে দেওয়া",
+        "মেশিন থামিয়ে আক্রান্ত ট্যাবলেট আলাদা করা, সেটিং ঠিক করা ও কোয়ালিটি অ্যাশিওরেন্সকে জানানো"
+      ],
+      "optionsEn": [
+        "Mix them with good tablets to average the weight",
+        "Continue until the shift ends",
+        "Change the limit on the record",
+        "Stop, segregate the affected tablets, adjust and inform quality assurance"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "production_process",
+      "textBn": "পাউডার মেশানোর সময় নির্দিষ্ট করে দেওয়া থাকে কেন?",
+      "textEn": "Why is mixing time specified for a powder blend?",
+      "optionsBn": [
+        "অপারেটরের শিফট পূর্ণ করতে",
+        "কম বা বেশি মেশালে উপাদানের বণ্টন অসমান হতে পারে",
+        "পাউডার ফুটন্ত তাপে আনতে",
+        "মানের ওপর এর কোনো প্রভাব নেই"
+      ],
+      "optionsEn": [
+        "To fill the operator’s shift",
+        "Too little or too much mixing can make the content uneven",
+        "To heat the powder to boiling",
+        "It has no effect on quality"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "production_process",
+      "textBn": "যে কাঁচামালের মেয়াদ আগে শেষ হবে তা আগে ব্যবহারের নিয়ম কোনটি?",
+      "textEn": "In production planning, which stock rule uses the material expiring soonest first?",
+      "optionsBn": [
+        "LIFO (শেষে আসা আগে যাবে)",
+        "যেকোনোটি ইচ্ছেমতো",
+        "সবচেয়ে বড় পাত্রটি আগে",
+        "FEFO (যার মেয়াদ আগে শেষ, সেটি আগে)"
+      ],
+      "optionsEn": [
+        "LIFO (last in, first out)",
+        "Random issue",
+        "Largest container first",
+        "FEFO (first expired, first out)"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "কোয়ালিটি কন্ট্রোল ও কোয়ালিটি অ্যাশিওরেন্সের পার্থক্য কী?",
+      "textEn": "What is the difference between quality control and quality assurance?",
+      "optionsBn": [
+        "QC পণ্য বিক্রি করে; QA কাঁচামাল কেনে",
+        "QC কর্মীদের জন্য; QA মেশিনের জন্য",
+        "কোনো পার্থক্যই নেই",
+        "QC পণ্য পরীক্ষা করে; QA মান নিশ্চিত করার পুরো ব্যবস্থা পরিচালনা করে"
+      ],
+      "optionsEn": [
+        "QC sells the product; QA buys materials",
+        "QC is for staff; QA is for machines",
+        "There is no difference at all",
+        "QC tests the product; QA manages the system that ensures quality"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "ডিজলিউশন টেস্ট কী পরিমাপ করে?",
+      "textEn": "What does a dissolution test measure?",
+      "optionsBn": [
+        "কার্টন কতটা শক্ত",
+        "বোতলের ঢাকনা কতটা ভারী",
+        "সময়ের সঙ্গে ওষুধের কতটা দ্রবণে মুক্ত হয়",
+        "লেবেল কত দ্রুত ছাপা হয়"
+      ],
+      "optionsEn": [
+        "How hard the carton is",
+        "How heavy the bottle cap is",
+        "How much of the drug is released into solution over time",
+        "How fast the label prints"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "পরীক্ষার ফল নির্ধারিত মানের বাইরে (আউট অব স্পেসিফিকেশন) এল। প্রথম সঠিক পদক্ষেপ কী?",
+      "textEn": "A test result is out of specification. What is the first correct step?",
+      "optionsBn": [
+        "পাস না করা পর্যন্ত বারবার পরীক্ষা করা",
+        "রিপোর্ট করা এবং ব্যাচ নিয়ে সিদ্ধান্তের আগে তদন্ত করা",
+        "ফলটি মুছে ফেলা",
+        "অন্য পরীক্ষাগুলো ঠিক থাকলে ব্যাচ ছেড়ে দেওয়া"
+      ],
+      "optionsEn": [
+        "Retest until one result passes",
+        "Report it and investigate before any decision on the batch",
+        "Delete the result",
+        "Release the batch if the other tests pass"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "প্রস্তুত ব্যাচ বাজারজাতের জন্য ছাড় দিতে পারেন কে?",
+      "textEn": "Who can release a finished batch for sale?",
+      "optionsBn": ["যেকোনো মেশিন অপারেটর", "সরবরাহ গাড়ির চালক", "বিক্রয় কর্মকর্তা", "অনুমোদিত কোয়ালিটি কর্মকর্তা"],
+      "optionsEn": [
+        "Any machine operator",
+        "The delivery driver",
+        "The sales officer",
+        "The authorised quality person"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "যন্ত্রপাতি ক্যালিব্রেট করা হয় কেন?",
+      "textEn": "Why is equipment calibrated?",
+      "optionsBn": [
+        "যন্ত্রটি নতুনের মতো দেখাতে",
+        "স্ট্যান্ডার্ডের সঙ্গে মিলিয়ে এর পরিমাপ সঠিক কি না নিশ্চিত করতে",
+        "গতি বাড়াতে",
+        "ওজন কমাতে"
+      ],
+      "optionsEn": [
+        "To make it look new",
+        "To confirm that its readings are accurate against a standard",
+        "To increase its speed",
+        "To reduce its weight"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "ইন-প্রসেস পরীক্ষা করা হয়",
+      "textEn": "An in-process check is done",
+      "optionsBn": [
+        "উৎপাদন চলাকালে, যাতে সমস্যা আগেভাগে ধরা পড়ে",
+        "পণ্য রোগীর হাতে পৌঁছানোর পরে",
+        "বছরে একবার",
+        "শুধু অভিযোগ এলে"
+      ],
+      "optionsEn": [
+        "during manufacturing, to catch problems early",
+        "only after the product reaches patients",
+        "once a year",
+        "only when a complaint arrives"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "প্রসেস ভ্যালিডেশন প্রমাণ করে যে প্রক্রিয়াটি",
+      "textEn": "Process validation provides evidence that a process",
+      "optionsBn": [
+        "সবচেয়ে সস্তা",
+        "ধারাবাহিকভাবে নির্ধারিত মানের পণ্য তৈরি করে",
+        "আর কখনো নজরদারি লাগবে না",
+        "প্রশিক্ষণ ছাড়া কর্মী দিয়েও চালানো যায়"
+      ],
+      "optionsEn": [
+        "is the cheapest available",
+        "consistently produces a product meeting its specification",
+        "needs no further monitoring ever",
+        "can be run by untrained staff"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "CAPA-এর পূর্ণরূপ কী?",
+      "textEn": "What does CAPA stand for?",
+      "optionsBn": [
+        "কস্ট অ্যান্ড প্রোডাকশন অ্যানালাইসিস",
+        "ক্যাপাসিটি অ্যান্ড প্যাকিং এরিয়া",
+        "কারেক্টিভ অ্যান্ড প্রিভেন্টিভ অ্যাকশন",
+        "সার্টিফাইড অ্যানুয়াল প্রোডাক্ট অডিট"
+      ],
+      "optionsEn": [
+        "Cost and Production Analysis",
+        "Capacity and Packing Area",
+        "Corrective and Preventive Action",
+        "Certified Annual Product Audit"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "quality_control",
+      "textBn": "২০০টি ট্যাবলেটের নমুনায় ৪টি ত্রুটিপূর্ণ। ত্রুটির হার কত?",
+      "textEn": "In a sample of 200 tablets, 4 are defective. What is the defect rate?",
+      "optionsBn": ["৪%", "০.২%", "২%", "৮%"],
+      "optionsEn": ["4%", "0.2%", "2%", "8%"],
+      "correct": 2
+    },
+    {
+      "topic": "safety",
+      "textBn": "সেফটি ডেটা শিট (এসডিএস) কী কাজে লাগে?",
+      "textEn": "What is a Safety Data Sheet (SDS) used for?",
+      "optionsBn": [
+        "হাজিরা লিখতে",
+        "রাসায়নিকের ঝুঁকি, ব্যবহারবিধি ও জরুরি ব্যবস্থা জানতে",
+        "ফলন হিসাব করতে",
+        "পণ্যের দাম ঠিক করতে"
+      ],
+      "optionsEn": [
+        "To record attendance",
+        "To learn a chemical’s hazards, handling and emergency measures",
+        "To calculate yield",
+        "To price the product"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "safety",
+      "textBn": "দাহ্য দ্রাবক মেঝেতে পড়ে গেল। প্রথমে কী করতে হবে?",
+      "textEn": "A flammable solvent is spilled. What should be done first?",
+      "optionsBn": [
+        "বাষ্প আছে কি না দেখতে দিয়াশলাই জ্বালানো",
+        "হিটারের পাশে শুকনো কাপড়ে মোছা",
+        "শিফট শেষ পর্যন্ত ফেলে রাখা",
+        "আগুনের উৎস সরিয়ে অন্যদের সতর্ক করা ও স্পিল প্রসিডিউর মানা"
+      ],
+      "optionsEn": [
+        "Light a match to check the vapour",
+        "Mop it with a dry cloth near the heater",
+        "Ignore it until the shift ends",
+        "Remove ignition sources, warn others and follow the spill procedure"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "safety",
+      "textBn": "চালু মিক্সারের ভেতর পরিষ্কার করার আগে কী করতে হবে?",
+      "textEn": "What must be done before cleaning inside a running mixer?",
+      "optionsBn": [
+        "মেশিন বন্ধ করে বিদ্যুৎ বিচ্ছিন্ন করা ও লক-আউট করা",
+        "গতি কমিয়ে সাবধানে হাত ঢোকানো",
+        "একজন সহকর্মীকে নজর রাখতে বলা",
+        "মোটা গ্লাভস পরে কাজ চালানো"
+      ],
+      "optionsEn": [
+        "Stop it, isolate the power and lock it out",
+        "Reduce the speed and reach in carefully",
+        "Ask a colleague to watch",
+        "Wear thicker gloves and continue"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "safety",
+      "textBn": "একটি মেশিনের সুরক্ষা ঢাকনা (গার্ড) ভেঙে গেছে। সঠিক কাজ হলো",
+      "textEn": "A guard on a machine is broken. The correct action is to",
+      "optionsBn": [
+        "সাপ্তাহিক ছুটি পর্যন্ত সাবধানে চালানো",
+        "মেশিন বন্ধ রেখে মেরামতের জন্য জানানো",
+        "গার্ডটি স্থায়ীভাবে খোলা বেঁধে রাখা",
+        "শুধু জ্যেষ্ঠ কর্মীদের চালাতে দেওয়া"
+      ],
+      "optionsEn": [
+        "run it carefully until the weekend",
+        "stop using the machine and report it for repair",
+        "tie the guard open permanently",
+        "let only senior staff use it"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "safety",
+      "textBn": "সূক্ষ্ম ও তীব্রক্রিয়াশীল পাউডার নাড়াচাড়ায় কোন সুরক্ষা সরঞ্জাম সবচেয়ে জরুরি?",
+      "textEn": "Which protective equipment is most important when handling fine, potent powder?",
+      "optionsBn": ["শুধু কানের প্লাগ", "রিফ্লেক্টিভ ভেস্ট", "উপযুক্ত রেস্পিরেটর", "রোদচশমা"],
+      "optionsEn": ["Ear plugs only", "A reflective vest", "A suitable respirator", "Sunglasses"],
+      "correct": 2
+    },
+    {
+      "topic": "safety",
+      "textBn": "নিয়ার মিস কী?",
+      "textEn": "What is a near miss?",
+      "optionsBn": [
+        "যে ঘটনায় ক্ষতি হতে পারত কিন্তু হয়নি",
+        "মেশিন একটু দেরিতে চালু হওয়া",
+        "দুপুরের বিরতি বাদ পড়া",
+        "লক্ষ্যের চেয়ে সামান্য কম দামের পণ্য"
+      ],
+      "optionsEn": [
+        "An event that could have caused harm but did not",
+        "A machine that is slightly late",
+        "A missed lunch break",
+        "A product just under the target price"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "safety",
+      "textBn": "কারখানার জরুরি বহির্গমন পথ",
+      "textEn": "Fire exits in a factory should be",
+      "optionsBn": [
+        "চুরি ঠেকাতে তালাবদ্ধ থাকবে",
+        "কার্টন রাখার জায়গা হিসেবে ব্যবহৃত হবে",
+        "শুধু ব্যবস্থাপক থাকলে খোলা হবে",
+        "ভেতর থেকে সবসময় খোলা যাবে ও বাধামুক্ত থাকবে"
+      ],
+      "optionsEn": [
+        "locked to prevent theft",
+        "used to store cartons",
+        "opened only with a manager present",
+        "unlocked from inside and kept clear at all times"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "safety",
+      "textBn": "একজন কর্মীর চোখে রাসায়নিক ছিটকে গেল। প্রথম কাজ কী?",
+      "textEn": "A chemical splashes into a worker’s eye. What is the first action?",
+      "optionsBn": [
+        "আই-ওয়াশ স্টেশনে প্রচুর পানি দিয়ে ধোয়া ও চিকিৎসা নেওয়া",
+        "চোখ কচলানো",
+        "টেপ দিয়ে ঢেকে দেওয়া",
+        "পরে ব্যথা হয় কি না দেখা"
+      ],
+      "optionsEn": [
+        "Rinse with plenty of water at the eyewash station and seek medical help",
+        "Rub the eye",
+        "Cover it with tape",
+        "Wait to see if it hurts later"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "safety",
+      "textBn": "কেউ আহত না হলেও নিরাপত্তাজনিত ঘটনা কেন জানাতে হয়?",
+      "textEn": "Why should safety incidents be reported even when nobody is hurt?",
+      "optionsBn": [
+        "জড়িত ব্যক্তিকে শাস্তি দিতে",
+        "উৎপাদন ধীর করতে",
+        "কারও ক্ষতি হওয়ার আগেই কারণটি দূর করতে",
+        "এতে ফলন বাড়ে বলে"
+      ],
+      "optionsEn": [
+        "To punish the person involved",
+        "To slow down production",
+        "So the cause can be fixed before someone is harmed",
+        "Because it raises the yield"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "ব্যাচ ম্যানুফ্যাকচারিং রেকর্ডে কখন তথ্য লিখতে হয়?",
+      "textEn": "When should an entry be made in a batch manufacturing record?",
+      "optionsBn": ["সপ্তাহের শেষে", "ধাপ শুরুর আগে", "কোনো সমস্যা হলে তবেই", "ধাপটি সম্পাদনের সময়েই"],
+      "optionsEn": [
+        "At the end of the week",
+        "Before the step starts",
+        "Only if something goes wrong",
+        "At the time the step is performed"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "ব্যাচ রেকর্ডে হাতে লেখা ভুল তথ্য কীভাবে সংশোধন করতে হয়?",
+      "textEn": "How should a wrong handwritten entry in a batch record be corrected?",
+      "optionsBn": [
+        "এক দাগে কেটে সঠিক মান লিখে স্বাক্ষর, তারিখ ও কারণ দেওয়া",
+        "কারেকশন ফ্লুইড দিয়ে ঢেকে দেওয়া",
+        "পাতা ছিঁড়ে নতুন করে লেখা",
+        "গাঢ় কালিতে ওপরে লিখে দেওয়া"
+      ],
+      "optionsEn": [
+        "Strike it through once, write the correct value, then sign, date and give the reason",
+        "Cover it with correction fluid",
+        "Tear out the page and rewrite it",
+        "Overwrite it in darker ink"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "ডেভিয়েশন কী?",
+      "textEn": "What is a deviation?",
+      "optionsBn": [
+        "পূর্বনির্ধারিত ছুটি",
+        "নতুন পণ্য বাজারে আনা",
+        "শিফট পরিবর্তন",
+        "অনুমোদিত পদ্ধতি বা মান থেকে বিচ্যুতি"
+      ],
+      "optionsEn": [
+        "A planned holiday",
+        "A new product launch",
+        "A change of shift",
+        "A departure from an approved procedure or specification"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "প্রতিটি ব্যাচের আলাদা ব্যাচ নম্বর থাকে কেন?",
+      "textEn": "Why does every batch have a unique batch number?",
+      "optionsBn": [
+        "কার্টনের রং ঠিক করতে",
+        "অপারেটর গণনা করতে",
+        "যাতে এর কাঁচামাল, ইতিহাস ও বিতরণ খুঁজে বের করা যায়",
+        "খুচরা মূল্য নির্ধারণ করতে"
+      ],
+      "optionsEn": [
+        "To decide the colour of the carton",
+        "To count operators",
+        "So its materials, history and distribution can be traced",
+        "To set the retail price"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "একজন অপারেটর তাপমাত্রা লিখতে ভুলে গিয়ে এখন সাধারণত যা থাকে সেই মান বসাতে চান। আপনার উচিত",
+      "textEn": "An operator forgot to record a temperature reading and suggests writing the usual value now. You should",
+      "optionsBn": [
+        "মান খুব একটা বদলায় না বলে রাজি হওয়া",
+        "রাজি না হয়ে বিষয়টি ডেভিয়েশন হিসেবে নথিভুক্ত করা",
+        "নিজেই বসিয়ে দেওয়া",
+        "ওই পাতা রেকর্ড থেকে বাদ দেওয়া"
+      ],
+      "optionsEn": [
+        "agree because the value rarely changes",
+        "refuse and record it as a deviation",
+        "fill it in yourself",
+        "leave the page out of the record"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "ওজন মাপার ধাপে দ্বিতীয় ব্যক্তির যাচাই কী নিশ্চিত করে?",
+      "textEn": "What does a second-person check on a weighing step confirm?",
+      "optionsBn": [
+        "অপারেটর সময়মতো এসেছেন",
+        "ওজনযন্ত্রটি দামি",
+        "সঠিক উপাদান সঠিক পরিমাণে মাপা হয়েছে",
+        "ব্যাচটি আগেই বিক্রি হয়ে গেছে"
+      ],
+      "optionsEn": [
+        "That the operator arrived on time",
+        "That the scale is expensive",
+        "That the correct material and quantity were weighed",
+        "That the batch is already sold"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "ভালো শিফট হস্তান্তর নোট কোনটি?",
+      "textEn": "Which makes a good shift handover note?",
+      "optionsBn": [
+        "ব্যাচের অবস্থা, অমীমাংসিত সমস্যা ও পরবর্তী করণীয়",
+        "শুধু “সব ঠিক” লেখা",
+        "সন্ধ্যার ব্যক্তিগত পরিকল্পনা",
+        "গত মাসের বিক্রয়ের হিসাব"
+      ],
+      "optionsEn": [
+        "Batch status, open issues and the next actions",
+        "Only the word “fine”",
+        "Personal plans for the evening",
+        "Last month’s sales figures"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "রেকর্ডে কোনো উৎপাদন ধাপের স্বাক্ষর কে করবেন?",
+      "textEn": "Who should sign for a production step in the record?",
+      "optionsBn": [
+        "যিনি কাজটি নিজে করেছেন",
+        "শিফটের যে কেউ",
+        "অনুপস্থিত থাকলেও সবচেয়ে জ্যেষ্ঠ ব্যক্তি",
+        "নিরাপত্তা প্রহরী"
+      ],
+      "optionsEn": [
+        "The person who actually performed it",
+        "Anyone on the shift with a pen",
+        "The most senior person, even if absent",
+        "The security guard"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "batch_records",
+      "textBn": "১,০০০ বাক্স তৈরিতে ২৫০ কেজি কাঁচামাল লাগে। একই অনুপাতে ১,৬০০ বাক্সে কত লাগবে?",
+      "textEn": "A batch used 250 kg of material, planned to make 1,000 boxes. At the same ratio, how much is needed for 1,600 boxes?",
+      "optionsBn": ["৩৫০ কেজি", "৪২৫ কেজি", "৫০০ কেজি", "৪০০ কেজি"],
+      "optionsEn": ["350 kg", "425 kg", "500 kg", "400 kg"],
+      "correct": 3
+    }
+  ],
+  "scenario": [
+    {
+      "textBn": "শিফটের শেষ দিকে ইন-প্রসেস পরীক্ষায় দেখা গেল ট্যাবলেটের ওজন সীমার সামান্য ওপরে। কাল পণ্য পাঠানোর কথা, আর আপনার ব্যবস্থাপক কারখানায় নেই। আপনি ধারাবাহিকভাবে কী কী করবেন, লিখুন।",
+      "textEn": "Near the end of your shift, an in-process check shows tablet weights slightly above the limit. Dispatch is due tomorrow and your manager is not on site. Explain what you would do, in order.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "containment",
+            "labelBn": "সমস্যা থামানো ও আলাদা করা",
+            "labelEn": "Stopping and containing the problem",
+            "weight": 35,
+            "descriptors": {
+              "0": "Keeps running to meet dispatch",
+              "2": "Stops but does not segregate affected product",
+              "4": "Stops, segregates and labels product since the last good check"
+            }
+          },
+          {
+            "id": "escalation",
+            "labelBn": "সঠিক ব্যক্তিকে জানানো ও নথিভুক্ত করা",
+            "labelEn": "Informing the right people and recording",
+            "weight": 40,
+            "descriptors": {
+              "0": "Tells nobody",
+              "2": "Informs someone later",
+              "4": "Informs quality assurance now and records a deviation"
+            }
+          },
+          {
+            "id": "cause_and_plan",
+            "labelBn": "কারণ অনুসন্ধান ও পরবর্তী পদক্ষেপ",
+            "labelEn": "Finding the cause and next steps",
+            "weight": 25,
+            "descriptors": {
+              "0": "No investigation",
+              "2": "Adjusts the machine by guess",
+              "4": "Checks likely causes, hands over clearly and is honest about dispatch"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "খেয়াল করলেন, আপনার দলের একজন অভিজ্ঞ অপারেটর দ্রুত জ্যাম ছাড়াতে নিয়মিত মেশিনের গার্ড এড়িয়ে কাজ করেন, আর অন্যরাও তা অনুকরণ করছে। আপনি বিষয়টি কীভাবে সামলাবেন?",
+      "textEn": "You notice that an experienced operator on your team regularly bypasses a machine guard to clear jams faster, and the others have started copying him. How would you deal with this?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "immediate_safety",
+            "labelBn": "ঝুঁকিতে তাৎক্ষণিক ব্যবস্থা",
+            "labelEn": "Immediate action on the risk",
+            "weight": 40,
+            "descriptors": {
+              "0": "Allows it to continue",
+              "2": "Warns without stopping the practice",
+              "4": "Stops it at once and makes the machine safe"
+            }
+          },
+          {
+            "id": "people_handling",
+            "labelBn": "অপারেটর ও দলকে সামলানো",
+            "labelEn": "Handling the operator and team",
+            "weight": 30,
+            "descriptors": {
+              "0": "Ignores or humiliates him",
+              "2": "Gives an instruction only",
+              "4": "Talks privately, listens to why, and resets expectations with the team"
+            }
+          },
+          {
+            "id": "root_cause",
+            "labelBn": "জ্যামের মূল কারণ দূর করা",
+            "labelEn": "Fixing why jams happen",
+            "weight": 30,
+            "descriptors": {
+              "0": "Not considered",
+              "2": "Mentions maintenance",
+              "4": "Reports the incident and arranges action on the cause of jams"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "voice": [
+    {
+      "textBn": "আপনি কেন প্রোডাকশন অফিসার হিসেবে কাজ করতে চান?",
+      "textEn": "Why do you want to work as a Production Officer?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "role_understanding",
+            "labelBn": "পদটি সম্পর্কে ধারণা",
+            "labelEn": "Understanding of the role",
+            "weight": 50,
+            "descriptors": {
+              "0": "No idea what the job involves",
+              "2": "Names some duties",
+              "4": "Describes the duties and why quality matters to patients"
+            }
+          },
+          {
+            "id": "motivation",
+            "labelBn": "সুনির্দিষ্ট আগ্রহের কারণ",
+            "labelEn": "Specific motivation",
+            "weight": 50,
+            "descriptors": {
+              "0": "No reason given",
+              "2": "A general reason",
+              "4": "A specific reason linked to their own study or experience"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "ব্যস্ত শিফটে জিএমপি ঠিকমতো মানা হচ্ছে, তা আপনি কীভাবে নিশ্চিত করবেন?",
+      "textEn": "How do you make sure good manufacturing practice is followed on a busy shift?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "gmp_knowledge",
+            "labelBn": "জিএমপি নিয়ন্ত্রণ সম্পর্কে জ্ঞান",
+            "labelEn": "Knowledge of GMP controls",
+            "weight": 40,
+            "descriptors": {
+              "0": "No controls named",
+              "2": "One or two controls",
+              "4": "Names relevant controls such as line clearance, records and hygiene"
+            }
+          },
+          {
+            "id": "practical_checks",
+            "labelBn": "শিফট চলাকালে বাস্তব যাচাই",
+            "labelEn": "Practical checks during the shift",
+            "weight": 40,
+            "descriptors": {
+              "0": "No checks",
+              "2": "Checks only at the end",
+              "4": "Describes timed checks and what is done on failure"
+            }
+          },
+          {
+            "id": "team_habit",
+            "labelBn": "দলের অভ্যাস গড়ে তোলা",
+            "labelEn": "Building team habits",
+            "weight": 20,
+            "descriptors": {
+              "0": "Not considered",
+              "2": "Reminds the team",
+              "4": "Trains, shows by example and follows up"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "কোনো প্রক্রিয়ায় ভুল ধরতে পেরেছিলেন, এমন একটি অভিজ্ঞতা বলুন। আপনি কী করেছিলেন?",
+      "textEn": "Tell us about a time you found a mistake in a process. What did you do?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "concrete_example",
+            "labelBn": "বাস্তব উদাহরণ",
+            "labelEn": "A concrete example",
+            "weight": 35,
+            "descriptors": {
+              "0": "No example",
+              "2": "A vague example",
+              "4": "A specific situation with their own actions"
+            }
+          },
+          {
+            "id": "honest_action",
+            "labelBn": "সততার সঙ্গে জানানো ও সংশোধন",
+            "labelEn": "Reporting and correcting honestly",
+            "weight": 40,
+            "descriptors": {
+              "0": "Hid or ignored it",
+              "2": "Fixed it without telling",
+              "4": "Reported it and corrected it properly"
+            }
+          },
+          {
+            "id": "prevention",
+            "labelBn": "পুনরাবৃত্তি রোধ",
+            "labelEn": "Preventing a repeat",
+            "weight": 25,
+            "descriptors": {
+              "0": "Not considered",
+              "2": "Says they were more careful",
+              "4": "Describes a change that addresses the cause"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "শিফটে দুজন কর্মীর ঝগড়ায় কাজ ধীর হয়ে যাচ্ছে। আপনি কীভাবে সামলাবেন?",
+      "textEn": "Two people on your shift are arguing and work is slowing down. How do you handle it?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "immediate_action",
+            "labelBn": "শান্তভাবে তাৎক্ষণিক পদক্ষেপ",
+            "labelEn": "Calm immediate action",
+            "weight": 35,
+            "descriptors": {
+              "0": "Ignores it or shouts",
+              "2": "Separates them only",
+              "4": "Separates them calmly and keeps the line safe"
+            }
+          },
+          {
+            "id": "fairness",
+            "labelBn": "দুই পক্ষের কথা শোনা",
+            "labelEn": "Hearing both sides",
+            "weight": 40,
+            "descriptors": {
+              "0": "Takes a side at once",
+              "2": "Hears one side",
+              "4": "Hears both and agrees a way forward"
+            }
+          },
+          {
+            "id": "follow_up",
+            "labelBn": "পরবর্তী খোঁজখবর",
+            "labelEn": "Follow-up",
+            "weight": 25,
+            "descriptors": {
+              "0": "None",
+              "2": "Mentions it",
+              "4": "Checks later and escalates if it repeats"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "কোনো মেশিনে হঠাৎ বাতিল পণ্য বেড়ে গেলে আপনি প্রথমে কী কী দেখবেন?",
+      "textEn": "What would you check first if a machine started producing more rejects than usual?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "containment",
+            "labelBn": "পণ্যের মান রক্ষা",
+            "labelEn": "Protecting product quality",
+            "weight": 30,
+            "descriptors": {
+              "0": "Keeps running without action",
+              "2": "Watches the output",
+              "4": "Stops or segregates suspect output"
+            }
+          },
+          {
+            "id": "diagnosis",
+            "labelBn": "ধারাবাহিকভাবে কারণ নির্ণয়",
+            "labelEn": "Systematic diagnosis",
+            "weight": 50,
+            "descriptors": {
+              "0": "Random guesses",
+              "2": "Checks one likely cause",
+              "4": "Checks settings, material, equipment and recent changes in order"
+            }
+          },
+          {
+            "id": "reporting",
+            "labelBn": "নথিভুক্ত করা ও জানানো",
+            "labelEn": "Recording and informing",
+            "weight": 20,
+            "descriptors": {
+              "0": "Not mentioned",
+              "2": "Tells a colleague",
+              "4": "Records it and informs maintenance and quality"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

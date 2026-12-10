@@ -1,0 +1,1014 @@
+{
+  "meta": {
+    "synthetic": true,
+    "hrReviewed": false,
+    "note": "Generated demo content (Plan 2, D5). Not reviewed by HR or a subject expert. Do not use for real hiring."
+  },
+  "mcq": [
+    {
+      "topic": "pharmacology",
+      "textBn": "অধিকাংশ ওষুধের বিপাক (মেটাবলিজম) প্রধানত কোন অঙ্গে হয়?",
+      "textEn": "Which organ is mainly responsible for metabolising most drugs?",
+      "optionsBn": ["প্লীহা", "যকৃৎ", "অগ্ন্যাশয়", "পিত্তথলি"],
+      "optionsEn": ["Spleen", "Liver", "Pancreas", "Gall bladder"],
+      "correct": 1
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "কোনো ওষুধের হাফ-লাইফ বলতে কী বোঝায়?",
+      "textEn": "What does the half-life of a drug describe?",
+      "optionsBn": [
+        "ওষুধের মেয়াদের অর্ধেক সময়",
+        "ওষুধ কাজ শুরু করতে যে সময় লাগে",
+        "প্রাপ্তবয়স্কের স্বাভাবিক মাত্রার অর্ধেক",
+        "রক্তে ওষুধের ঘনত্ব অর্ধেক হতে যে সময় লাগে"
+      ],
+      "optionsEn": [
+        "Half of its shelf life",
+        "Time until it starts to act",
+        "Half of the usual adult dose",
+        "Time for its plasma concentration to fall by half"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "নিচের কোনটি প্রোটন পাম্প ইনহিবিটর?",
+      "textEn": "Which of these is a proton pump inhibitor?",
+      "optionsBn": ["ওমিপ্রাজল", "সেটিরিজিন", "অ্যামলোডিপিন", "মেটফরমিন"],
+      "optionsEn": ["Omeprazole", "Cetirizine", "Amlodipine", "Metformin"],
+      "correct": 0
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "মেটফরমিন প্রধানত কোন রোগের চিকিৎসায় ব্যবহৃত হয়?",
+      "textEn": "Metformin is mainly used to treat which condition?",
+      "optionsBn": ["হাঁপানি", "টাইপ ২ ডায়াবেটিস", "ছত্রাক সংক্রমণ", "মাইগ্রেন"],
+      "optionsEn": ["Asthma", "Type 2 diabetes", "Fungal infection", "Migraine"],
+      "correct": 1
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "চিকিৎসকের নির্দেশমতো অ্যান্টিবায়োটিকের কোর্স শেষ করা কেন জরুরি?",
+      "textEn": "Why should a patient complete a prescribed antibiotic course as directed?",
+      "optionsBn": [
+        "রোগটির বিরুদ্ধে স্থায়ী রোগপ্রতিরোধ ক্ষমতা তৈরি করতে",
+        "চিকিৎসা ব্যর্থতা ও রেজিস্ট্যান্সের ঝুঁকি কমাতে",
+        "পরে কোনো টিকা যেন না লাগে",
+        "পরের অ্যান্টিবায়োটিক যেন সস্তা হয়"
+      ],
+      "optionsEn": [
+        "To build permanent immunity to the disease",
+        "To reduce treatment failure and the risk of resistance",
+        "To avoid needing any vaccine later",
+        "To make the next antibiotic cheaper"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "বায়োঅ্যাভেইলেবিলিটি কী?",
+      "textEn": "What is bioavailability?",
+      "optionsBn": [
+        "যতগুলো ফার্মেসিতে ওষুধটি পাওয়া যায়",
+        "তাকে রাখা অবস্থায় ওষুধ যতদিন স্থিতিশীল থাকে",
+        "প্রদত্ত মাত্রার যে অংশ অপরিবর্তিত অবস্থায় রক্ত সঞ্চালনে পৌঁছায়",
+        "রোগী সর্বোচ্চ যে মাত্রা সহ্য করতে পারে"
+      ],
+      "optionsEn": [
+        "The number of pharmacies that stock the drug",
+        "The time a drug stays stable on the shelf",
+        "The fraction of a dose that reaches the systemic circulation unchanged",
+        "The highest dose a patient can tolerate"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "আইবুপ্রোফেনের মতো এনএসএআইডি ওষুধের একটি পরিচিত পার্শ্বপ্রতিক্রিয়া কোনটি?",
+      "textEn": "Which is a well-known adverse effect of NSAIDs such as ibuprofen?",
+      "optionsBn": [
+        "চুল গজানো",
+        "কিডনির কার্যক্ষমতা বৃদ্ধি",
+        "পাকস্থলীতে জ্বালা ও রক্তক্ষরণ",
+        "স্থায়ীভাবে শ্রবণশক্তি বৃদ্ধি"
+      ],
+      "optionsEn": [
+        "Hair growth",
+        "Improved kidney function",
+        "Gastric irritation and bleeding",
+        "Permanent hearing improvement"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "জেনেরিক ওষুধকে মূল ব্র্যান্ডের ওষুধের সঙ্গে কোন দিক থেকে মিলতে হয়?",
+      "textEn": "A generic medicine must match the originator product in which respect?",
+      "optionsBn": [
+        "ট্যাবলেটের রং ও বাক্সের নকশা",
+        "সক্রিয় উপাদান, শক্তিমাত্রা, ডোজ ফর্ম ও বায়োইকুইভ্যালেন্স",
+        "ব্র্যান্ড নাম ও দাম",
+        "উৎপাদনকারী দেশ"
+      ],
+      "optionsEn": [
+        "Tablet colour and box design",
+        "Active ingredient, strength, dosage form and bioequivalence",
+        "Brand name and price",
+        "Country of manufacture"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "pharmacology",
+      "textBn": "কন্ট্রাইন্ডিকেশন বলতে বোঝায় ওষুধটি",
+      "textEn": "A contraindication means that a drug",
+      "optionsBn": [
+        "সেই অবস্থায় বেশি ভালো কাজ করে",
+        "সেই অবস্থায় ব্যবহার করা উচিত নয়, কারণ উপকারের চেয়ে ঝুঁকি বেশি",
+        "সেই অবস্থায় দ্বিগুণ মাত্রায় দিতে হয়",
+        "সেই অবস্থায় কোনো পার্শ্বপ্রতিক্রিয়া করে না"
+      ],
+      "optionsEn": [
+        "works better in that situation",
+        "should not be used in that situation because the risk outweighs the benefit",
+        "needs a double dose in that situation",
+        "is free of side effects in that situation"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "ফার্মাকোভিজিল্যান্স কী?",
+      "textEn": "What is pharmacovigilance?",
+      "optionsBn": [
+        "ওষুধের বিরূপ প্রতিক্রিয়া শনাক্ত, মূল্যায়ন ও প্রতিরোধ করা",
+        "প্রতিযোগীদের দাম যাচাই করা",
+        "রাতে গুদাম পাহারা দেওয়া",
+        "বিক্রয়ের রুট পরিকল্পনা করা"
+      ],
+      "optionsEn": [
+        "Detecting, assessing and preventing adverse effects of medicines",
+        "Checking competitors’ prices",
+        "Guarding the warehouse at night",
+        "Planning the sales route"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "একজন চিকিৎসক জানালেন, আপনার কোম্পানির ওষুধ খেয়ে একজন রোগীর র‍্যাশ হয়েছে। আপনার প্রথম কাজ কী?",
+      "textEn": "A doctor tells you a patient developed a rash after taking your company’s medicine. What should you do first?",
+      "optionsBn": [
+        "বলা যে র‍্যাশের সঙ্গে ওষুধের সম্পর্ক নেই",
+        "অন্য চিকিৎসকেরাও একই কথা বলেন কি না তা দেখার অপেক্ষা করা",
+        "চিকিৎসককে অন্য পণ্যের বিনামূল্যের নমুনা দেওয়া",
+        "বিস্তারিত লিখে দ্রুত সেফটি টিমকে জানানো"
+      ],
+      "optionsEn": [
+        "Say the rash is probably unrelated",
+        "Wait to see whether other doctors say the same",
+        "Offer the doctor free samples of another product",
+        "Record the details and report them to the safety team promptly"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "কোনটি গুরুতর বিরূপ ঘটনা (সিরিয়াস অ্যাডভার্স ইভেন্ট) হিসেবে গণ্য হয়?",
+      "textEn": "Which event counts as a serious adverse event?",
+      "optionsBn": [
+        "ওষুধের তেতো স্বাদ",
+        "দাম নিয়ে অভিযোগ",
+        "যার কারণে রোগীকে হাসপাতালে ভর্তি করতে হয়",
+        "বাইরের কার্টন তুবড়ে যাওয়া"
+      ],
+      "optionsEn": [
+        "A bitter taste",
+        "A complaint about the price",
+        "One that leads to hospitalisation",
+        "A dented outer carton"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "একটি বৈধ অ্যাডভার্স ইভেন্ট রিপোর্টের ন্যূনতম তথ্যের মধ্যে কোনটি পড়ে?",
+      "textEn": "Which detail is among the minimum needed for a valid adverse event report?",
+      "optionsBn": ["রোগীর মাসিক আয়", "ফার্মেসির বার্ষিক লেনদেন", "সন্দেহভাজন ওষুধটি", "চিকিৎসকের বাসার ঠিকানা"],
+      "optionsEn": [
+        "The patient’s monthly income",
+        "The pharmacy’s annual turnover",
+        "The suspected medicine",
+        "The doctor’s home address"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "ভ্রূণের ক্ষতি করতে পারে বলে গর্ভাবস্থায় কোন ওষুধটি সাধারণত এড়ানো হয়?",
+      "textEn": "Which medicine is generally avoided during pregnancy because it can harm the fetus?",
+      "optionsBn": ["ফলিক অ্যাসিড", "খাবার স্যালাইন", "আয়রন সাপ্লিমেন্ট", "আইসোট্রেটিনইন"],
+      "optionsEn": ["Folic acid", "Oral rehydration salts", "Iron supplement", "Isotretinoin"],
+      "correct": 3
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "“২–৮ °সে তাপমাত্রায় সংরক্ষণ করুন” লেখা ওষুধ রাখতে হবে",
+      "textEn": "A medicine labelled “store at 2–8 °C” should be kept",
+      "optionsBn": [
+        "ডিপ ফ্রিজে",
+        "জানালার পাশে ঘরের তাপমাত্রায়",
+        "রেফ্রিজারেটরে, তবে জমতে না দিয়ে",
+        "মাঠ পরিদর্শনের সময় গাড়ির ডিকিতে"
+      ],
+      "optionsEn": [
+        "in a freezer",
+        "at room temperature near a window",
+        "in a refrigerator, without freezing",
+        "in a car boot during field visits"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "দেখলেন, প্রত্যাহার করা (রিকল) ব্যাচের ওষুধ একটি ফার্মেসিতে এখনো রয়ে গেছে। সঠিক পদক্ষেপ কোনটি?",
+      "textEn": "You find that a pharmacy still has stock of a recalled batch. What is the right action?",
+      "optionsBn": [
+        "বাকি প্যাকগুলো আগে বিক্রি করতে দেওয়া",
+        "প্যাকগুলো ছোট কোনো ফার্মেসিতে সরিয়ে দেওয়া",
+        "প্যাক থেকে ব্যাচ নম্বর মুছে ফেলা",
+        "বিক্রি বন্ধ করে আলাদা রাখতে বলা এবং সঙ্গে সঙ্গে কোম্পানিকে জানানো"
+      ],
+      "optionsEn": [
+        "Let them sell the remaining packs first",
+        "Move the packs to a smaller pharmacy",
+        "Remove the batch number from the packs",
+        "Ask them to stop selling it, set it aside and notify the company at once"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "কোন দুটি ওষুধ একসঙ্গে খেলে রক্তক্ষরণের ঝুঁকি বাড়ে?",
+      "textEn": "Which combination increases the risk of bleeding?",
+      "optionsBn": [
+        "প্যারাসিটামল ও খাবার স্যালাইন",
+        "ভিটামিন সি ও জিংক",
+        "অ্যান্টাসিড ও পানি",
+        "ওয়ারফারিন ও অ্যাসপিরিন"
+      ],
+      "optionsEn": [
+        "Paracetamol with oral saline",
+        "Vitamin C with zinc",
+        "An antacid with water",
+        "Warfarin with aspirin"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "drug_safety",
+      "textBn": "সেফটি রিপোর্টে ব্যাচ নম্বর কেন গুরুত্বপূর্ণ?",
+      "textEn": "Why is the batch number important in a safety report?",
+      "optionsBn": [
+        "এটি বিক্রয়মূল্য নির্ধারণ করে",
+        "এটি দিয়ে রোগীকে শনাক্ত করা হয়",
+        "কোন কর্মকর্তা বিক্রি করেছেন তা বোঝা যায়",
+        "এটি দিয়ে পণ্যটি খুঁজে বের করে মানের সমস্যা যাচাই করা যায়"
+      ],
+      "optionsEn": [
+        "It decides the selling price",
+        "It identifies the patient",
+        "It shows which officer made the sale",
+        "It lets the company trace the product and check for a quality problem"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "একজন চিকিৎসক অনুমোদিত লেবেলে নেই এমন রোগে আপনার পণ্য ব্যবহার নিয়ে জানতে চাইলেন। আপনি কী করবেন?",
+      "textEn": "A doctor asks about using your product for a condition that is not on its approved label. What should you do?",
+      "optionsBn": [
+        "নিশ্চিত করে বলা যে ওই রোগে এটি কাজ করে",
+        "ওই ব্যবহার প্রচার না করে প্রশ্নটি মেডিকেল বিভাগে পাঠানো",
+        "নিজের অভিজ্ঞতা থেকে একটি মাত্রা পরামর্শ দেওয়া",
+        "প্রমাণ হিসেবে সহকর্মীর হাতে লেখা নোট দেখানো"
+      ],
+      "optionsEn": [
+        "Confirm that it works for that condition",
+        "Do not promote that use; pass the question to the medical department",
+        "Suggest a dose from your own experience",
+        "Show a colleague’s handwritten notes as proof"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "একজন চিকিৎসক ইঙ্গিত দিলেন, তাঁর পারিবারিক ভ্রমণের খরচ দিলে তিনি বেশি প্রেসক্রিপশন লিখবেন। সঠিক জবাব কী?",
+      "textEn": "A doctor hints that he will prescribe more if you pay for his family holiday. What is the right response?",
+      "optionsBn": [
+        "মাসিক লক্ষ্যমাত্রা ঝুঁকিতে থাকলে রাজি হওয়া",
+        "নিজে খরচ দিয়ে যাতায়াত ব্যয় হিসেবে দাবি করা",
+        "বদলে ছোট কোনো উপহার দেওয়া",
+        "বিনয়ের সঙ্গে প্রত্যাখ্যান করে ব্যবস্থাপককে জানানো"
+      ],
+      "optionsEn": [
+        "Agree if the monthly target is at risk",
+        "Pay it yourself and claim it as travel cost",
+        "Offer a smaller gift instead",
+        "Refuse politely and report it to your manager"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "বাংলাদেশে ওষুধ নিয়ন্ত্রণ করে কোন সংস্থা?",
+      "textEn": "Which body regulates medicines in Bangladesh?",
+      "optionsBn": [
+        "বাংলাদেশ ব্যাংক",
+        "বাংলাদেশ টেলিযোগাযোগ নিয়ন্ত্রণ কমিশন",
+        "বেসামরিক বিমান চলাচল কর্তৃপক্ষ",
+        "ওষুধ প্রশাসন অধিদপ্তর"
+      ],
+      "optionsEn": [
+        "Bangladesh Bank",
+        "Bangladesh Telecommunication Regulatory Commission",
+        "Civil Aviation Authority",
+        "Directorate General of Drug Administration"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "চিকিৎসককে দেওয়া পণ্যের তথ্য হতে হবে",
+      "textEn": "Product information given to a doctor must be",
+      "optionsBn": [
+        "শুধু উপকারিতার মধ্যে সীমাবদ্ধ",
+        "চিকিৎসক যা শুনতে চান সেই অনুযায়ী সাজানো",
+        "সামাজিক মাধ্যমের মন্তব্যের ভিত্তিতে তৈরি",
+        "সঠিক, ভারসাম্যপূর্ণ ও অনুমোদিত লেবেলের সঙ্গে সঙ্গতিপূর্ণ"
+      ],
+      "optionsEn": [
+        "limited to the benefits only",
+        "adjusted to what the doctor wants to hear",
+        "based on social media reviews",
+        "accurate, balanced and consistent with the approved label"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "চেম্বারে অপেক্ষার সময় রোগীর নামসহ একটি প্রেসক্রিপশন আপনার চোখে পড়ল। আপনি কী করবেন?",
+      "textEn": "While waiting in a chamber you see a patient’s prescription with their name. What should you do?",
+      "optionsBn": [
+        "ছবি না তোলা, নকল না করা এবং কাউকে না দেখানো",
+        "বাজার প্রতিবেদনের জন্য ছবি তোলা",
+        "নিজের ব্র্যান্ড প্রচারে রোগীকে ফোন করা",
+        "দলের চ্যাট গ্রুপে শেয়ার করা"
+      ],
+      "optionsEn": [
+        "Do not photograph, copy or share it",
+        "Photograph it for the market report",
+        "Call the patient to promote your brand",
+        "Share it in the team chat"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "চিকিৎসকদের বিনামূল্যের নমুনা ওষুধ",
+      "textEn": "Free physician samples should be",
+      "optionsBn": [
+        "যাতায়াত খরচ তুলতে ফার্মেসিতে বিক্রি করতে হবে",
+        "কোম্পানির নীতি মেনে দিতে ও লিপিবদ্ধ করতে হবে, কখনো বিক্রি করা যাবে না",
+        "নিজের ব্যবহারের জন্য রাখতে হবে",
+        "প্রতিযোগীদের সঙ্গে অদলবদল করতে হবে"
+      ],
+      "optionsEn": [
+        "sold to pharmacies to cover travel costs",
+        "given and recorded according to company policy, never sold",
+        "kept for personal use",
+        "exchanged with competitors"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "চিকিৎসক প্রতিযোগীর পণ্যের সঙ্গে আপনার পণ্যের তুলনা জানতে চাইলেন। আপনার উচিত",
+      "textEn": "A doctor asks you to compare your product with a competitor’s. You should",
+      "optionsBn": [
+        "বলা যে প্রতিযোগীর পণ্য অনিরাপদ",
+        "নিজের ব্র্যান্ডের পক্ষে একটি সাফল্যের হার বানিয়ে বলা",
+        "শুধু প্রকাশিত প্রমাণ-সমর্থিত পার্থক্যগুলো বলা",
+        "বলা যে প্রতিযোগী শিগগিরই উৎপাদন বন্ধ করবে"
+      ],
+      "optionsEn": [
+        "say the competitor’s product is unsafe",
+        "invent a success rate that favours your brand",
+        "state only differences supported by published evidence",
+        "say the competitor will soon stop production"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "এমন একটি ক্লিনিক্যাল প্রশ্ন এল যার উত্তর আপনার জানা নেই। সবচেয়ে ভালো জবাব কোনটি?",
+      "textEn": "You are asked a clinical question you cannot answer. What is the best response?",
+      "optionsBn": [
+        "আত্মবিশ্বাসের সঙ্গে অনুমান করে বলা",
+        "জানানো যে নির্ভরযোগ্য সূত্র থেকে জেনে পরে জানাবেন",
+        "প্রসঙ্গ বদলে ছাড়ের কথা তোলা",
+        "বলা যে প্রশ্নটি গুরুত্বপূর্ণ নয়"
+      ],
+      "optionsEn": [
+        "Guess confidently",
+        "Say you will find the answer from a reliable source and follow up",
+        "Change the subject to discounts",
+        "Say the question does not matter"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "ethics_compliance",
+      "textBn": "পরিকল্পনায় থাকা এক চিকিৎসকের কাছে আপনি যেতে পারেননি। দৈনিক প্রতিবেদনে তা কীভাবে দেখাবেন?",
+      "textEn": "You did not visit a doctor listed in your plan. How should your daily report show it?",
+      "optionsBn": [
+        "স্কোর ঠিক রাখতে “সাক্ষাৎ হয়েছে” লিখে",
+        "“সাক্ষাৎ হয়নি” লিখে কারণ উল্লেখ করে",
+        "পরে ওই চিকিৎসককে পরিকল্পনা থেকে বাদ দিয়ে",
+        "যাচাই না করেই সহকর্মী গিয়েছেন বলে লিখে"
+      ],
+      "optionsEn": [
+        "As visited, to protect your score",
+        "As not visited, with the reason",
+        "Leave the doctor out of the plan afterwards",
+        "As visited by a colleague without checking"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "ব্যস্ত একজন চিকিৎসক আপনাকে দুই মিনিট সময় দিলেন। সময়টা কাজে লাগানোর সেরা উপায় কী?",
+      "textEn": "A busy doctor gives you two minutes. What is the best use of the time?",
+      "optionsBn": [
+        "পুরো প্যাকেজ ইনসার্ট পড়ে শোনানো",
+        "নিজের ক্যারিয়ার পরিকল্পনা বলা",
+        "চিকিৎসককে পরের রোগী বাতিল করতে বলা",
+        "প্রমাণসহ একটি প্রাসঙ্গিক মূল বার্তা দিয়ে পরে বিস্তারিত জানানোর প্রস্তাব দেওয়া"
+      ],
+      "optionsEn": [
+        "Read the whole package insert aloud",
+        "Talk about your career plans",
+        "Ask the doctor to cancel the next patient",
+        "Give one key, relevant message with its evidence and offer to follow up"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "কোনো চিকিৎসকের কাছে প্রথমবার যাওয়ার আগে কোন প্রস্তুতিটি সবচেয়ে কাজের?",
+      "textEn": "Before visiting a doctor for the first time, what is most useful to prepare?",
+      "optionsBn": [
+        "তাঁর পরিবারের খুঁটিনাটি",
+        "তাঁর ব্যক্তিগত রাজনৈতিক মত",
+        "তাঁর বিশেষজ্ঞতা এবং সাধারণত কোন ধরনের রোগী দেখেন",
+        "তাঁর গাড়ির দাম"
+      ],
+      "optionsEn": [
+        "Their family’s details",
+        "Their personal political views",
+        "Their specialty and the patients they usually treat",
+        "The value of their car"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "চিকিৎসক বললেন, “আপনার পণ্য আমার রোগীদের জন্য বেশি দামি।” আপনি প্রথমে কী করবেন?",
+      "textEn": "A doctor says, “Your product is too expensive for my patients.” What should you do first?",
+      "optionsBn": [
+        "তর্ক করা যে রোগীরা এ দাম দিতে পারেন",
+        "চিকিৎসকের পছন্দের ব্র্যান্ডের সমালোচনা করা",
+        "তখনই সাক্ষাৎ শেষ করা",
+        "উদ্বেগটি স্বীকার করে জানতে চাওয়া কোন রোগীদের ক্ষেত্রে সমস্যা হয়"
+      ],
+      "optionsEn": [
+        "Argue that the patients can afford it",
+        "Criticise the doctor’s usual brand",
+        "End the visit immediately",
+        "Acknowledge the concern and ask which patients it affects"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "নিচের কোনটি উন্মুক্ত (ওপেন-এন্ডেড) প্রশ্ন?",
+      "textEn": "Which question is open-ended?",
+      "optionsBn": [
+        "“বর্তমান চিকিৎসায় আপনার রোগীরা কী কী সমস্যায় পড়েন?”",
+        "“আপনি কি আমাদের ব্র্যান্ডটি চেনেন?”",
+        "“৫০০ মিগ্রা কি যথেষ্ট?”",
+        "“আজই কি এটি লিখবেন?”"
+      ],
+      "optionsEn": [
+        "“What difficulties do your patients have with their current treatment?”",
+        "“Do you know our brand?”",
+        "“Is 500 mg enough?”",
+        "“Will you prescribe it today?”"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "গত সাক্ষাতে চিকিৎসক একটি গবেষণাপত্র চেয়েছিলেন। পরের সাক্ষাতে আপনার উচিত",
+      "textEn": "A doctor asked for a study at your last visit. At the next visit you should",
+      "optionsBn": [
+        "আশা করা যে চিকিৎসক ভুলে গেছেন",
+        "একটি প্রচারপত্র দিয়ে সেটিকে গবেষণাপত্র বলা",
+        "সেটি নিয়ে যাওয়া এবং এতে কী প্রমাণিত হয়েছে ও কী হয়নি সংক্ষেপে বলা",
+        "চিকিৎসককে নিজে খুঁজে নিতে বলা"
+      ],
+      "optionsEn": [
+        "hope the doctor has forgotten",
+        "bring a promotional leaflet and call it the study",
+        "bring it and briefly summarise what it does and does not show",
+        "ask the doctor to search for it"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "সাক্ষাতে আপনি মন দিয়ে শুনেছেন তার সবচেয়ে স্পষ্ট প্রমাণ কোনটি?",
+      "textEn": "What is the clearest sign that you listened well during a visit?",
+      "optionsBn": [
+        "বেশির ভাগ সময় আপনিই কথা বলেছেন",
+        "সব স্লাইড দেখিয়েছেন",
+        "চিকিৎসকের উদ্বেগটি নিজের ভাষায় বলে তার জবাব দিতে পারা",
+        "পরিকল্পনার চেয়ে বেশি নমুনা রেখে এসেছেন"
+      ],
+      "optionsEn": [
+        "You spoke for most of the time",
+        "You delivered every slide",
+        "You can restate the doctor’s concern and respond to it",
+        "You left more samples than planned"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "প্রতিশ্রুত নমুনা না পৌঁছানোয় একজন চিকিৎসক রেগে আছেন। আপনার উচিত",
+      "textEn": "A doctor is angry because a promised sample never arrived. You should",
+      "optionsBn": [
+        "সরবরাহকর্মীকে দোষ দিয়ে অন্য কথায় যাওয়া",
+        "প্রতিশ্রুতি দেওয়ার কথা অস্বীকার করা",
+        "এক মাস ওই চিকিৎসককে এড়িয়ে চলা",
+        "দুঃখ প্রকাশ করে কী ঘটেছে জানা এবং বাস্তবসম্মত একটি তারিখ দেওয়া"
+      ],
+      "optionsEn": [
+        "blame the delivery staff and move on",
+        "deny that you promised it",
+        "avoid the doctor for a month",
+        "apologise, find out what happened and give a realistic date"
+      ],
+      "correct": 3
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "গবেষণার ফল ব্যাখ্যা করার সময় কোন বক্তব্যটি সবচেয়ে সৎ?",
+      "textEn": "When explaining a study result, which statement is the most honest?",
+      "optionsBn": [
+        "“এটি খেলে সবাই ভালো হয়ে যায়।”",
+        "“এর কোনো পার্শ্বপ্রতিক্রিয়াই নেই।”",
+        "“প্রাপ্তবয়স্কদের এই ট্রায়ালে ৬০% রোগীর উপসর্গ কমেছে, প্লাসিবোতে কমেছে ৪৫% রোগীর।”",
+        "“সব চিকিৎসকই একমত যে এটি সেরা।”"
+      ],
+      "optionsEn": [
+        "“Everyone gets better with this.”",
+        "“It has no side effects at all.”",
+        "“In this trial of adults, symptoms improved in 60% compared with 45% on placebo.”",
+        "“Doctors everywhere agree it is the best.”"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "doctor_engagement",
+      "textBn": "সাক্ষাৎ শেষ করার সবচেয়ে ভালো উপায় কোনটি?",
+      "textEn": "Which is the best way to end a visit?",
+      "optionsBn": [
+        "সারসংক্ষেপ বলে পরবর্তী পদক্ষেপ ঠিক করা ও ধন্যবাদ জানানো",
+        "চিকিৎসক কথা বলার মাঝেই চলে আসা",
+        "ন্যূনতম কতটি প্রেসক্রিপশন লিখতে হবে তা দাবি করা",
+        "যা দিতে পারবেন না তার প্রতিশ্রুতি দেওয়া"
+      ],
+      "optionsEn": [
+        "Summarise, agree the next step and thank the doctor",
+        "Leave while the doctor is speaking",
+        "Demand a minimum number of prescriptions",
+        "Promise something you cannot deliver"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "আপনার মাসিক লক্ষ্যমাত্রা ২০০ ইউনিট, বিক্রি হয়েছে ১৫০। কত শতাংশ অর্জিত হলো?",
+      "textEn": "Your monthly target is 200 units and you have sold 150. What percentage have you achieved?",
+      "optionsBn": ["৫০%", "৮০%", "৭৫%", "১৩৩%"],
+      "optionsEn": ["50%", "80%", "75%", "133%"],
+      "correct": 2
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "বিক্রি ৪০০ থেকে বেড়ে ৫০০ ইউনিট হলো। বৃদ্ধি কত শতাংশ?",
+      "textEn": "Sales rose from 400 to 500 units. What is the percentage increase?",
+      "optionsBn": ["২০%", "১০০%", "২৫%", "১০%"],
+      "optionsEn": ["20%", "100%", "25%", "10%"],
+      "correct": 2
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "৬ কর্মদিবসে সমানভাবে ভাগ করে ২৪ জন চিকিৎসকের কাছে যেতে হবে। দিনে কতজন?",
+      "textEn": "You have 24 doctors to visit in 6 working days, spread evenly. How many per day?",
+      "optionsBn": ["৩ জন", "৬ জন", "৮ জন", "৪ জন"],
+      "optionsEn": ["3", "6", "8", "4"],
+      "correct": 3
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "চিকিৎসক সাক্ষাতের নোট লেখার সবচেয়ে ভালো সময় কখন?",
+      "textEn": "When is the best time to write notes about a doctor visit?",
+      "optionsBn": [
+        "সাক্ষাতের পরপরই, যখন সব মনে আছে",
+        "মাসের শেষে",
+        "ব্যবস্থাপক চাইলে তবেই",
+        "সাক্ষাৎ হওয়ার আগেই"
+      ],
+      "optionsEn": [
+        "Soon after the visit, while details are fresh",
+        "At the end of the month",
+        "Only if a manager asks",
+        "Before the visit takes place"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "একটি এলাকায় সাক্ষাতের পরিকল্পনা কীভাবে করা উচিত?",
+      "textEn": "How should you plan visits across a territory?",
+      "optionsBn": [
+        "বর্ণানুক্রমে যাওয়া",
+        "প্রতিদিন শুধু সবচেয়ে কাছের চিকিৎসকের কাছে যাওয়া",
+        "কাছাকাছি চেম্বারগুলো একসঙ্গে রেখে অগ্রাধিকারপ্রাপ্ত চিকিৎসকদের যথেষ্ট সময় দেওয়া",
+        "লটারি করে ঠিক করা"
+      ],
+      "optionsEn": [
+        "Visit in alphabetical order",
+        "Visit only the closest doctor every day",
+        "Group nearby chambers and give priority doctors enough visits",
+        "Decide each visit by chance"
+      ],
+      "correct": 2
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "একটি এলাকায় কোনো পণ্যের বিক্রি হঠাৎ অনেক কমে গেল। প্রথমে কোন কাজটি সবচেয়ে কার্যকর?",
+      "textEn": "A product’s sales dropped sharply in one area. What is the most useful first step?",
+      "optionsBn": [
+        "বেশি অঙ্ক রিপোর্ট করা",
+        "মজুত আছে কি না দেখা এবং কী বদলেছে তা ফার্মেসি ও চিকিৎসকদের কাছে জানা",
+        "ওই এলাকায় যাওয়া বন্ধ করা",
+        "ধরে নেওয়া যে পণ্যটি খারাপ"
+      ],
+      "optionsEn": [
+        "Report a higher figure",
+        "Check stock availability and ask pharmacies and doctors what changed",
+        "Stop visiting the area",
+        "Assume the product is bad"
+      ],
+      "correct": 1
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "একটি প্যাকের দাম ১২০ টাকা, ১০% ছাড় আছে। ছাড়ের পর দাম কত?",
+      "textEn": "A pack costs Tk 120 and a 10% discount applies. What is the discounted price?",
+      "optionsBn": ["১০৮ টাকা", "১১০ টাকা", "১০০ টাকা", "১১৮ টাকা"],
+      "optionsEn": ["Tk 108", "Tk 110", "Tk 100", "Tk 118"],
+      "correct": 0
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "সহকর্মী আপনার এলাকার দায়িত্ব নিলে কোন রেকর্ডটি সবচেয়ে সাহায্য করবে?",
+      "textEn": "Which record best helps a colleague take over your territory?",
+      "optionsBn": [
+        "সাক্ষাতের ইতিহাস ও অপেক্ষমাণ অনুরোধসহ চিকিৎসকদের হালনাগাদ তালিকা",
+        "আপনার স্মৃতি",
+        "আপনার প্রিয় চায়ের দোকানের তালিকা",
+        "গত বছরের বিক্রয় পোস্টার"
+      ],
+      "optionsEn": [
+        "An up-to-date list of doctors with visit history and pending requests",
+        "Your memory",
+        "A list of your favourite tea stalls",
+        "Last year’s sales poster"
+      ],
+      "correct": 0
+    },
+    {
+      "topic": "reporting_planning",
+      "textBn": "বুঝলেন, গত সপ্তাহের প্রতিবেদনে একটি অঙ্ক ভুল গেছে। আপনার উচিত",
+      "textEn": "You realise last week’s report contains a wrong figure. You should",
+      "optionsBn": [
+        "কেউ খেয়াল না করলে যেমন আছে থাক",
+        "ব্যবস্থাপককে জানিয়ে সংশোধনী জমা দেওয়া",
+        "ভুল ঢাকতে এ সপ্তাহের অঙ্ক বদলানো",
+        "প্রতিবেদনটি মুছে ফেলা"
+      ],
+      "optionsEn": [
+        "leave it if nobody has noticed",
+        "tell your manager and submit a correction",
+        "adjust this week’s figure to hide it",
+        "delete the report"
+      ],
+      "correct": 1
+    }
+  ],
+  "scenario": [
+    {
+      "textBn": "আপনার পণ্য নিয়মিত লেখেন এমন একজন জ্যেষ্ঠ চিকিৎসক জানালেন, আপনাদের নতুন রক্তচাপের ট্যাবলেট শুরু করার পর তাঁর দুজন রোগীর খুব মাথা ঘুরেছে। “তেমন গুরুতর কিছু না” বলে তিনি রিপোর্ট না করতে অনুরোধ করলেন। আপনি কী করবেন এবং কেন, লিখুন।",
+      "textEn": "A senior doctor who prescribes your products often tells you that two of her patients felt very dizzy after starting your new blood-pressure tablet. She asks you not to report it because “it is nothing serious”. Explain what you would do and why.",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "safety_reporting",
+            "labelBn": "নিরাপত্তা-তথ্য রিপোর্ট করা",
+            "labelEn": "Reporting the safety issue",
+            "weight": 50,
+            "descriptors": {
+              "0": "Agrees not to report, or does not mention reporting",
+              "2": "Would report, but is vague about how soon or what details",
+              "4": "Reports promptly with patient, medicine, reaction and reporter details"
+            }
+          },
+          {
+            "id": "doctor_relationship",
+            "labelBn": "চিকিৎসকের অনুরোধ সামলানো",
+            "labelEn": "Handling the doctor’s request",
+            "weight": 30,
+            "descriptors": {
+              "0": "Gives in or confronts the doctor",
+              "2": "Declines but does not explain the reason",
+              "4": "Declines respectfully, explains the duty and what happens next"
+            }
+          },
+          {
+            "id": "patient_follow_up",
+            "labelBn": "রোগীর প্রতি যত্ন",
+            "labelEn": "Concern for the patients",
+            "weight": 20,
+            "descriptors": {
+              "0": "No thought for the patients",
+              "2": "Mentions the patients without a next step",
+              "4": "Asks how the patients are and suggests clinical follow-up"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "মাসের শেষ সপ্তাহ, আপনার লক্ষ্যমাত্রার ৭০% অর্জিত হয়েছে। এক ফার্মেসি মালিক বড় অর্ডার দিতে রাজি, যদি মেয়াদোত্তীর্ণ অবিক্রীত ওষুধ ফেরত নেওয়ার প্রতিশ্রুতি দেন, যা কোম্পানির নীতিতে নেই। আপনি বিষয়টি কীভাবে সামলাবেন?",
+      "textEn": "It is the last week of the month and you are at 70% of your target. A pharmacy owner offers to place a large order if you promise to take back whatever is unsold after expiry, which company policy does not allow. How would you handle this?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "policy_honesty",
+            "labelBn": "সততা ও কোম্পানির নীতি",
+            "labelEn": "Honesty and company policy",
+            "weight": 40,
+            "descriptors": {
+              "0": "Makes the promise",
+              "2": "Refuses without being clear about the policy",
+              "4": "Refuses the promise clearly and would tell the manager"
+            }
+          },
+          {
+            "id": "alternative_plan",
+            "labelBn": "বাস্তবসম্মত বিকল্প",
+            "labelEn": "Realistic alternative",
+            "weight": 35,
+            "descriptors": {
+              "0": "Offers no alternative",
+              "2": "Offers a general alternative",
+              "4": "Proposes an order sized to real demand with a follow-up date"
+            }
+          },
+          {
+            "id": "target_recovery",
+            "labelBn": "লক্ষ্যমাত্রার ঘাটতি পূরণের পরিকল্পনা",
+            "labelEn": "Plan to close the gap",
+            "weight": 25,
+            "descriptors": {
+              "0": "No plan for the remaining target",
+              "2": "Names one action without priority",
+              "4": "Prioritises specific, legitimate actions for the last week"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "voice": [
+    {
+      "textBn": "আপনি কেন মেডিকেল ইনফরমেশন অফিসার হিসেবে কাজ করতে চান?",
+      "textEn": "Why do you want to work as a Medical Information Officer?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "role_understanding",
+            "labelBn": "পদটি সম্পর্কে ধারণা",
+            "labelEn": "Understanding of the role",
+            "weight": 50,
+            "descriptors": {
+              "0": "No idea what the job involves",
+              "2": "Names some duties",
+              "4": "Describes the duties and their value to doctors and patients"
+            }
+          },
+          {
+            "id": "motivation",
+            "labelBn": "সুনির্দিষ্ট আগ্রহের কারণ",
+            "labelEn": "Specific motivation",
+            "weight": 50,
+            "descriptors": {
+              "0": "No reason given",
+              "2": "A general reason",
+              "4": "A specific reason linked to their own study or experience"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "একটি নতুন ওষুধ কীভাবে কাজ করে এবং কখন ব্যবহার করা যাবে না, তা একজন চিকিৎসককে কীভাবে বোঝাবেন?",
+      "textEn": "How would you explain to a doctor how a new medicine works and when it should not be used?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "accuracy",
+            "labelBn": "তথ্যের সঠিকতা",
+            "labelEn": "Accuracy of the content",
+            "weight": 40,
+            "descriptors": {
+              "0": "Wrong or unsafe statements",
+              "2": "Mostly correct but incomplete",
+              "4": "Correct on action, use and limits"
+            }
+          },
+          {
+            "id": "safety_balance",
+            "labelBn": "ঝুঁকি ও সীমাবদ্ধতা উল্লেখ",
+            "labelEn": "Includes risks and limits",
+            "weight": 35,
+            "descriptors": {
+              "0": "Only benefits",
+              "2": "Mentions risk briefly",
+              "4": "States contraindications and main adverse effects"
+            }
+          },
+          {
+            "id": "structure",
+            "labelBn": "যুক্তিসঙ্গত ধারাক্রম",
+            "labelEn": "Logical order of points",
+            "weight": 25,
+            "descriptors": {
+              "0": "Points are unconnected",
+              "2": "Some order",
+              "4": "Moves from the patient need to evidence to cautions"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "অল্প সময়ে কঠিন কোনো কারিগরি বিষয় শিখতে হয়েছিল, এমন একটি অভিজ্ঞতা বলুন। আপনি কী করেছিলেন?",
+      "textEn": "Tell us about a time you had to learn difficult technical material quickly. What did you do?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "concrete_example",
+            "labelBn": "বাস্তব উদাহরণ",
+            "labelEn": "A concrete example",
+            "weight": 40,
+            "descriptors": {
+              "0": "No example",
+              "2": "A vague example",
+              "4": "A specific situation with their own actions"
+            }
+          },
+          {
+            "id": "learning_method",
+            "labelBn": "শেখার পদ্ধতি",
+            "labelEn": "Method used to learn",
+            "weight": 35,
+            "descriptors": {
+              "0": "No method",
+              "2": "One basic method",
+              "4": "A deliberate method including checking understanding"
+            }
+          },
+          {
+            "id": "outcome",
+            "labelBn": "ফলাফল ও শিক্ষা",
+            "labelEn": "Result and lesson",
+            "weight": 25,
+            "descriptors": {
+              "0": "No result",
+              "2": "A result without reflection",
+              "4": "A clear result and what they would do differently"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "একজন চিকিৎসক পরপর তিনবার আপনার সঙ্গে দেখা করতে রাজি হলেন না। আপনি কী করবেন?",
+      "textEn": "A doctor refuses to meet you three times in a row. What would you do?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "diagnosis",
+            "labelBn": "কারণ খুঁজে বের করা",
+            "labelEn": "Finding out the reason",
+            "weight": 40,
+            "descriptors": {
+              "0": "Does not consider why",
+              "2": "Guesses a reason",
+              "4": "Finds out the reason through appropriate means"
+            }
+          },
+          {
+            "id": "approach",
+            "labelBn": "সম্মানজনক ও বাস্তব পরিকল্পনা",
+            "labelEn": "Respectful, practical plan",
+            "weight": 40,
+            "descriptors": {
+              "0": "Pushy or gives up",
+              "2": "Tries again without change",
+              "4": "Adjusts timing or content and respects the doctor’s wishes"
+            }
+          },
+          {
+            "id": "integrity",
+            "labelBn": "নৈতিক সীমার মধ্যে থাকা",
+            "labelEn": "Stays within ethical limits",
+            "weight": 20,
+            "descriptors": {
+              "0": "Suggests inducements or pressure",
+              "2": "Does not address it",
+              "4": "Relies only on useful, legitimate value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "textBn": "অনেক সাক্ষাৎ, প্রতিবেদন আর মাসিক লক্ষ্যমাত্রা থাকলে আপনি দিনের কাজ কীভাবে সাজান?",
+      "textEn": "How do you organise your day when you have many visits, reports and a monthly target?",
+      "rubric": {
+        "criteria": [
+          {
+            "id": "prioritisation",
+            "labelBn": "অগ্রাধিকার নির্ধারণ",
+            "labelEn": "Setting priorities",
+            "weight": 40,
+            "descriptors": {
+              "0": "No priorities",
+              "2": "Priorities without a reason",
+              "4": "Clear priorities with reasons"
+            }
+          },
+          {
+            "id": "planning",
+            "labelBn": "পরিকল্পনার বাস্তব অভ্যাস",
+            "labelEn": "Concrete planning habit",
+            "weight": 35,
+            "descriptors": {
+              "0": "No plan",
+              "2": "A rough plan",
+              "4": "Plans routes and time, and leaves room for change"
+            }
+          },
+          {
+            "id": "record_keeping",
+            "labelBn": "রেকর্ড হালনাগাদ রাখা",
+            "labelEn": "Keeping records current",
+            "weight": 25,
+            "descriptors": {
+              "0": "Not mentioned",
+              "2": "Reports later in bulk",
+              "4": "Records after each visit and reviews daily"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
