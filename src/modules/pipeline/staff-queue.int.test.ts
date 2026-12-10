@@ -259,6 +259,12 @@ describe('INT-STAFF-QUEUE', () => {
     expect(q.ok && q.value.data.length).toBe(1);
   });
 
+  it('reversing the AI band is an override', async () => {
+    await t.db.update(screenings).set({ aiBand: 'decline' });
+    await decide();
+    expect(await rows('SELECT is_override FROM pipeline.decisions')).toEqual([{ is_override: true }]);
+  });
+
   it('decision that matches aiBand is not an override', async () => {
     await t.db.update(screenings).set({ aiBand: 'advance' });
     const r = await decide();
@@ -268,11 +274,11 @@ describe('INT-STAFF-QUEUE', () => {
     ]);
   });
 
-  it('decision records is_override when outcome differs from aiBand', async () => {
+  it('deciding a borderline band is not an override (DEC-06)', async () => {
     const r = await decide();
     expect(r.ok && r.value.status).toBe('assessment_invited');
     expect(await rows('SELECT is_override, ai_band, outcome, reason FROM pipeline.decisions')).toEqual([
-      { is_override: true, ai_band: 'borderline', outcome: 'advance', reason: 'Clear evidence of skills' },
+      { is_override: false, ai_band: 'borderline', outcome: 'advance', reason: 'Clear evidence of skills' },
     ]);
     const email = await rows("SELECT template FROM notify.emails WHERE template = 'screening_advance'");
     expect(email).toHaveLength(1);

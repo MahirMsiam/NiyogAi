@@ -199,7 +199,7 @@ describe('transitions', () => {
         event: 'review_decline',
         actor: hr,
         reason,
-        decision: { stage: 'screening', outcome: 'decline', aiBand: 'borderline' },
+        decision: { stage: 'screening', outcome: 'decline', aiBand: 'advance' },
       });
     const blank = await decide('          ');
     expect(blank.ok || blank.error.code).toBe('validation_failed');
