@@ -12,4 +12,4 @@ Read in order. Each document builds on the ones before it.
 | 06 | [Test Strategy](06-test-strategy.md) | TDD approach, test catalogue linked to requirements |
 | 07 | [Deployment & Operations](07-deployment-plan.md) | Environments, CI/CD, env vars, backups, runbooks |
 
-**Status:** Plan 1 (foundation and Level 1) is implemented on branch `security-hardening` and under PR review, awaiting its first green CI run. Plans 2–5 are not yet written. Accepted security risks: [security/risk-acceptances.md](security/risk-acceptances.md).
+**Status:** Plan 1 (foundation and Level 1) is merged to `main` (PR #1, 2026-12-11); it is not deployed anywhere. [Plan 2](superpowers/plans/2026-12-11-plan-2-level-2-assessment.md) (Level 2 assessment) is drafted and awaiting review. Plans 3–5 are not yet written. Accepted security risks: [security/risk-acceptances.md](security/risk-acceptances.md).

@@ -14,8 +14,8 @@
 
 | Plan | Delivers | Status |
 |---|---|---|
-| **1** | Foundation, career page, apply, Level 1 screening, blind HR queue, audit chain, email, seed, CI | Implemented; PR open, awaiting first green CI run |
-| 2 | Level 2 assessment (3 stages, voice), feedback reports, review requests, audit sampling, decline pause | Written when plan 1 merges |
+| **1** | Foundation, career page, apply, Level 1 screening, blind HR queue, audit chain, email, seed, CI | Merged to `main` on 2026-12-11 (PR #1) |
+| 2 | Level 2 assessment (3 stages, voice), feedback reports, review requests, audit sampling, decline pause | [Drafted](2026-12-11-plan-2-level-2-assessment.md), awaiting review |
 | 3 | Viva scheduling and panel, offers, onboarding, document checks, 90-day check-ins | After plan 2 |
 | 4 | Assistant (3 modes, access-filtered retrieval, KB admin), practice mode | After plan 3 |
 | 5 | Analytics and fairness dashboard, OpenAPI contract tests, performance and accessibility gates, hosting spike, staging and demo deployment | After plan 4 |
