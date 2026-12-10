@@ -25,6 +25,10 @@
       "subject": "Please upload your CV again: {jobTitle}",
       "body": "We couldn't read the text in the CV you uploaded for {jobTitle}. It may be a scanned image.\nPlease upload a text-based PDF or Word file before {deadline}: {portalUrl}"
     },
+    "assessment_reminder": {
+      "subject": "Your assessment closes soon: {jobTitle}",
+      "body": "Your online assessment for {jobTitle} closes on {deadline}.\nSign in to finish it: {portalUrl}"
+    },
     "review_outcome": {
       "subject": "A person has reviewed your application: {jobTitle}",
       "body": "A member of our HR team has reviewed your application for {jobTitle}.\nOutcome: {outcome}\nDetails are in your portal: {portalUrl}"

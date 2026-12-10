@@ -2,6 +2,9 @@ import { integer, jsonb, text, timestamp, unique, uuid } from 'drizzle-orm/pg-co
 import type { Band } from '@/shared/kernel';
 import { evaluation } from '@/shared/db/schemas';
 
+/** Why a person, not the AI, decides this assessment. */
+export type AssessmentReviewReason = 'borderline' | 'shadow_mode' | 'ai_unavailable' | 'incomplete';
+
 const ts = (n: string) => timestamp(n, { withTimezone: true, mode: 'date' });
 
 export const assessmentAttempts = evaluation.table(
@@ -52,6 +55,6 @@ export const assessmentResults = evaluation.table('assessment_results', {
   combined: integer('combined'),
   aiBand: text('ai_band').$type<Band>(),
   band: text('band').$type<Band>(),
-  reviewReason: text('review_reason'),
+  reviewReason: text('review_reason').$type<AssessmentReviewReason>(),
   completedAt: ts('completed_at'),
 });

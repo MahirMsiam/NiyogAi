@@ -11,7 +11,7 @@ import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
 import { createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
-import { createEvaluation, createScreeningReader } from '@/modules/evaluation';
+import { createEvaluation, createScreeningReader, type Assessment } from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -28,6 +28,7 @@ export type Container = {
   identity: Identity;
   jobs: Jobs;
   pipeline: Pipeline;
+  assessment: Assessment;
   staffQueue: ReturnType<typeof staffQueue>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
@@ -99,7 +100,7 @@ function build(): Container {
     jobs,
     files,
   });
-  createEvaluation({
+  const evaluation = createEvaluation({
     db,
     clock,
     audit,
@@ -112,7 +113,8 @@ function build(): Container {
     aiConfig,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
-  }).register(runtime);
+  });
+  evaluation.register(runtime);
   const staff = staffQueue({
     db,
     clock,
@@ -137,6 +139,7 @@ function build(): Container {
     identity,
     jobs,
     pipeline,
+    assessment: evaluation.assessment,
     staffQueue: staff,
     idempotent,
   };

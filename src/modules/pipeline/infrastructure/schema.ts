@@ -49,6 +49,8 @@ export const applications = pipeline.table(
     consentedAt: ts('consented_at').notNull(),
     submittedAt: ts('submitted_at').notNull(),
     statusChangedAt: ts('status_changed_at').notNull(),
+    /** When the candidate was last invited; the assessment window counts from here. */
+    assessmentInvitedAt: ts('assessment_invited_at'),
   },
   (t) => [
     unique().on(t.candidateId, t.jobPostingId),

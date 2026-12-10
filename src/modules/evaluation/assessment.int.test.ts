@@ -1,0 +1,503 @@
+import { Client } from 'pg';
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { createJobs, TEMPLATE_DEFAULTS, type Jobs } from '@/modules/jobs';
+import { questions } from '@/modules/jobs/infrastructure/schema';
+import { createFakeEmailPort, createNotify } from '@/modules/notify';
+import { createPipeline, type Pipeline } from '@/modules/pipeline';
+import { createFakeTransport, createGateway } from '@/shared/ai';
+import { createAuditWriter, verifyChain } from '@/shared/audit';
+import { createJobsRuntime, type DomainEvent, type JobsRuntime } from '@/shared/jobs';
+import { SYSTEM, type Result } from '@/shared/kernel';
+import { createFileStore } from '@/shared/storage';
+import { buildAiConfig } from '../../../ai.config';
+import { FORM } from '../../../tests/helpers/cv';
+import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
+import { startTestDb, type TestDb } from '../../../tests/helpers/db';
+import { assessmentAttempts, assessmentResults } from './assessment/infrastructure/schema';
+import { createEvaluation, type Assessment, type Stage, type StageView } from './index';
+
+const INVITED = new Date('2026-11-27T10:00:00.000Z');
+const CLOSES = new Date('2026-12-02T10:00:00.000Z');
+const MIN = 60_000;
+const at = (base: Date, ms: number) => new Date(base.getTime() + ms);
+
+let now = INVITED;
+const clock = { now: () => now };
+
+let t: TestDb;
+let rt: JobsRuntime | undefined;
+let pipeline: Pipeline;
+let jobs: Jobs;
+let assessment: Assessment;
+let id: string;
+
+const admin = { id: '00000000-0000-4000-8000-0000000000a1', role: 'hr_admin' as const };
+const rahim = {
+  id: '00000000-0000-4000-8000-0000000000c1',
+  email: 'rahim@candidate.test',
+  role: 'candidate' as const,
+};
+const stranger = { id: '00000000-0000-4000-8000-0000000000c2' };
+
+beforeAll(async () => {
+  t = await startTestDb();
+});
+afterAll(async () => t?.stop());
+afterEach(async () => {
+  await rt?.stop();
+  rt = undefined;
+});
+
+const take = <T>(r: Result<T>): T => {
+  if (!r.ok) throw r.error;
+  return r.value;
+};
+const code = (r: Result<unknown>) => (r.ok ? 'ok' : r.error.code);
+
+/** A published job with a question bank, and one application just invited to the assessment. */
+async function setup() {
+  now = INVITED;
+  const c = new Client({ connectionString: t.migratorUrl });
+  await c.connect();
+  await c.query(
+    `TRUNCATE jobs.questions, jobs.job_config_versions, jobs.job_postings, jobs.positions,
+     pipeline.decisions, pipeline.applications, pipeline.candidates, storage.files, notify.emails,
+     evaluation.assessment_attempts, evaluation.assessment_results CASCADE`,
+  );
+  await c.query('DELETE FROM pgboss.job');
+  await c.end();
+
+  rt = createJobsRuntime({ db: t.db, connectionString: t.appUrl });
+  const audit = createAuditWriter(clock);
+  const notify = createNotify({ db: t.db, publisher: rt.publisher, email: createFakeEmailPort(), clock });
+  jobs = createJobs({ db: t.db, clock, audit, publisher: rt.publisher });
+  const files = createFileStore(t.db);
+  pipeline = createPipeline({ db: t.db, clock, audit, publisher: rt.publisher, notify, jobs, files });
+  const aiConfig = buildAiConfig({ dataClass: 'synthetic', appEnv: 'test', keys: { GROQ_API_KEY: 'k' } });
+  const evaluation = createEvaluation({
+    db: t.db,
+    clock,
+    audit,
+    publisher: rt.publisher,
+    notify,
+    jobs,
+    pipeline,
+    files,
+    llm: createGateway({ db: t.db, config: aiConfig, clock, transport: createFakeTransport(() => '') }),
+    aiConfig,
+    emailOf: async () => rahim.email,
+    appUrl: 'http://niyog.test',
+  });
+  evaluation.register(rt);
+  assessment = evaluation.assessment;
+  rt.registerHandler('test.sink', 'AssessmentSubmitted', async () => {});
+  // No worker: each test delivers the timer events itself, at the time it chooses.
+  await rt.start({ worker: false });
+
+  const pos = take(
+    await jobs.createPosition(admin, {
+      titleBn: 'পদ',
+      titleEn: 'Officer',
+      grade: '9',
+      accessLevel: 2,
+      salaryMin: 1,
+      salaryMax: 2,
+    }),
+  );
+  const job = take(
+    await jobs.createJob(admin, {
+      positionId: pos.id,
+      slug: 'mio',
+      titleBn: 'পদ',
+      titleEn: 'Officer',
+      descriptionBn: 'x',
+      descriptionEn: 'x',
+      location: 'Dhaka',
+      vacancies: 1,
+      opensAt: new Date('2026-11-01T00:00:00Z'),
+      closesAt: new Date('2026-12-31T18:00:00Z'),
+    }),
+  );
+  const rubric = {
+    criteria: [
+      { id: 'k', labelBn: 'a', labelEn: 'Sales', weight: 100, descriptors: { 0: 'a', 2: 'b', 4: 'c' } },
+    ],
+  };
+  take(
+    await jobs.setJobConfig(admin, job.id, {
+      eligibility: { minEducationLevel: 'bachelor', allowedSubjects: [], minExperienceYears: 0 },
+      screeningRubric: rubric,
+      ...TEMPLATE_DEFAULTS,
+    }),
+  );
+  await jobs.publishJob(admin, job.id);
+  const base = { jobPostingId: job.id, textBn: 'প্রশ্ন', textEn: 'Which one is correct?' };
+  await t.db.insert(questions).values([
+    ...Array.from({ length: 45 }, (_, i) => ({
+      ...base,
+      kind: 'mcq' as const,
+      topic: `t${i % 5}`,
+      optionsBn: ['ক', 'খ', 'গ', 'ঘ'],
+      optionsEn: ['a', 'b', 'c', 'd'],
+      correct: 1,
+    })),
+    ...[1, 2].map((position) => ({ ...base, kind: 'scenario' as const, rubric, position })),
+    ...[1, 2, 3, 4, 5].map((position) => ({ ...base, kind: 'voice' as const, rubric, position })),
+  ]);
+
+  id = take(
+    await pipeline.apply({
+      user: rahim,
+      jobSlug: 'mio',
+      form: { ...FORM, preferredLocale: 'en' },
+      cv: { bytes: pdf([CV_LINES]), fileName: 'cv.pdf' },
+      now,
+    }),
+  ).applicationId;
+  for (const event of ['start_screening', 'screen_advance'] as const)
+    take(await pipeline.transition({ applicationId: id, event, actor: SYSTEM }));
+}
+
+type Queued = { data: DomainEvent; start_after: Date };
+async function queued(type: string, handler = 'evaluation.assessment'): Promise<Queued[]> {
+  const r = await t.db.execute(
+    sql`SELECT data, start_after FROM pgboss.job
+        WHERE name = ${handler} AND data->>'type' = ${type} ORDER BY start_after`,
+  );
+  return r.rows.map((x) => ({
+    data: x.data as DomainEvent,
+    start_after: new Date(x.start_after as string),
+  }));
+}
+async function deliver(type: string, match: (payload: Record<string, unknown>) => boolean = () => true) {
+  const found = (await queued(type)).filter((j) => match(j.data.payload as Record<string, unknown>));
+  expect(found.length).toBeGreaterThan(0);
+  for (const j of found) await rt!.deliver('evaluation.assessment', j.data);
+}
+/** Runs the invitation event, which schedules the reminder and the window close. */
+const invite = () => deliver('ApplicationTransitioned', (p) => p.to === 'assessment_invited');
+
+const status = async () => (await pipeline.getApplicationForUser(rahim.id, id))!.status;
+const submissions = async () => (await queued('AssessmentSubmitted', 'test.sink')).map((j) => j.data.payload);
+const attempts = () => t.db.select().from(assessmentAttempts).orderBy(assessmentAttempts.stage);
+const results = () => t.db.select().from(assessmentResults).where(eq(assessmentResults.applicationId, id));
+const reminders = async () =>
+  (await t.db.execute(sql`SELECT 1 FROM notify.emails WHERE template = 'assessment_reminder'`)).rows.length;
+const start = async (stage: Stage): Promise<StageView> => take(await assessment.start(rahim, id, stage));
+const submit = async (stage: Stage) => take(await assessment.submit(rahim, id, stage));
+
+describe('assessment attempts', () => {
+  it('opens a five-day window and schedules the reminder and the close', async () => {
+    await setup();
+    await invite();
+    expect((await queued('AssessmentReminderDue')).map((j) => j.start_after)).toEqual([
+      at(CLOSES, -24 * 60 * MIN),
+    ]);
+    expect((await queued('AssessmentWindowClosed')).map((j) => j.start_after)).toEqual([CLOSES]);
+    expect(take(await assessment.overview(rahim, id))).toEqual({
+      closesAt: CLOSES,
+      stages: [
+        { stage: 1, state: 'ready' },
+        { stage: 2, state: 'locked' },
+        { stage: 3, state: 'locked' },
+      ],
+    });
+  });
+
+  it('draws 15 questions, starts the timer and moves the application on', async () => {
+    await setup();
+    const view = await start(1);
+    expect(view.questions).toHaveLength(15);
+    expect(new Set(view.questions.map((q) => q.id)).size).toBe(15);
+    expect(view.deadlineAt).toEqual(at(INVITED, 20 * MIN));
+    expect(await status()).toBe('assessment_in_progress');
+    expect((await queued('StageDeadlinePassed')).map((j) => j.start_after)).toEqual([view.deadlineAt]);
+    expect(take(await assessment.overview(rahim, id)).stages[0]).toEqual({
+      stage: 1,
+      state: 'in_progress',
+      deadlineAt: view.deadlineAt,
+    });
+  });
+
+  it('refuses stage 2 before stage 1 is submitted', async () => {
+    await setup();
+    expect(code(await assessment.start(rahim, id, 2))).toBe('conflict');
+    await start(1);
+    expect(code(await assessment.start(rahim, id, 2))).toBe('conflict');
+    await submit(1);
+    expect((await start(2)).questions).toHaveLength(2);
+  });
+
+  it('two concurrent starts give one attempt with the same questions', async () => {
+    await setup();
+    const [a, b] = await Promise.all([start(1), start(1)]);
+    expect(a.questions).toEqual(b.questions);
+    const rows = await attempts();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.questionIds).toEqual(a.questions.map((q) => q.id));
+    expect(await queued('StageDeadlinePassed')).toHaveLength(1);
+  });
+
+  it('keeps saved answers across a reload', async () => {
+    await setup();
+    const { questions: drawn } = await start(1);
+    const [q1, q2] = drawn.map((q) => q.id) as [string, string];
+    take(await assessment.save(rahim, id, 1, { answers: [{ questionId: q1, choice: 0 }] }));
+    take(
+      await assessment.save(rahim, id, 1, {
+        answers: [
+          { questionId: q1, choice: 3 },
+          { questionId: q2, choice: 1 },
+        ],
+        integrity: { pastes: 2, tabSwitches: 1 },
+      }),
+    );
+    take(await assessment.save(rahim, id, 1, { integrity: { pastes: 1 } }));
+    const view = take(await assessment.get(rahim, id, 1));
+    expect(view.answers).toHaveLength(2);
+    expect(view.answers).toEqual(
+      expect.arrayContaining([
+        { questionId: q1, choice: 3 },
+        { questionId: q2, choice: 1 },
+      ]),
+    );
+    // Counters are running totals: a lower later value never erases a flag.
+    expect((await attempts())[0]!.integrity).toEqual({ pastes: 2, tabSwitches: 1 });
+
+    await submit(1);
+    await start(2);
+    const scenario = take(await assessment.get(rahim, id, 2)).questions[0]!.id;
+    take(await assessment.save(rahim, id, 2, { answers: [{ questionId: scenario, text: 'আমি শুনি' }] }));
+    expect(take(await assessment.get(rahim, id, 2)).answers).toEqual([
+      { questionId: scenario, text: 'আমি শুনি' },
+    ]);
+  });
+
+  it('rejects answers that do not fit the stage', async () => {
+    await setup();
+    const question = (await start(1)).questions[0]!.id;
+    const save = (a: { questionId: string; choice?: number; text?: string }) =>
+      assessment.save(rahim, id, 1, { answers: [a] }).then(code);
+    expect(await save({ questionId: admin.id, choice: 1 })).toBe('validation_failed');
+    expect(await save({ questionId: question, choice: 4 })).toBe('validation_failed');
+    expect(await save({ questionId: question, choice: 1.5 })).toBe('validation_failed');
+    expect(await save({ questionId: question, text: 'b' })).toBe('validation_failed');
+    expect(code(await assessment.save(rahim, id, 1, { integrity: { pastes: -1 } }))).toBe(
+      'validation_failed',
+    );
+    expect(take(await assessment.get(rahim, id, 1)).answers).toEqual([]);
+  });
+
+  it('marks stage 1 against the stored draw', async () => {
+    await setup();
+    const { questions: drawn } = await start(1);
+    const answers = drawn.slice(0, 12).map((q) => ({ questionId: q.id, choice: 1 }));
+    take(await assessment.save(rahim, id, 1, { answers }));
+    expect(await submit(1)).toEqual({ next: 2 });
+    expect((await attempts())[0]).toMatchObject({ status: 'submitted', score: 80 });
+  });
+
+  it('refuses a save at the deadline, and the timer submits what was saved', async () => {
+    await setup();
+    const { questions: drawn, deadlineAt } = await start(1);
+    const answers = [{ questionId: drawn[0]!.id, choice: 1 }];
+    take(await assessment.save(rahim, id, 1, { answers }));
+
+    now = deadlineAt;
+    const late = [{ questionId: drawn[1]!.id, choice: 1 }];
+    expect(code(await assessment.save(rahim, id, 1, { answers: late }))).toBe('conflict');
+    await deliver('StageDeadlinePassed');
+    expect((await attempts())[0]).toMatchObject({ status: 'submitted', score: 7, submittedAt: deadlineAt });
+    expect(take(await assessment.get(rahim, id, 1)).answers).toEqual(answers);
+    expect(await submissions()).toEqual([]);
+  });
+
+  it('a timer that arrives long before its time does nothing', async () => {
+    await setup();
+    await invite();
+    await start(1);
+    await deliver('StageDeadlinePassed');
+    await deliver('AssessmentWindowClosed');
+    await deliver('AssessmentReminderDue');
+    expect((await attempts())[0]!.status).toBe('in_progress');
+    expect(await status()).toBe('assessment_in_progress');
+    expect(await reminders()).toBe(0);
+  });
+
+  it('runs all three stages to one submission, even when submitted twice at once', async () => {
+    await setup();
+    for (const stage of [1, 2] as const) {
+      await start(stage);
+      await submit(stage);
+    }
+    const voice = await start(3);
+    expect(voice.questions).toHaveLength(5);
+    // Voice answers arrive as audio, not through save.
+    const typed = [{ questionId: voice.questions[0]!.id, text: 'typed' }];
+    expect(code(await assessment.save(rahim, id, 3, { answers: typed }))).toBe('validation_failed');
+    expect((await queued('StageDeadlinePassed')).at(-1)!.start_after).toEqual(at(voice.deadlineAt, 5 * MIN));
+
+    const both = await Promise.all([submit(3), submit(3)]);
+    expect(both).toEqual([{ next: null }, { next: null }]);
+    expect(await submissions()).toEqual([{ applicationId: id, incomplete: false }]);
+    expect(await status()).toBe('assessment_scoring');
+    expect(await results()).toEqual([]);
+    expect(await verifyChain(t.db)).toMatchObject({ intact: true });
+  });
+
+  it('stage 3 left open is submitted only after the five-minute grace', async () => {
+    await setup();
+    for (const stage of [1, 2] as const) {
+      await start(stage);
+      await submit(stage);
+    }
+    const { deadlineAt } = await start(3);
+    const third = (p: Record<string, unknown>) => p.stage === 3;
+
+    now = at(deadlineAt, 5 * MIN - 61_000);
+    await deliver('StageDeadlinePassed', third);
+    expect(await status()).toBe('assessment_in_progress');
+
+    now = at(deadlineAt, 5 * MIN);
+    // The early delivery used up that event, so replay it as a new one.
+    const event = (await queued('StageDeadlinePassed')).at(-1)!.data;
+    await rt!.deliver('evaluation.assessment', { ...event, id: crypto.randomUUID() });
+    expect(await status()).toBe('assessment_scoring');
+    expect(await submissions()).toEqual([{ applicationId: id, incomplete: false }]);
+  });
+
+  it('never sends a view with an answer key or a rubric', async () => {
+    await setup();
+    const views: unknown[] = [];
+    for (const stage of [1, 2, 3] as const) {
+      views.push(await start(stage), take(await assessment.get(rahim, id, stage)));
+      await submit(stage);
+    }
+    const keys = new Set<string>();
+    JSON.stringify(views, (k, v) => (keys.add(k), v));
+    expect([...keys].filter((k) => !/^\d*$/.test(k)).sort()).toEqual(
+      [
+        'answers',
+        'deadlineAt',
+        'id',
+        'optionsBn',
+        'optionsEn',
+        'questions',
+        'stage',
+        'status',
+        'textBn',
+        'textEn',
+      ].sort(),
+    );
+  });
+
+  it('another candidate gets not_found from all five methods, as does a made-up id', async () => {
+    await setup();
+    await start(1);
+    for (const [user, application] of [
+      [stranger, id],
+      [rahim, 'not-a-uuid'],
+    ] as const) {
+      const all = [
+        await assessment.overview(user, application),
+        await assessment.start(user, application, 1),
+        await assessment.get(user, application, 1),
+        await assessment.save(user, application, 1, {}),
+        await assessment.submit(user, application, 1),
+      ];
+      expect(all.map(code)).toEqual(Array(5).fill('not_found'));
+    }
+  });
+
+  it('after the window nothing starts, and an untouched application lapses', async () => {
+    await setup();
+    await invite();
+    now = CLOSES;
+    expect(code(await assessment.start(rahim, id, 1))).toBe('conflict');
+    expect(take(await assessment.overview(rahim, id)).stages[0]!.state).toBe('locked');
+    await deliver('AssessmentWindowClosed');
+    expect(await status()).toBe('lapsed');
+    expect(await submissions()).toEqual([]);
+  });
+
+  it('window closing mid-assessment submits what exists and flags it incomplete (D1)', async () => {
+    await setup();
+    await invite();
+    await start(1);
+    await submit(1);
+    now = at(CLOSES, -10 * MIN);
+    const view = await start(2);
+    // A stage never runs past the window.
+    expect(view.deadlineAt).toEqual(CLOSES);
+    const answers = [{ questionId: view.questions[0]!.id, text: 'half done' }];
+    take(await assessment.save(rahim, id, 2, { answers }));
+
+    now = CLOSES;
+    await deliver('AssessmentWindowClosed');
+    expect((await attempts()).map((a) => a.status)).toEqual(['submitted', 'submitted']);
+    expect(await status()).toBe('assessment_scoring');
+    expect(await results()).toMatchObject([{ reviewReason: 'incomplete', band: null }]);
+    expect(await submissions()).toEqual([{ applicationId: id, incomplete: true }]);
+    // The stage timer arriving afterwards changes nothing.
+    await deliver('StageDeadlinePassed', (p) => p.stage === 2);
+    expect(await submissions()).toHaveLength(1);
+  });
+
+  it('a voice stage cut short by the window keeps its grace and is flagged incomplete', async () => {
+    await setup();
+    await invite();
+    for (const stage of [1, 2] as const) {
+      await start(stage);
+      await submit(stage);
+    }
+    now = at(CLOSES, -MIN);
+    await start(3);
+
+    now = CLOSES;
+    await deliver('AssessmentWindowClosed');
+    expect(await status()).toBe('assessment_in_progress');
+
+    now = at(CLOSES, 5 * MIN);
+    await deliver('StageDeadlinePassed', (p) => p.stage === 3);
+    expect(await status()).toBe('assessment_scoring');
+    expect(await results()).toMatchObject([{ reviewReason: 'incomplete' }]);
+    expect(await submissions()).toEqual([{ applicationId: id, incomplete: true }]);
+  });
+
+  it('sends one reminder', async () => {
+    await setup();
+    await invite();
+    now = at(CLOSES, -24 * 60 * MIN);
+    const event = (await queued('AssessmentReminderDue'))[0]!.data;
+    await rt!.deliver('evaluation.assessment', event);
+    await rt!.deliver('evaluation.assessment', { ...event, id: crypto.randomUUID() });
+    expect(await reminders()).toBe(1);
+  });
+
+  it('sends no reminder once the assessment is submitted', async () => {
+    await setup();
+    await invite();
+    for (const stage of [1, 2, 3] as const) {
+      await start(stage);
+      await submit(stage);
+    }
+    now = at(CLOSES, -24 * 60 * MIN);
+    await deliver('AssessmentReminderDue');
+    expect(await reminders()).toBe(0);
+  });
+
+  it('a withdrawn candidate cannot save or submit', async () => {
+    await setup();
+    await start(1);
+    take(
+      await pipeline.transition({
+        applicationId: id,
+        event: 'withdraw',
+        actor: { type: 'candidate', id: rahim.id },
+      }),
+    );
+    expect(code(await assessment.save(rahim, id, 1, {}))).toBe('conflict');
+    expect(code(await assessment.submit(rahim, id, 1))).toBe('conflict');
+  });
+});

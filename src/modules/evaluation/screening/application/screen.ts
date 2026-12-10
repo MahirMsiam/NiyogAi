@@ -67,7 +67,7 @@ const OUTCOMES: Record<Band, Outcome> = {
   decline: { event: 'screen_decline', template: 'screening_decline' },
 };
 
-const date = (d: Date, locale: string) =>
+export const date = (d: Date, locale: string) =>
   new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
     timeZone: 'Asia/Dhaka',
     dateStyle: 'long',

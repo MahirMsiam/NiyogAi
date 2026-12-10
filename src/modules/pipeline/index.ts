@@ -20,7 +20,7 @@ export function createPipeline(
 export type Pipeline = ReturnType<typeof createPipeline>;
 export { MAX_CV_BYTES } from './application/cv';
 export { applicationForm, CONSENT_VERSIONS, DISTRICTS, type ApplicationForm } from './application/form';
-export type { MyApplication, ScreeningSubject } from './application/queries';
+export type { AssessmentSubject, MyApplication, ScreeningSubject } from './application/queries';
 export type { TransitionCommand } from './application/transition';
 export type { NextStep } from './domain/application';
 export type { ApplicationStatus } from './domain/status';
