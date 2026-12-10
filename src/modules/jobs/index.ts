@@ -12,3 +12,4 @@ export {
   type StageWeights,
   type Thresholds,
 } from './domain/config';
+export type { Question } from './domain/question';
