@@ -1,0 +1,49 @@
+{
+  "id": "cv-06",
+  "text": "Ms. Joseph Islam\nEmail: joseph.islam93@cvmail.test  Phone: +88 01701 440121\nNID: 1986275274\nAddress: House 39, Road 10, Rajshahi\nEducation: B.Pharm, NSU, 2019\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Joseph, am applying for this role.\nPrevious team worked across the Rajshahi region.",
+  "known": {
+    "fullName": "Joseph Islam",
+    "email": "joseph.islam93@cvmail.test",
+    "phone": "01701440121",
+    "university": "NSU",
+    "district": "Rajshahi"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Joseph Islam"
+    },
+    {
+      "type": "email",
+      "text": "joseph.islam93@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01701 440121"
+    },
+    {
+      "type": "id",
+      "text": "1986275274"
+    },
+    {
+      "type": "district",
+      "text": "Rajshahi"
+    },
+    {
+      "type": "university",
+      "text": "NSU"
+    },
+    {
+      "type": "name",
+      "text": "Joseph"
+    },
+    {
+      "type": "district",
+      "text": "Rajshahi"
+    }
+  ]
+}

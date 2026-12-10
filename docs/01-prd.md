@@ -321,8 +321,8 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 | DEC-07, TRU-05 | Pipeline / Trust | UNIT-PAUSE-*, INT-PAUSE-01 | Planned |
 | FBK-05 | Evaluation | INT-FBK-* | Planned |
 | APP-05 | Pipeline | E2E-01, SEC-IDOR-01 | Planned |
-| SCR-01, SCR-05 | Evaluation | UNIT-SCR-ELIG-*, UNIT-BAND-* | Planned |
-| SCR-02 | Evaluation | INT-SCR-PARSE-* | Planned |
+| SCR-01, SCR-05 | Evaluation | UNIT-SCR-ELIG-*, UNIT-BAND-* | Verified (server; shadow mode sends AI results to HR review) |
+| SCR-02 | Evaluation | INT-SCR-PARSE-* | Verified (server, generated files; PDF memory limit is a process watch, not a hard cap; re-upload screen is Plan 1 Task 12) |
 | SCR-03 | Evaluation | EVAL-REDACT | Planned |
 | SCR-04, SCR-06 | Evaluation | EVAL-SCREEN, EVAL-INJECT | Planned |
 | SCR-07 | Evaluation | INT-JOB-RETRY-*, PERF-02 | Planned |

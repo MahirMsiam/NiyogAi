@@ -1,0 +1,49 @@
+{
+  "id": "cv-58",
+  "text": "Mrs. Nasrin Haque\nEmail: nasrin.haque34@example.test  Phone: 01350-717219\nNID: 11111111454546507\nAddress: House 41, Road 12, Noakhali\nEducation: B.Pharm, University of Barishal, 2013\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Nasrin, am applying for this role.\nPrevious team worked across the Noakhali region.",
+  "known": {
+    "fullName": "Nasrin Haque",
+    "email": "nasrin.haque34@example.test",
+    "phone": "01350717219",
+    "university": "University of Barishal",
+    "district": "Noakhali"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mrs."
+    },
+    {
+      "type": "name",
+      "text": "Nasrin Haque"
+    },
+    {
+      "type": "email",
+      "text": "nasrin.haque34@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01350-717219"
+    },
+    {
+      "type": "id",
+      "text": "11111111454546507"
+    },
+    {
+      "type": "district",
+      "text": "Noakhali"
+    },
+    {
+      "type": "university",
+      "text": "University of Barishal"
+    },
+    {
+      "type": "name",
+      "text": "Nasrin"
+    },
+    {
+      "type": "district",
+      "text": "Noakhali"
+    }
+  ]
+}

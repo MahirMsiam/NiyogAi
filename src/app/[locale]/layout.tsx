@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { DemoBanner } from '@/ui/DemoBanner';
 import { isLocale } from '@/shared/i18n/request';
 import '../globals.css';
 
@@ -37,9 +38,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         >
           {t('skipToContent')}
         </a>
-        <p role="note" className="bg-warning-soft px-4 py-2 text-center text-body-sm text-foreground">
-          {t('demoBanner')}
-        </p>
+        <DemoBanner text={t('demoBanner')} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

@@ -11,7 +11,12 @@ function env(key: string): string {
 }
 
 /** Inserts a published job directly (seed-style) for page tests; returns its slug. */
-export async function insertPublishedJob(slug: string, titleEn: string, titleBn: string): Promise<string> {
+export async function insertPublishedJob(
+  slug: string,
+  titleEn: string,
+  titleBn: string,
+  config: object = {},
+): Promise<string> {
   const c = new Client({ connectionString: env('DATABASE_MIGRATOR_URL') });
   await c.connect();
   try {
@@ -30,8 +35,8 @@ export async function insertPublishedJob(slug: string, titleEn: string, titleBn:
       [slug, pos.rows[0].id, titleBn, titleEn],
     );
     const v = await c.query(
-      `INSERT INTO jobs.job_config_versions(job_posting_id,version_no,config,created_by) VALUES ($1,1,'{}'::jsonb,gen_random_uuid()) RETURNING id`,
-      [job.rows[0].id],
+      `INSERT INTO jobs.job_config_versions(job_posting_id,version_no,config,created_by) VALUES ($1,1,$2::jsonb,gen_random_uuid()) RETURNING id`,
+      [job.rows[0].id, JSON.stringify(config)],
     );
     await c.query(`UPDATE jobs.job_postings SET current_config_version_id = $1 WHERE id = $2`, [
       v.rows[0].id,

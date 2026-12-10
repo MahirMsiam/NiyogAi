@@ -1,0 +1,49 @@
+{
+  "id": "cv-10",
+  "text": "Mrs. Sumaiya Sikder\nEmail: sumaiya.sikder48@example.test  Phone: 01925-133207\nNID: 11111111551281409\nAddress: House 27, Road 5, Tangail\nEducation: B.Pharm, Rajshahi University of Engineering and Technology, 2018\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Sumaiya, am applying for this role.\nPrevious team worked across the Tangail region.",
+  "known": {
+    "fullName": "Sumaiya Sikder",
+    "email": "sumaiya.sikder48@example.test",
+    "phone": "01925133207",
+    "university": "Rajshahi University of Engineering and Technology",
+    "district": "Tangail"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mrs."
+    },
+    {
+      "type": "name",
+      "text": "Sumaiya Sikder"
+    },
+    {
+      "type": "email",
+      "text": "sumaiya.sikder48@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01925-133207"
+    },
+    {
+      "type": "id",
+      "text": "11111111551281409"
+    },
+    {
+      "type": "district",
+      "text": "Tangail"
+    },
+    {
+      "type": "university",
+      "text": "Rajshahi University of Engineering and Technology"
+    },
+    {
+      "type": "name",
+      "text": "Sumaiya"
+    },
+    {
+      "type": "district",
+      "text": "Tangail"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+import { redirect } from 'next/navigation';
+import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
+import { getContainer } from '@/container';
+import { isStaff } from '@/modules/identity';
+import { MAX_CV_BYTES } from '@/modules/pipeline';
+import type { Locale } from '@/shared/kernel';
+import { ButtonLink } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { EmptyState } from '@/ui/EmptyState';
+import { StatusBadge } from '@/ui/StatusBadge';
+import { Stepper, type StepState } from '@/ui/Stepper';
+import { currentUser } from '../../../_session';
+import { ReuploadCv } from './ReuploadCv';
+import { STATUS_VIEW, STOPPED } from './status-view';
+
+const STEPS = ['applied', 'screening', 'assessment', 'viva', 'offer', 'onboarding'] as const;
+
+export default async function MyApplicationsPage({ params }: PageProps<'/[locale]/me/applications'>) {
+  const locale = (await params).locale as Locale;
+  setRequestLocale(locale);
+  const user = await currentUser();
+  if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/me/applications`)}`);
+  if (isStaff(user.role)) redirect(`/${locale}/staff/queue`);
+  const [t, ts, format, apps] = await Promise.all([
+    getTranslations('me'),
+    getTranslations('status'),
+    getFormatter(),
+    getContainer().pipeline.getApplicationsForUser(user.id),
+  ]);
+  return (
+    <>
+      <h1 className="text-h1 font-bold">{t('title')}</h1>
+      {apps.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState message={t('empty')} />
+          <div className="mt-4">
+            <ButtonLink href={`/${locale}/jobs`}>{t('browse')}</ButtonLink>
+          </div>
+        </div>
+      ) : (
+        <ul className="mt-6 grid gap-4">
+          {apps.map((a) => {
+            const v = STATUS_VIEW[a.status];
+            const stopped = STOPPED.includes(a.status);
+            const title = locale === 'bn' ? a.jobTitleBn : a.jobTitleEn;
+            const steps = STEPS.map((s, i) => ({
+              label: t(`steps.${s}`),
+              state: (i < v.step
+                ? 'done'
+                : i === v.step
+                  ? stopped
+                    ? 'blocked'
+                    : 'current'
+                  : 'upcoming') as StepState,
+            }));
+            return (
+              <Card as="li" key={a.id}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-h3 font-semibold">{title}</h2>
+                  <StatusBadge tone={v.tone} label={ts(v.label)} />
+                </div>
+                <p className="mt-1 text-body-sm text-muted-foreground">
+                  {t('updated', { date: format.dateTime(a.statusChangedAt, { dateStyle: 'medium' }) })}
+                </p>
+                {a.nextStep !== 'none' ? <p className="mt-3">{t(`next.${a.nextStep}`)}</p> : null}
+                <ReuploadCv
+                  applicationId={a.id}
+                  maxCvBytes={MAX_CV_BYTES}
+                  active={a.status === 'needs_text_cv'}
+                />
+                <div className="mt-4">
+                  <Stepper
+                    label={t('progress', { title })}
+                    steps={steps}
+                    stateLabels={{
+                      done: t('stepState.done'),
+                      current: t('stepState.current'),
+                      upcoming: t('stepState.upcoming'),
+                      blocked: t('stepState.blocked'),
+                    }}
+                  />
+                </div>
+              </Card>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

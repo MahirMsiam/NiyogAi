@@ -1,0 +1,34 @@
+rules:
+  - id: niyog-string-built-sql
+    languages: [typescript]
+    severity: ERROR
+    message: SQL built from strings or template literals. Use Drizzle builders or the sql`` tagged template with bound parameters.
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query($A + $B, ...)
+      - pattern: $DB.execute(`...${$X}...`)
+      - pattern: sql.raw(`...${$X}...`)
+      - pattern: sql.raw($A + $B)
+  - id: niyog-dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: dangerouslySetInnerHTML is only allowed inside src/ui/SafeMarkdown.tsx.
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+    paths:
+      exclude:
+        - src/ui/SafeMarkdown.tsx
+  - id: niyog-process-env-outside-config
+    languages: [typescript]
+    severity: ERROR
+    message: Read configuration through src/shared/config, not process.env.
+    pattern: process.env
+    paths:
+      exclude:
+        - src/shared/config/
+        - src/instrumentation.ts # NEXT_RUNTIME is framework-set, not app config
+        - '*.test.ts'
+  - id: niyog-next-public-secret
+    languages: [generic]
+    severity: ERROR
+    message: NEXT_PUBLIC_ variables are shipped to the browser; never give them key-like names.
+    pattern-regex: NEXT_PUBLIC_[A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|PRIVATE)[A-Z0-9_]*

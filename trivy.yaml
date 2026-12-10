@@ -1,0 +1,15 @@
+# Trivy fs scan: vulnerabilities, secrets and licences (docs/05 S36, S37).
+scan:
+  scanners:
+    - vuln
+    - secret
+  skip-dirs:
+    - node_modules/.cache
+    - .next
+severity:
+  - CRITICAL
+  - HIGH
+vulnerability:
+  ignore-unfixed: true # severity policy: block only when a fix exists
+exit-code: 1
+# Licences are enforced by scripts/check-licenses.mjs (allow-list; exceptions in docs/security/risk-acceptances.md RA-03).

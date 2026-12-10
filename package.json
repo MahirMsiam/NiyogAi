@@ -16,23 +16,29 @@
     "depcruise": "depcruise src --config .dependency-cruiser.cjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local src/shared/db/migrate-cli.ts",
-    "seed": "tsx --env-file-if-exists=.env.local seed/index.ts"
+    "seed": "tsx --env-file-if-exists=.env.local seed/index.ts",
+    "admin:create-staff": "tsx --env-file-if-exists=.env.local scripts/admin/create-staff.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.28",
+    "docx": "^9.16.2",
     "drizzle-orm": "^0.45.4",
     "file-type": "^22.3.0",
     "lucide-react": "^1.80.0",
+    "mammoth": "^1.13.0",
     "next": "16.4.6",
     "next-intl": "^4.16.2",
     "nodemailer": "^10.6.1",
     "openai": "^7.69.0",
     "otpauth": "^9.6.0",
+    "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
     "pg-boss": "^12.40.0",
     "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -43,6 +49,7 @@
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^5.1.2",

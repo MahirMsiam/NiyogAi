@@ -1,0 +1,49 @@
+{
+  "id": "cv-37",
+  "text": "মোছা. তাহমিনা প্রামাণিক\nইমেইল: tahmina.pramanik39@example.test  ফোন: +৮৮০১৩৪৭৪৬৪২৪৪\nNID: 1111945621020\nঠিকানা: House 60, Road 1, মাগুরা\nEducation: B.Pharm, খুলনা বিশ্ববিদ্যালয়, 2023\nExperience: 5 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, তাহমিনা, am applying for this role.\nPrevious team worked across the মাগুরা region.",
+  "known": {
+    "fullName": "তাহমিনা প্রামাণিক",
+    "email": "tahmina.pramanik39@example.test",
+    "phone": "01347464244",
+    "university": "খুলনা বিশ্ববিদ্যালয়",
+    "district": "মাগুরা"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মোছা."
+    },
+    {
+      "type": "name",
+      "text": "তাহমিনা প্রামাণিক"
+    },
+    {
+      "type": "email",
+      "text": "tahmina.pramanik39@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "+৮৮০১৩৪৭৪৬৪২৪৪"
+    },
+    {
+      "type": "id",
+      "text": "1111945621020"
+    },
+    {
+      "type": "district",
+      "text": "মাগুরা"
+    },
+    {
+      "type": "university",
+      "text": "খুলনা বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "তাহমিনা"
+    },
+    {
+      "type": "district",
+      "text": "মাগুরা"
+    }
+  ]
+}

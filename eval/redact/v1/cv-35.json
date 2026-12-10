@@ -1,0 +1,49 @@
+{
+  "id": "cv-35",
+  "text": "মোছা. রুবিনা আকন্দ\nইমেইল: rubina.akand17@cvmail.test  ফোন: 01944976182\nNID: 11111111144534874\nঠিকানা: House 23, Road 10, বরিশাল\nEducation: B.Pharm, কুমিল্লা বিশ্ববিদ্যালয়, 2020\nExperience: 2 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, রুবিনা, am applying for this role.\nPrevious team worked across the বরিশাল region.",
+  "known": {
+    "fullName": "রুবিনা আকন্দ",
+    "email": "rubina.akand17@cvmail.test",
+    "phone": "01944976182",
+    "university": "কুমিল্লা বিশ্ববিদ্যালয়",
+    "district": "বরিশাল"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মোছা."
+    },
+    {
+      "type": "name",
+      "text": "রুবিনা আকন্দ"
+    },
+    {
+      "type": "email",
+      "text": "rubina.akand17@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01944976182"
+    },
+    {
+      "type": "id",
+      "text": "11111111144534874"
+    },
+    {
+      "type": "district",
+      "text": "বরিশাল"
+    },
+    {
+      "type": "university",
+      "text": "কুমিল্লা বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "রুবিনা"
+    },
+    {
+      "type": "district",
+      "text": "বরিশাল"
+    }
+  ]
+}

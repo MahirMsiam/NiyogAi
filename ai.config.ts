@@ -62,13 +62,15 @@ export function buildAiConfig(env: {
   appEnv: 'dev' | 'test' | 'staging' | 'demo';
   keys: Partial<Record<ApiKeyEnv, string | undefined>>;
   ollamaBaseUrl?: string;
+  /** The fake transport needs no keys, so every provider is routed (E2E runs in APP_ENV=test with no keys). */
+  fake?: boolean;
 }): AiConfig {
   const providers = [
     ...PROVIDERS,
     ...(env.appEnv === 'dev' ? [ollama(env.ollamaBaseUrl ?? 'http://localhost:11434/v1')] : []),
   ];
   // A provider without its key is never routed.
-  const routed = providers.filter((p) => !p.apiKeyEnv || env.keys[p.apiKeyEnv]).map((p) => p.id);
+  const routed = providers.filter((p) => env.fake || !p.apiKeyEnv || env.keys[p.apiKeyEnv]).map((p) => p.id);
   return {
     dataClass: env.dataClass,
     providers,

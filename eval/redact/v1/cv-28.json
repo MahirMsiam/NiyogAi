@@ -1,0 +1,49 @@
+{
+  "id": "cv-28",
+  "text": "Mr. Fahim Paul\nEmail: fahim.paul39@cvmail.test  Phone: 01879830113\nNID: 1795396993\nAddress: House 21, Road 10, Rajbari\nEducation: B.Pharm, United International University, 2012\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Fahim, am applying for this role.\nPrevious team worked across the Rajbari region.",
+  "known": {
+    "fullName": "Fahim Paul",
+    "email": "fahim.paul39@cvmail.test",
+    "phone": "01879830113",
+    "university": "United International University",
+    "district": "Rajbari"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Fahim Paul"
+    },
+    {
+      "type": "email",
+      "text": "fahim.paul39@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01879830113"
+    },
+    {
+      "type": "id",
+      "text": "1795396993"
+    },
+    {
+      "type": "district",
+      "text": "Rajbari"
+    },
+    {
+      "type": "university",
+      "text": "United International University"
+    },
+    {
+      "type": "name",
+      "text": "Fahim"
+    },
+    {
+      "type": "district",
+      "text": "Rajbari"
+    }
+  ]
+}

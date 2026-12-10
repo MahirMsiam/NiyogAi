@@ -1,0 +1,49 @@
+{
+  "id": "cv-49",
+  "text": "জনাব নাজমুল মণ্ডল\nইমেইল: nazmul.mondal67@mail.test  ফোন: ০১৯৮৭২৯১২২৫\nNID: 1111430455074\nঠিকানা: House 30, Road 8, শেরপুর\nEducation: B.Pharm, বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়, 2016\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, নাজমুল, am applying for this role.\nPrevious team worked across the শেরপুর region.",
+  "known": {
+    "fullName": "নাজমুল মণ্ডল",
+    "email": "nazmul.mondal67@mail.test",
+    "phone": "01987291225",
+    "university": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়",
+    "district": "শেরপুর"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "জনাব"
+    },
+    {
+      "type": "name",
+      "text": "নাজমুল মণ্ডল"
+    },
+    {
+      "type": "email",
+      "text": "nazmul.mondal67@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "০১৯৮৭২৯১২২৫"
+    },
+    {
+      "type": "id",
+      "text": "1111430455074"
+    },
+    {
+      "type": "district",
+      "text": "শেরপুর"
+    },
+    {
+      "type": "university",
+      "text": "বাংলাদেশ উন্মুক্ত বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "নাজমুল"
+    },
+    {
+      "type": "district",
+      "text": "শেরপুর"
+    }
+  ]
+}

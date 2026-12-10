@@ -1,0 +1,49 @@
+{
+  "id": "cv-26",
+  "text": "Mr. Tamanna Akand\nEmail: tamanna.akand64@mail.test  Phone: +8801339867960\nNID: 1334832326\nAddress: House 57, Road 11, Cumilla\nEducation: B.Pharm, AUST, 2019\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Tamanna, am applying for this role.\nPrevious team worked across the Cumilla region.",
+  "known": {
+    "fullName": "Tamanna Akand",
+    "email": "tamanna.akand64@mail.test",
+    "phone": "01339867960",
+    "university": "AUST",
+    "district": "Cumilla"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Tamanna Akand"
+    },
+    {
+      "type": "email",
+      "text": "tamanna.akand64@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801339867960"
+    },
+    {
+      "type": "id",
+      "text": "1334832326"
+    },
+    {
+      "type": "district",
+      "text": "Cumilla"
+    },
+    {
+      "type": "university",
+      "text": "AUST"
+    },
+    {
+      "type": "name",
+      "text": "Tamanna"
+    },
+    {
+      "type": "district",
+      "text": "Cumilla"
+    }
+  ]
+}

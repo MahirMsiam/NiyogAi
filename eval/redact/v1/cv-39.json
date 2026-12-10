@@ -1,0 +1,49 @@
+{
+  "id": "cv-39",
+  "text": "মো. ফাহিম মিয়া\nইমেইল: fahim.miah38@mail.test  ফোন: 01750127705\nNID: 11111111110805558\nঠিকানা: House 28, Road 3, রংপুর\nEducation: B.Pharm, ঢাকা বিশ্ববিদ্যালয়, 2018\nExperience: 0 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, ফাহিম, am applying for this role.\nPrevious team worked across the রংপুর region.",
+  "known": {
+    "fullName": "ফাহিম মিয়া",
+    "email": "fahim.miah38@mail.test",
+    "phone": "01750127705",
+    "university": "ঢাকা বিশ্ববিদ্যালয়",
+    "district": "রংপুর"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মো."
+    },
+    {
+      "type": "name",
+      "text": "ফাহিম মিয়া"
+    },
+    {
+      "type": "email",
+      "text": "fahim.miah38@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01750127705"
+    },
+    {
+      "type": "id",
+      "text": "11111111110805558"
+    },
+    {
+      "type": "district",
+      "text": "রংপুর"
+    },
+    {
+      "type": "university",
+      "text": "ঢাকা বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "ফাহিম"
+    },
+    {
+      "type": "district",
+      "text": "রংপুর"
+    }
+  ]
+}

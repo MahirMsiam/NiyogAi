@@ -1,0 +1,49 @@
+{
+  "id": "cv-02",
+  "text": "Ms. Ishrat Paul\nEmail: ishrat.paul26@mail.test  Phone: +88 01429 095121\nNID: 1111621624833\nAddress: House 41, Road 12, Bogura\nEducation: B.Pharm, AUST, 2019\nExperience: 5 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Ishrat, am applying for this role.\nPrevious team worked across the Bogura region.",
+  "known": {
+    "fullName": "Ishrat Paul",
+    "email": "ishrat.paul26@mail.test",
+    "phone": "01429095121",
+    "university": "AUST",
+    "district": "Bogura"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Ishrat Paul"
+    },
+    {
+      "type": "email",
+      "text": "ishrat.paul26@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01429 095121"
+    },
+    {
+      "type": "id",
+      "text": "1111621624833"
+    },
+    {
+      "type": "district",
+      "text": "Bogura"
+    },
+    {
+      "type": "university",
+      "text": "AUST"
+    },
+    {
+      "type": "name",
+      "text": "Ishrat"
+    },
+    {
+      "type": "district",
+      "text": "Bogura"
+    }
+  ]
+}

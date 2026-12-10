@@ -24,6 +24,19 @@ describe('parseConfig', () => {
     expect(c.MAINTENANCE).toBe(false);
   });
 
+  it('lets only dev and test change the auth rate limit', () => {
+    expect(parseConfig(validEnv).AUTH_RATE_LIMIT_PER_MIN).toBe(20);
+    expect(parseConfig({ ...validEnv, AUTH_RATE_LIMIT_PER_MIN: '1000' }).AUTH_RATE_LIMIT_PER_MIN).toBe(1000);
+    expect(() => parseConfig({ ...validEnv, APP_ENV: 'demo', AUTH_RATE_LIMIT_PER_MIN: '1000' })).toThrow(
+      /AUTH_RATE_LIMIT_PER_MIN/,
+    );
+  });
+
+  it('allows AI_FAKE only in dev and test', () => {
+    expect(parseConfig({ ...validEnv, AI_FAKE: '1' }).AI_FAKE).toBe(true);
+    expect(() => parseConfig({ ...validEnv, APP_ENV: 'demo', AI_FAKE: '1' })).toThrow(/AI_FAKE/);
+  });
+
   it('rejects a short BETTER_AUTH_SECRET', () => {
     expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(ConfigError);
     expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);

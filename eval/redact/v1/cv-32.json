@@ -1,0 +1,49 @@
+{
+  "id": "cv-32",
+  "text": "Ms. Mahmud Mondal\nEmail: mahmud.mondal58@example.test  Phone: 01760708451\nNID: 1816131408\nAddress: House 20, Road 8, Dinajpur\nEducation: B.Pharm, Chittagong University, 2016\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Mahmud, am applying for this role.\nPrevious team worked across the Dinajpur region.",
+  "known": {
+    "fullName": "Mahmud Mondal",
+    "email": "mahmud.mondal58@example.test",
+    "phone": "01760708451",
+    "university": "Chittagong University",
+    "district": "Dinajpur"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Mahmud Mondal"
+    },
+    {
+      "type": "email",
+      "text": "mahmud.mondal58@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01760708451"
+    },
+    {
+      "type": "id",
+      "text": "1816131408"
+    },
+    {
+      "type": "district",
+      "text": "Dinajpur"
+    },
+    {
+      "type": "university",
+      "text": "Chittagong University"
+    },
+    {
+      "type": "name",
+      "text": "Mahmud"
+    },
+    {
+      "type": "district",
+      "text": "Dinajpur"
+    }
+  ]
+}

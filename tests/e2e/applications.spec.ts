@@ -49,7 +49,8 @@ test('apply over HTTP: auth, upload limits, idempotency and ownership', async ({
   expect([again.status(), (await again.json()).applicationId]).toEqual([200, applicationId]);
 
   const mine = await request.get(`/api/v1/applications/${applicationId}`);
-  expect(await mine.json()).toMatchObject({ status: 'submitted', nextStep: 'wait_screening' });
+  // Screening runs in the background and this CV has no text, so it may already have moved on.
+  expect(['submitted', 'screening', 'needs_text_cv']).toContain((await mine.json()).status);
   expect((await (await request.get('/api/v1/applications')).json()).data).toHaveLength(1);
   expect((await request.get('/api/v1/applications/abc')).status()).toBe(404);
 

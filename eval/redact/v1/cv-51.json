@@ -1,0 +1,49 @@
+{
+  "id": "cv-51",
+  "text": "মোছা. মৌসুমী মণ্ডল\nইমেইল: mousumi.mondal94@example.test  ফোন: +৮৮ ০১৫৪৪ ০০২৫৯৮\nNID: 1563299983\nঠিকানা: House 6, Road 7, ময়মনসিংহ\nEducation: B.Pharm, কুমিল্লা বিশ্ববিদ্যালয়, 2018\nExperience: 0 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, মৌসুমী, am applying for this role.\nPrevious team worked across the ময়মনসিংহ region.",
+  "known": {
+    "fullName": "মৌসুমী মণ্ডল",
+    "email": "mousumi.mondal94@example.test",
+    "phone": "01544002598",
+    "university": "কুমিল্লা বিশ্ববিদ্যালয়",
+    "district": "ময়মনসিংহ"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মোছা."
+    },
+    {
+      "type": "name",
+      "text": "মৌসুমী মণ্ডল"
+    },
+    {
+      "type": "email",
+      "text": "mousumi.mondal94@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "+৮৮ ০১৫৪৪ ০০২৫৯৮"
+    },
+    {
+      "type": "id",
+      "text": "1563299983"
+    },
+    {
+      "type": "district",
+      "text": "ময়মনসিংহ"
+    },
+    {
+      "type": "university",
+      "text": "কুমিল্লা বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "মৌসুমী"
+    },
+    {
+      "type": "district",
+      "text": "ময়মনসিংহ"
+    }
+  ]
+}

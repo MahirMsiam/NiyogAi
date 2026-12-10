@@ -1,0 +1,49 @@
+{
+  "id": "cv-25",
+  "text": "জনাব জান্নাত মল্লিক\nইমেইল: anika.mallik32@cvmail.test  ফোন: +8801371429617\nNID: 1111770184329\nঠিকানা: House 17, Road 5, টাঙ্গাইল\nEducation: B.Pharm, বরিশাল বিশ্ববিদ্যালয়, 2019\nExperience: 4 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, জান্নাত, am applying for this role.\nPrevious team worked across the টাঙ্গাইল region.",
+  "known": {
+    "fullName": "জান্নাত মল্লিক",
+    "email": "anika.mallik32@cvmail.test",
+    "phone": "01371429617",
+    "university": "বরিশাল বিশ্ববিদ্যালয়",
+    "district": "টাঙ্গাইল"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "জনাব"
+    },
+    {
+      "type": "name",
+      "text": "জান্নাত মল্লিক"
+    },
+    {
+      "type": "email",
+      "text": "anika.mallik32@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801371429617"
+    },
+    {
+      "type": "id",
+      "text": "1111770184329"
+    },
+    {
+      "type": "district",
+      "text": "টাঙ্গাইল"
+    },
+    {
+      "type": "university",
+      "text": "বরিশাল বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "জান্নাত"
+    },
+    {
+      "type": "district",
+      "text": "টাঙ্গাইল"
+    }
+  ]
+}

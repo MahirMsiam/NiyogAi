@@ -14,6 +14,8 @@ export type AuthDeps = {
   secret: string;
   baseURL: string;
   sendOtp: (to: string, code: string) => Promise<void>;
+  /** Better Auth's per-IP cap on OTP requests per minute (production mode); defaults to its own 3. */
+  otpRequestsPerMin?: number;
 };
 
 const OTP_PATHS = new Set(['/email-otp/send-verification-otp', '/sign-in/email-otp']);
@@ -68,6 +70,7 @@ export function createAuth(deps: AuthDeps) {
         expiresIn: 600,
         allowedAttempts: 5,
         storeOTP: 'hashed',
+        rateLimit: { window: 60, max: deps.otpRequestsPerMin ?? 3 },
         async sendVerificationOTP({ email, otp }) {
           await deps.db.insert(otpSends).values({ email, sentAt: deps.clock.now() });
           await deps.sendOtp(email, otp);

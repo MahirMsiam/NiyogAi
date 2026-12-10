@@ -20,6 +20,8 @@ type ProblemBody = {
   code: ErrorCode | 'internal';
   correlationId: string;
   errors?: { path: string; message: string }[];
+  /** Machine-readable cause for a refusal, e.g. mfa_required, so clients can route to the second step. */
+  reason?: string;
 };
 
 export const problemResponse = (body: ProblemBody): Response =>
@@ -41,5 +43,6 @@ export function toProblem(error: DomainError, correlationId: string): Response {
     code: error.code,
     correlationId,
     ...(errors ? { errors } : {}),
+    ...(typeof error.details?.reason === 'string' ? { reason: error.details.reason } : {}),
   });
 }

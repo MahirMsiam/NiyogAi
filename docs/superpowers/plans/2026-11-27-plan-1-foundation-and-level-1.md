@@ -14,7 +14,7 @@
 
 | Plan | Delivers | Status |
 |---|---|---|
-| **1** | Foundation, career page, apply, Level 1 screening, blind HR queue, audit chain, email, seed, CI | **This document** |
+| **1** | Foundation, career page, apply, Level 1 screening, blind HR queue, audit chain, email, seed, CI | Implemented; PR open, awaiting first green CI run |
 | 2 | Level 2 assessment (3 stages, voice), feedback reports, review requests, audit sampling, decline pause | Written when plan 1 merges |
 | 3 | Viva scheduling and panel, offers, onboarding, document checks, 90-day check-ins | After plan 2 |
 | 4 | Assistant (3 modes, access-filtered retrieval, KB admin), practice mode | After plan 3 |
@@ -317,8 +317,9 @@
 **Interfaces:**
 - Consumes: `applyToJob`, `getApplicationsForUser`, `transition`, `requireStaff`, `requireRole`.
 - Produces:
-  - `listReviewQueue(user: SessionUser, filter: { jobId?: string; cursor?: string; limit?: number }): Promise<Result<{ data: BlindQueueItem[]; nextCursor: string | null }>>`, where `BlindQueueItem = { applicationId; candidateCode: string /* 'C-' + first 4 hex of sha256(applicationId) uppercased */; jobTitle; status: 'screen_review'; aiBand: Band | null; fitScore: number | null; reason: 'borderline'|'ai_unavailable'|'shadow_mode'|'text_deadline'; submittedAt }`; no name, email, phone, university, district or gender in the type (enforced by the DTO, not the UI).
-  - `getBlindReview(user, applicationId): Promise<Result<{ candidateCode; redactedCv: RedactedText; eligibility; criteria: { id; label; rating; evidence; reason }[]; fitScore; aiBand; injectionFlag }>>`.
+  - `listReviewQueue(user: SessionUser, filter: { jobId?: string; cursor?: string; limit?: number }): Promise<Result<{ data: BlindQueueItem[]; nextCursor: string | null }>>`, where `BlindQueueItem = { applicationId; candidateCode: string /* 'C-' + first 4 hex of sha256(applicationId) uppercased */; jobTitleBn; jobTitleEn; status: 'screen_review'; aiBand: Band | null; fitScore: number | null; reason: 'borderline'|'ai_unavailable'|'shadow_mode'|'text_deadline'; submittedAt: Date; version: number }`; no name, email, phone, university, district or gender in the type (enforced by the DTO, not the UI).
+  - `getBlindReview(user, applicationId): Promise<Result<{ candidateCode; redactedCv: RedactedText; eligibility; version: number; criteria: { id; labelBn; labelEn; rating; evidence; reason }[]; fitScore; aiBand; injectionFlag }>>`.
+  - `listReviewJobs(user): Promise<Result<{ id; titleBn; titleEn }[]>>` - jobs that currently have `screen_review` items, for the queue's job filter.
   - `decideReview(user /* hr_recruiter | hr_admin */, { applicationId, outcome: 'advance'|'decline', reason: string /* ≥ 10 chars */, expectedVersion })` → `transition('review_advance' | 'review_decline')` with decision `{ stage:'screening', outcome, aiBand }`; enqueues the matching candidate email.
   - REST: `GET /api/v1/staff/queue`, `POST /api/v1/staff/applications/{id}/decisions` `{ outcome, reason, expectedVersion }`.
   - Pages: the sign-in OTP flow (email → code); the apply form (fields from `ApplicationForm`, CV `FileUpload`, the consent checkbox with versioned text `consent.v1`, `FormErrorSummary`, the demo banner "Demo with fictional data. Do not enter real personal information."); My applications with `Stepper` and `StatusBadge` (wording from 02 §2.1); staff sign-in + TOTP enrolment (a QR code via `better-auth` TOTP URI rendered with `qrcode`); the blind queue (`DataTable`) and the review page (`ReviewPanel` blind + `ScoreBreakdown` + a decision `Dialog` with a required reason).

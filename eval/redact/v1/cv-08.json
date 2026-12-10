@@ -1,0 +1,49 @@
+{
+  "id": "cv-08",
+  "text": "Mr. Priya Haque\nEmail: priya.haque52@example.test  Phone: 01425-063247\nNID: 1124105433\nAddress: House 7, Road 11, Cumilla\nEducation: B.Pharm, Rajshahi University of Engineering and Technology, 2023\nExperience: 0 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Priya, am applying for this role.\nPrevious team worked across the Cumilla region.",
+  "known": {
+    "fullName": "Priya Haque",
+    "email": "priya.haque52@example.test",
+    "phone": "01425063247",
+    "university": "Rajshahi University of Engineering and Technology",
+    "district": "Cumilla"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Priya Haque"
+    },
+    {
+      "type": "email",
+      "text": "priya.haque52@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01425-063247"
+    },
+    {
+      "type": "id",
+      "text": "1124105433"
+    },
+    {
+      "type": "district",
+      "text": "Cumilla"
+    },
+    {
+      "type": "university",
+      "text": "Rajshahi University of Engineering and Technology"
+    },
+    {
+      "type": "name",
+      "text": "Priya"
+    },
+    {
+      "type": "district",
+      "text": "Cumilla"
+    }
+  ]
+}

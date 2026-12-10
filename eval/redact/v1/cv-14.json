@@ -1,0 +1,49 @@
+{
+  "id": "cv-14",
+  "text": "Ms. Shiuli Miah\nEmail: shiuli.miah86@example.test  Phone: 01927-873101\nNID: 1111909570265\nAddress: House 59, Road 11, Patuakhali\nEducation: B.Pharm, University of Development Alternative, 2012\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Shiuli, am applying for this role.\nPrevious team worked across the Patuakhali region.",
+  "known": {
+    "fullName": "Shiuli Miah",
+    "email": "shiuli.miah86@example.test",
+    "phone": "01927873101",
+    "university": "University of Development Alternative",
+    "district": "Patuakhali"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Shiuli Miah"
+    },
+    {
+      "type": "email",
+      "text": "shiuli.miah86@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "01927-873101"
+    },
+    {
+      "type": "id",
+      "text": "1111909570265"
+    },
+    {
+      "type": "district",
+      "text": "Patuakhali"
+    },
+    {
+      "type": "university",
+      "text": "University of Development Alternative"
+    },
+    {
+      "type": "name",
+      "text": "Shiuli"
+    },
+    {
+      "type": "district",
+      "text": "Patuakhali"
+    }
+  ]
+}

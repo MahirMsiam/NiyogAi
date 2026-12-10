@@ -169,6 +169,12 @@ describe('AI config', () => {
     expect(validateAiConfig(dev, 'synthetic').ok).toBe(true);
   });
 
+  it('routes every provider when the fake transport is on, even with no keys', () => {
+    const fake = buildAiConfig({ dataClass: 'synthetic', appEnv: 'test', keys: {}, fake: true });
+    expect(fake.routes['screening.fit'].length).toBe(fake.providers.length);
+    expect(validateAiConfig(fake, 'synthetic').ok).toBe(true);
+  });
+
   it('keeps scoring purposes in shadow mode by default', () => {
     expect(aiConfig(['a']).shadow).toEqual({
       'screening.fit': true,

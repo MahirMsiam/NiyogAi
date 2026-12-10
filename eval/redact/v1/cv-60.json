@@ -1,0 +1,49 @@
+{
+  "id": "cv-60",
+  "text": "Mr. Lipi Uddin\nEmail: lipi.uddin87@cvmail.test  Phone: +8801463899396\nNID: 1291281821\nAddress: House 47, Road 3, Mymensingh\nEducation: B.Pharm, Chittagong University, 2021\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Lipi, am applying for this role.\nPrevious team worked across the Mymensingh region.",
+  "known": {
+    "fullName": "Lipi Uddin",
+    "email": "lipi.uddin87@cvmail.test",
+    "phone": "01463899396",
+    "university": "Chittagong University",
+    "district": "Mymensingh"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Lipi Uddin"
+    },
+    {
+      "type": "email",
+      "text": "lipi.uddin87@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801463899396"
+    },
+    {
+      "type": "id",
+      "text": "1291281821"
+    },
+    {
+      "type": "district",
+      "text": "Mymensingh"
+    },
+    {
+      "type": "university",
+      "text": "Chittagong University"
+    },
+    {
+      "type": "name",
+      "text": "Lipi"
+    },
+    {
+      "type": "district",
+      "text": "Mymensingh"
+    }
+  ]
+}

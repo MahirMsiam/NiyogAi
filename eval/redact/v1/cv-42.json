@@ -1,0 +1,49 @@
+{
+  "id": "cv-42",
+  "text": "Mrs. Shahin Hossain\nEmail: shahin.hossain22@mail.test  Phone: 01423246377\nNID: 1111111453642\nAddress: House 5, Road 1, Naogaon\nEducation: B.Pharm, Dhaka University, 2020\nExperience: 1 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Shahin, am applying for this role.\nPrevious team worked across the Naogaon region.",
+  "known": {
+    "fullName": "Shahin Hossain",
+    "email": "shahin.hossain22@mail.test",
+    "phone": "01423246377",
+    "university": "Dhaka University",
+    "district": "Naogaon"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mrs."
+    },
+    {
+      "type": "name",
+      "text": "Shahin Hossain"
+    },
+    {
+      "type": "email",
+      "text": "shahin.hossain22@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01423246377"
+    },
+    {
+      "type": "id",
+      "text": "1111111453642"
+    },
+    {
+      "type": "district",
+      "text": "Naogaon"
+    },
+    {
+      "type": "university",
+      "text": "Dhaka University"
+    },
+    {
+      "type": "name",
+      "text": "Shahin"
+    },
+    {
+      "type": "district",
+      "text": "Naogaon"
+    }
+  ]
+}

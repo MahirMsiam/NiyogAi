@@ -230,6 +230,19 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
       return row?.config ?? null;
     },
 
+    /** Titles and closing time of any job, open or not. */
+    async getJobSchedule(id: string): Promise<{ titleBn: string; titleEn: string; closesAt: Date } | null> {
+      const [row] = await deps.db
+        .select({
+          titleBn: jobPostings.titleBn,
+          titleEn: jobPostings.titleEn,
+          closesAt: jobPostings.closesAt,
+        })
+        .from(jobPostings)
+        .where(eq(jobPostings.id, id));
+      return row ?? null;
+    },
+
     /** Titles for any job, open or not, in one query. */
     async getJobTitles(ids: string[]): Promise<Map<string, { titleBn: string; titleEn: string }>> {
       if (ids.length === 0) return new Map();

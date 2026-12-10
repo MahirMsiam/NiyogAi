@@ -18,4 +18,15 @@ pnpm seed
 pnpm dev
 ```
 
-Tests: `pnpm test` (unit), `pnpm test:int` (needs Docker), `pnpm test:e2e`.
+Note: `pnpm seed` can be re-run, but each run deletes ALL applications on the three seed job slugs, including those of non-seed users.
+
+Scripts (from `package.json`):
+
+- `pnpm dev`: run the Next.js dev server
+- `pnpm db:migrate`: apply database migrations (needs `docker compose up -d`)
+- `pnpm seed`: load synthetic demo data
+- `pnpm admin:create-staff`: create a staff user
+- `pnpm test`: unit tests
+- `pnpm test:int`: integration tests (needs Docker)
+- `pnpm test:e2e`: Playwright end-to-end tests
+- `pnpm depcruise`: check module dependency rules

@@ -1,0 +1,49 @@
+{
+  "id": "cv-44",
+  "text": "Mrs. Tahmina Pramanik\nEmail: tahmina.pramanik43@mail.test  Phone: 01888734398\nNID: 1357818583\nAddress: House 25, Road 12, Natore\nEducation: B.Pharm, Bangladesh University of Engineering and Technology, 2023\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Tahmina, am applying for this role.\nPrevious team worked across the Natore region.",
+  "known": {
+    "fullName": "Tahmina Pramanik",
+    "email": "tahmina.pramanik43@mail.test",
+    "phone": "01888734398",
+    "university": "Bangladesh University of Engineering and Technology",
+    "district": "Natore"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mrs."
+    },
+    {
+      "type": "name",
+      "text": "Tahmina Pramanik"
+    },
+    {
+      "type": "email",
+      "text": "tahmina.pramanik43@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "01888734398"
+    },
+    {
+      "type": "id",
+      "text": "1357818583"
+    },
+    {
+      "type": "district",
+      "text": "Natore"
+    },
+    {
+      "type": "university",
+      "text": "Bangladesh University of Engineering and Technology"
+    },
+    {
+      "type": "name",
+      "text": "Tahmina"
+    },
+    {
+      "type": "district",
+      "text": "Natore"
+    }
+  ]
+}

@@ -50,6 +50,11 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
     auth,
     mfa,
     getSessionUser,
+    /** For notifying a user when there is no request, e.g. from a background job. */
+    async getEmail(userId: string): Promise<string | null> {
+      const [row] = await deps.db.select({ email: user.email }).from(user).where(eq(user.id, userId));
+      return row?.email ?? null;
+    },
     /** Records activity for idle tracking (getSessionUser already does this). */
     touchSession: async (headers: Headers) => void (await getSessionUser(headers)),
   };

@@ -1,0 +1,49 @@
+{
+  "id": "cv-38",
+  "text": "Mr. Fahim Haque\nEmail: fahim.haque79@cvmail.test  Phone: +8801833991222\nNID: 11111111183291319\nAddress: House 13, Road 6, Bhola\nEducation: B.Pharm, Noakhali Science and Technology University, 2014\nExperience: 5 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Fahim, am applying for this role.\nPrevious team worked across the Bhola region.",
+  "known": {
+    "fullName": "Fahim Haque",
+    "email": "fahim.haque79@cvmail.test",
+    "phone": "01833991222",
+    "university": "Noakhali Science and Technology University",
+    "district": "Bhola"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Mr."
+    },
+    {
+      "type": "name",
+      "text": "Fahim Haque"
+    },
+    {
+      "type": "email",
+      "text": "fahim.haque79@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+8801833991222"
+    },
+    {
+      "type": "id",
+      "text": "11111111183291319"
+    },
+    {
+      "type": "district",
+      "text": "Bhola"
+    },
+    {
+      "type": "university",
+      "text": "Noakhali Science and Technology University"
+    },
+    {
+      "type": "name",
+      "text": "Fahim"
+    },
+    {
+      "type": "district",
+      "text": "Bhola"
+    }
+  ]
+}

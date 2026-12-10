@@ -1,0 +1,49 @@
+{
+  "id": "cv-22",
+  "text": "Ms. Tanvir Ahmed\nEmail: tanvir.ahmed77@mail.test  Phone: +88 01348 194953\nNID: 1551112468\nAddress: House 42, Road 4, Naogaon\nEducation: B.Pharm, Shahjalal University of Science and Technology, 2013\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, Bangla and English.\nI, Tanvir, am applying for this role.\nPrevious team worked across the Naogaon region.",
+  "known": {
+    "fullName": "Tanvir Ahmed",
+    "email": "tanvir.ahmed77@mail.test",
+    "phone": "01348194953",
+    "university": "Shahjalal University of Science and Technology",
+    "district": "Naogaon"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "Ms."
+    },
+    {
+      "type": "name",
+      "text": "Tanvir Ahmed"
+    },
+    {
+      "type": "email",
+      "text": "tanvir.ahmed77@mail.test"
+    },
+    {
+      "type": "phone",
+      "text": "+88 01348 194953"
+    },
+    {
+      "type": "id",
+      "text": "1551112468"
+    },
+    {
+      "type": "district",
+      "text": "Naogaon"
+    },
+    {
+      "type": "university",
+      "text": "Shahjalal University of Science and Technology"
+    },
+    {
+      "type": "name",
+      "text": "Tanvir"
+    },
+    {
+      "type": "district",
+      "text": "Naogaon"
+    }
+  ]
+}

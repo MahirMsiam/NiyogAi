@@ -57,5 +57,216 @@
     "back": "All positions",
     "notFoundTitle": "This position is not open",
     "notFoundBody": "It may have closed, or the link is wrong."
+  },
+  "auth": {
+    "signInTitle": "Sign in to apply",
+    "signInIntro": "We email you a 6-digit code. No password needed.",
+    "staffSignInTitle": "Staff sign-in",
+    "staffSignInIntro": "Enter your work email. You will confirm with your authenticator app next.",
+    "emailLabel": "Email address",
+    "sendCode": "Email me a code",
+    "sendingCode": "Sending…",
+    "codeSentTo": "We sent a 6-digit code to {email}. It expires in 10 minutes.",
+    "codeLabel": "6-digit code",
+    "verify": "Sign in",
+    "verifying": "Checking…",
+    "useOtherEmail": "Use a different email",
+    "errorEmail": "Enter a valid email address.",
+    "errorInvalidCode": "That code is wrong or has expired. Check the code or ask for a new one.",
+    "errorTooMany": "Too many attempts. Please wait a little and try again.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "signOut": "Sign out"
+  },
+  "apply": {
+    "title": "Apply: {title}",
+    "intro": "Fields marked required must be filled in. Your name, university, district and gender are hidden from the AI that scores your CV.",
+    "personal": "About you",
+    "education": "Education and experience",
+    "cvSection": "Your CV",
+    "fullName": "Full name",
+    "phone": "Mobile number",
+    "phoneHint": "For example 01712345678",
+    "district": "District",
+    "districtPlaceholder": "Choose a district",
+    "university": "University or institution",
+    "educationLevel": "Highest education",
+    "educationPlaceholder": "Choose a level",
+    "educationOptions": {
+      "ssc": "SSC",
+      "hsc": "HSC",
+      "diploma": "Diploma",
+      "bachelor": "Bachelor’s degree",
+      "masters": "Master’s degree",
+      "phd": "PhD"
+    },
+    "subject": "Subject",
+    "passingYear": "Year of passing",
+    "experienceYears": "Years of experience",
+    "dateOfBirth": "Date of birth (optional)",
+    "gender": "Gender (optional)",
+    "genderPlaceholder": "Prefer not to choose",
+    "genderOptions": {
+      "female": "Female",
+      "male": "Male",
+      "other": "Other",
+      "prefer_not": "Prefer not to say"
+    },
+    "preferredLocale": "Language for emails",
+    "cvLabel": "CV file",
+    "cvHint": "PDF or Word (.docx), up to 5 MB. It must contain real text, not a scan.",
+    "cvSelected": "{name} ({size} KB)",
+    "cvRemove": "Remove file",
+    "cvDrop": "Drag your CV here, or use the file chooser below.",
+    "cvProgress": "Uploading",
+    "cvTypeError": "Upload a PDF or a Word (.docx) file.",
+    "cvSizeError": "The file is larger than 5 MB.",
+    "cvRequired": "Choose your CV file.",
+    "consentLegend": "Consent",
+    "consent": {
+      "v1": "I agree that Niyog AI may process my answers and CV to assess this application. AI scores Level 1 without my name, university, district or gender, and a person reviews borderline results. I can ask for a human review of any automated decision."
+    },
+    "consentRequired": "You need to agree before you can apply.",
+    "submit": "Submit application",
+    "submitting": "Submitting…",
+    "summaryTitle": "Please fix these before submitting",
+    "required": "{field} is required.",
+    "invalidField": "{field} is not valid.",
+    "errorGeneric": "We could not submit your application. Your answers are kept. Please try again.",
+    "errorRateLimited": "Too many tries. Please wait a minute and try again.",
+    "errorSession": "Your session has ended. Please sign in again."
+  },
+  "me": {
+    "title": "My applications",
+    "empty": "You have not applied for any position yet.",
+    "browse": "See open positions",
+    "updated": "Updated {date}",
+    "progress": "Progress for {title}",
+    "next": {
+      "wait_screening": "We are checking your CV. You will get an email within 24 hours.",
+      "reupload_cv": "We could not read your CV. Please upload a text-based PDF or Word file.",
+      "under_review": "A person is reviewing your application. We will email you the decision.",
+      "start_assessment": "You can start the online assessment."
+    },
+    "steps": {
+      "applied": "Applied",
+      "screening": "Screening",
+      "assessment": "Assessment",
+      "viva": "Viva",
+      "offer": "Offer",
+      "onboarding": "Onboarding"
+    },
+    "reupload": {
+      "label": "New CV file",
+      "submit": "Upload CV",
+      "submitting": "Uploading…",
+      "success": "CV received. We are checking it now.",
+      "errorRejected": "We could not use this file. Upload a PDF or Word file that contains real text, not a scan.",
+      "errorGeneric": "The CV could not be uploaded. Please try again."
+    },
+    "stepState": {
+      "done": "done",
+      "current": "current step",
+      "upcoming": "upcoming",
+      "blocked": "stopped here"
+    }
+  },
+  "status": {
+    "advance": "Moving forward",
+    "review": "Under review",
+    "decline": "Not moving forward this time",
+    "progress": "In progress",
+    "action": "Action needed",
+    "closed": "Closed"
+  },
+  "staff": {
+    "nav": "Staff",
+    "queueLink": "Review queue",
+    "twofa": {
+      "title": "Confirm it is you",
+      "enrolIntro": "Set up an authenticator app. You only do this once.",
+      "enrolStart": "Show the QR code",
+      "scan": "Scan this QR code with an authenticator app, then enter the 6-digit code it shows.",
+      "qrAlt": "QR code for your authenticator app",
+      "verifyIntro": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authenticator code",
+      "verify": "Confirm",
+      "verifying": "Checking…",
+      "error": "That code is not valid. Try the next code.",
+      "enrolError": "Could not start set-up. If you already set up an authenticator, ask an admin to reset it.",
+      "notStaff": "This area is for staff accounts only."
+    },
+    "queue": {
+      "title": "Review queue",
+      "intro": "Candidates are shown by code only. Names, contact details, university, district and gender are hidden.",
+      "empty": "Nothing is waiting for review.",
+      "caption": "Applications waiting for a human decision",
+      "col": {
+        "code": "Candidate",
+        "job": "Position",
+        "band": "AI band",
+        "score": "Fit score",
+        "reason": "Why it is here",
+        "submitted": "Applied",
+        "open": "Action"
+      },
+      "open": "Review {code}",
+      "none": "—",
+      "reason": {
+        "borderline": "Borderline score",
+        "ai_unavailable": "AI unavailable",
+        "shadow_mode": "AI in trial mode",
+        "text_deadline": "CV text not provided in time"
+      },
+      "more": "Next page",
+      "filterJob": "Position",
+      "allJobs": "All positions",
+      "filter": "Filter",
+      "forbidden": "Your role cannot review applications."
+    },
+    "review": {
+      "title": "Review {code}",
+      "back": "Back to the queue",
+      "blindNote": "Blind review: identity is hidden",
+      "cv": "CV (identifying details removed)",
+      "eligibility": "Eligibility",
+      "eligible": "Meets all requirements",
+      "notEligible": "Does not meet: {rules}",
+      "rule": {
+        "min_education": "minimum education",
+        "subject": "subject",
+        "min_experience": "minimum experience",
+        "max_age": "maximum age"
+      },
+      "criteria": "AI scoring by criterion",
+      "score": "Fit score: {score} out of 100",
+      "scoreMissing": "No AI score",
+      "aiBand": "AI band",
+      "evidence": "Evidence from the CV",
+      "noEvidence": "No evidence quoted",
+      "injection": "This CV contains text that looks like instructions to an AI. It was ignored. Read the CV carefully.",
+      "band": {
+        "advance": "Advance",
+        "borderline": "Borderline",
+        "decline": "Decline"
+      },
+      "advance": "Advance",
+      "decline": "Decline",
+      "dialogAdvance": "Advance {code} to the assessment?",
+      "dialogDecline": "Decline {code}? The candidate will be told they are not moving forward.",
+      "reason": "Reason for your decision",
+      "reasonHelp": "At least 10 characters. It is saved in the audit record.",
+      "reasonShort": "Write at least 10 characters.",
+      "confirm": "Confirm {outcome}",
+      "cancel": "Cancel",
+      "saved": "Decision saved. The candidate will be emailed.",
+      "errorConflict": "Someone else already decided this application. Reload the page.",
+      "errorForbidden": "You are not allowed to decide this application.",
+      "errorGeneric": "The decision could not be saved. Try again.",
+      "alreadyDecided": "This application is no longer waiting for review."
+    }
+  },
+  "ui": {
+    "close": "Close",
+    "dismiss": "Dismiss"
   }
 }

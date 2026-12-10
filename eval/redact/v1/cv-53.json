@@ -1,0 +1,49 @@
+{
+  "id": "cv-53",
+  "text": "মো. ফারহান মণ্ডল\nইমেইল: farhan.mondal58@cvmail.test  ফোন: ০১৯৯৯৮৪৩৬৯৩\nNID: 1146340642\nঠিকানা: House 49, Road 4, নোয়াখালী\nEducation: B.Pharm, ইসলামী বিশ্ববিদ্যালয়, 2014\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, ফারহান, am applying for this role.\nPrevious team worked across the নোয়াখালী region.",
+  "known": {
+    "fullName": "ফারহান মণ্ডল",
+    "email": "farhan.mondal58@cvmail.test",
+    "phone": "01999843693",
+    "university": "ইসলামী বিশ্ববিদ্যালয়",
+    "district": "নোয়াখালী"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "মো."
+    },
+    {
+      "type": "name",
+      "text": "ফারহান মণ্ডল"
+    },
+    {
+      "type": "email",
+      "text": "farhan.mondal58@cvmail.test"
+    },
+    {
+      "type": "phone",
+      "text": "০১৯৯৯৮৪৩৬৯৩"
+    },
+    {
+      "type": "id",
+      "text": "1146340642"
+    },
+    {
+      "type": "district",
+      "text": "নোয়াখালী"
+    },
+    {
+      "type": "university",
+      "text": "ইসলামী বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "ফারহান"
+    },
+    {
+      "type": "district",
+      "text": "নোয়াখালী"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "cv-27",
+  "text": "জনাব লিপি আহমেদ\nইমেইল: ruth.ahmed46@example.test  ফোন: ০১৪৪৫-৬৩২৯১৪\nNID: 1143037644\nঠিকানা: House 27, Road 10, নওগাঁ\nEducation: B.Pharm, ঢাকা বিশ্ববিদ্যালয়, 2022\nExperience: 3 years of field and office work in the pharmaceutical sector.\nSkills: product knowledge, reporting, teamwork, বাংলা and English.\nI, লিপি, am applying for this role.\nPrevious team worked across the নওগাঁ region.",
+  "known": {
+    "fullName": "লিপি আহমেদ",
+    "email": "ruth.ahmed46@example.test",
+    "phone": "01445632914",
+    "university": "ঢাকা বিশ্ববিদ্যালয়",
+    "district": "নওগাঁ"
+  },
+  "spans": [
+    {
+      "type": "honorific",
+      "text": "জনাব"
+    },
+    {
+      "type": "name",
+      "text": "লিপি আহমেদ"
+    },
+    {
+      "type": "email",
+      "text": "ruth.ahmed46@example.test"
+    },
+    {
+      "type": "phone",
+      "text": "০১৪৪৫-৬৩২৯১৪"
+    },
+    {
+      "type": "id",
+      "text": "1143037644"
+    },
+    {
+      "type": "district",
+      "text": "নওগাঁ"
+    },
+    {
+      "type": "university",
+      "text": "ঢাকা বিশ্ববিদ্যালয়"
+    },
+    {
+      "type": "name",
+      "text": "লিপি"
+    },
+    {
+      "type": "district",
+      "text": "নওগাঁ"
+    }
+  ]
+}

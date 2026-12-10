@@ -17,44 +17,57 @@ const optionalString = z
   .optional()
   .transform((v) => (v === '' ? undefined : v));
 
-const schema = z.object({
-  APP_ENV: z.enum(['dev', 'test', 'staging', 'demo']),
-  APP_URL: z.url(),
-  ROLE: z.enum(['all', 'web', 'worker']).default('all'),
-  DATABASE_URL: z.string().min(1),
-  DATABASE_MIGRATOR_URL: z.string().min(1),
-  BETTER_AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
-  DATA_ENCRYPTION_KEY: z
-    .string()
-    .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be base64 of exactly 32 bytes'),
-  AI_DATA_CLASS: z.enum(['synthetic', 'real']),
-  GROQ_API_KEY: optionalString,
-  GEMINI_API_KEY: optionalString,
-  OPENROUTER_API_KEY: optionalString,
-  OLLAMA_BASE_URL: optionalString,
-  SMTP_HOST: z.string().min(1),
-  SMTP_PORT: z.coerce.number().int().positive(),
-  SMTP_USER: optionalString,
-  SMTP_PASS: optionalString,
-  MAIL_FROM: z.string().min(3),
-  EMAIL_ALLOWLIST: z
-    .string()
-    .optional()
-    .transform((v) =>
-      v
-        ? v
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : undefined,
-    ),
-  SENTRY_DSN: optionalString,
-  RETENTION_DAYS: z.coerce.number().int().positive().default(180),
-  MAINTENANCE: bool,
-  MAINTENANCE_NOTICE: optionalString,
-  AUDIT_ANCHOR_EMAIL: z.email(),
-  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
-});
+const schema = z
+  .object({
+    APP_ENV: z.enum(['dev', 'test', 'staging', 'demo']),
+    APP_URL: z.url(),
+    ROLE: z.enum(['all', 'web', 'worker']).default('all'),
+    DATABASE_URL: z.string().min(1),
+    DATABASE_MIGRATOR_URL: z.string().min(1),
+    BETTER_AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    DATA_ENCRYPTION_KEY: z
+      .string()
+      .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be base64 of exactly 32 bytes'),
+    AI_DATA_CLASS: z.enum(['synthetic', 'real']),
+    /** Canned AI replies for local and E2E runs; refused outside dev and test. */
+    AI_FAKE: bool,
+    /** Per-IP auth requests per minute; only dev and test may change the default of 20 (E2E signs in many times from one IP). */
+    AUTH_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).max(10_000).default(20),
+    GROQ_API_KEY: optionalString,
+    GEMINI_API_KEY: optionalString,
+    OPENROUTER_API_KEY: optionalString,
+    OLLAMA_BASE_URL: optionalString,
+    SMTP_HOST: z.string().min(1),
+    SMTP_PORT: z.coerce.number().int().positive(),
+    SMTP_USER: optionalString,
+    SMTP_PASS: optionalString,
+    MAIL_FROM: z.string().min(3),
+    EMAIL_ALLOWLIST: z
+      .string()
+      .optional()
+      .transform((v) =>
+        v
+          ? v
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : undefined,
+      ),
+    SENTRY_DSN: optionalString,
+    RETENTION_DAYS: z.coerce.number().int().positive().default(180),
+    MAINTENANCE: bool,
+    MAINTENANCE_NOTICE: optionalString,
+    AUDIT_ANCHOR_EMAIL: z.email(),
+    LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
+  })
+  .refine((c) => !c.AI_FAKE || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
+    path: ['AI_FAKE'],
+    message: 'is only allowed when APP_ENV is dev or test',
+  })
+  .refine((c) => c.AUTH_RATE_LIMIT_PER_MIN === 20 || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
+    path: ['AUTH_RATE_LIMIT_PER_MIN'],
+    message: 'may only differ from 20 when APP_ENV is dev or test',
+  });
 
 export type Config = Readonly<z.infer<typeof schema>>;
 

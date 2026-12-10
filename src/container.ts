@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 import { buildAiConfig } from '../ai.config';
-import { createGateway, type AiConfig, type LlmPort } from '@/shared/ai';
+import { createFakeTransport, createGateway, fakeScript, type AiConfig, type LlmPort } from '@/shared/ai';
 import { config } from '@/shared/config/config';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import { createDb, createPool, type Db } from '@/shared/db/client';
@@ -10,7 +10,8 @@ import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
-import { createPipeline, type Pipeline } from '@/modules/pipeline';
+import { createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
+import { createEvaluation, createScreeningReader } from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -27,6 +28,7 @@ export type Container = {
   identity: Identity;
   jobs: Jobs;
   pipeline: Pipeline;
+  staffQueue: ReturnType<typeof staffQueue>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
 
@@ -36,14 +38,23 @@ function build(): Container {
   const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 5 : 10);
   const db = createDb(pool);
   const clock = systemClock;
-  const aiConfig = buildAiConfig({
+  const base = buildAiConfig({
     dataClass: cfg.AI_DATA_CLASS,
     appEnv: cfg.APP_ENV,
     keys: cfg,
     ollamaBaseUrl: cfg.OLLAMA_BASE_URL,
+    fake: cfg.AI_FAKE,
   });
+  // AI_FAKE is refused by config outside dev/test. Shadow mode is off so the fake can advance a candidate.
+  const aiConfig = cfg.AI_FAKE ? { ...base, shadow: { ...base.shadow, 'screening.fit': false } } : base;
   // Throws on AI_DATA_CLASS=real with an unapproved provider, so startup fails (ADR-006).
-  const llm = createGateway({ db, config: aiConfig, clock, keys: cfg });
+  const llm = createGateway({
+    db,
+    config: aiConfig,
+    clock,
+    keys: cfg,
+    transport: cfg.AI_FAKE ? createFakeTransport(fakeScript) : undefined,
+  });
   const runtime = createJobsRuntime({ db, connectionString: cfg.DATABASE_URL });
   const notify = createNotify({
     db,
@@ -65,6 +76,8 @@ function build(): Container {
     secret: cfg.BETTER_AUTH_SECRET,
     baseURL: cfg.APP_URL,
     dataEncryptionKey: cfg.DATA_ENCRYPTION_KEY,
+    // Config only lets dev/test move this off 20, so production keeps Better Auth's default of 3.
+    otpRequestsPerMin: cfg.AUTH_RATE_LIMIT_PER_MIN === 20 ? undefined : cfg.AUTH_RATE_LIMIT_PER_MIN,
     sendOtp: (to, code) =>
       notify.sendNow({
         to,
@@ -76,6 +89,7 @@ function build(): Container {
   });
   const audit = createAuditWriter(clock);
   const jobs = createJobs({ db, clock, audit, publisher: runtime.publisher });
+  const files = createFileStore(db);
   const pipeline = createPipeline({
     db,
     clock,
@@ -83,10 +97,49 @@ function build(): Container {
     publisher: runtime.publisher,
     notify,
     jobs,
-    files: createFileStore(db),
+    files,
+  });
+  createEvaluation({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    pipeline,
+    files,
+    llm,
+    aiConfig,
+    emailOf: identity.getEmail,
+    appUrl: cfg.APP_URL,
+  }).register(runtime);
+  const staff = staffQueue({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    screening: createScreeningReader(db),
+    emailOf: identity.getEmail,
+    appUrl: cfg.APP_URL,
   });
   const idempotent = createIdempotency(db, clock);
-  return { pool, db, clock, audit, aiConfig, llm, runtime, notify, identity, jobs, pipeline, idempotent };
+  return {
+    pool,
+    db,
+    clock,
+    audit,
+    aiConfig,
+    llm,
+    runtime,
+    notify,
+    identity,
+    jobs,
+    pipeline,
+    staffQueue: staff,
+    idempotent,
+  };
 }
 
 // Survives Next dev hot reloads so we never open a second pool or worker.

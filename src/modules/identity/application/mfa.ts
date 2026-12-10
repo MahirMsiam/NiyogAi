@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { Secret, TOTP } from 'otpauth';
-import type { Db } from '@/shared/db/client';
+import { withTx, type Db } from '@/shared/db/client';
 import { decrypt, encrypt } from '@/shared/crypto/aead';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import { session, staffMfa } from '../infrastructure/schema';
@@ -63,9 +63,12 @@ export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: strin
       return ok(undefined);
     },
 
-    /** Admin reset (scripts/admin): removes the authenticator so the user can enrol again. */
+    /** Admin reset (scripts/admin): removes the authenticator and every session so the user must sign in again. */
     async reset(userId: string): Promise<void> {
-      await deps.db.delete(staffMfa).where(eq(staffMfa.userId, userId));
+      await withTx(deps.db, async (tx) => {
+        await tx.delete(staffMfa).where(eq(staffMfa.userId, userId));
+        await tx.delete(session).where(eq(session.userId, userId));
+      });
     },
   };
 }
