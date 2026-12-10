@@ -268,5 +268,31 @@
   "ui": {
     "close": "Close",
     "dismiss": "Dismiss"
+  },
+  "assessment": {
+    "voice": {
+      "listen": "Listen to the question",
+      "needsPermission": "You will answer by speaking, so we need your microphone. Your recording is scored by AI, and you can ask for a human review.",
+      "allow": "Allow microphone",
+      "denied": "We cannot use your microphone. Allow microphone access in your browser settings and try again, or open this page in Chrome or Safari.",
+      "tryAgain": "Try again",
+      "requestWritten": "Ask for a written alternative",
+      "record": "Start recording",
+      "stop": "Stop recording",
+      "reRecord": "Record again",
+      "ready": "Press the button when you are ready. You have up to 2 minutes.",
+      "recording": "Recording…",
+      "elapsed": "{seconds, number} of {max, number} seconds",
+      "level": "Microphone level",
+      "recorded": "Recording finished. Listen to it, then submit it or record again.",
+      "playback": "Your recording",
+      "submit": "Submit answer",
+      "uploading": "Uploading your answer…",
+      "uploaded": "Your answer has been received.",
+      "failed": "The upload did not work. Your recording is kept. Check your internet connection and try again.",
+      "retry": "Try upload again",
+      "micError": "We could not start the microphone. Check that it is allowed and not in use, then try again.",
+      "notSaved": "This browser could not save a copy of your recording. Do not close this page until it is uploaded."
+    }
   }
 }
