@@ -55,7 +55,8 @@ export async function transitionInTx(deps: Deps, tx: Tx, cmd: TransitionCommand)
       stage,
       outcome,
       aiBand,
-      isOverride: aiBand !== undefined && outcome !== aiBand,
+      // A borderline band takes no side, so deciding it overrules nothing (DEC-06).
+      isOverride: aiBand !== undefined && aiBand !== 'borderline' && outcome !== aiBand,
       actorType: cmd.actor.type,
       actorId: cmd.actor.id,
       reason,
