@@ -11,15 +11,15 @@
       "textEn": "What does GMP stand for?",
       "optionsBn": [
         "গুড ম্যানুফ্যাকচারিং প্র্যাকটিস",
-        "জেনারেল মেশিন প্রসিডিউর",
-        "গ্রস ম্যাটেরিয়াল প্ল্যানিং",
-        "গভর্নমেন্ট মেডিসিন পারমিট"
+        "গুড ম্যানেজমেন্ট প্রসিডিউর",
+        "জেনারেল ম্যানুফ্যাকচারিং প্রটোকল",
+        "গ্যারান্টিড মেডিসিন প্রোডাকশন"
       ],
       "optionsEn": [
         "Good Manufacturing Practice",
-        "General Machine Procedure",
-        "Gross Material Planning",
-        "Government Medicine Permit"
+        "Good Management Procedure",
+        "General Manufacturing Protocol",
+        "Guaranteed Medicine Production"
       ],
       "correct": 0
     },
@@ -28,16 +28,16 @@
       "textBn": "নতুন ব্যাচ শুরুর আগে লাইন ক্লিয়ারেন্স কেন করা হয়?",
       "textEn": "Why is line clearance done before starting a new batch?",
       "optionsBn": [
-        "আগের পণ্যের কোনো কিছু রয়ে যায়নি তা নিশ্চিত করতে",
-        "অপারেটরদের বিশ্রাম দিতে",
-        "মেশিনের গতি বাড়াতে",
-        "বিদ্যুৎ বিল কমাতে"
+        "আগের ব্যাচের কোনো উপাদান, লেবেল বা কাগজ লাইনে রয়ে যায়নি তা নিশ্চিত করতে",
+        "পুরো উৎপাদনের মতো যথেষ্ট কাঁচামাল এসেছে কি না দেখতে",
+        "মেশিন পরিকল্পিত গতিতে চলছে কি না যাচাই করতে",
+        "লাইনে কোন অপারেটর কাজ করবেন তা লিখে রাখতে"
       ],
       "optionsEn": [
-        "To make sure nothing from the previous product remains",
-        "To rest the operators",
-        "To increase machine speed",
-        "To reduce the electricity bill"
+        "To ensure no material, label or record from the previous batch is left on the line",
+        "To confirm that enough raw material has arrived for the whole run",
+        "To check that the machine can run at its planned speed",
+        "To record which operators will be working on the line"
       ],
       "correct": 0
     },
@@ -46,16 +46,16 @@
       "textBn": "ক্রস-কনটামিনেশন কী?",
       "textEn": "What is cross-contamination?",
       "optionsBn": [
-        "ফর্মুলা অনুযায়ী দুটি উপাদান মেশানো",
-        "দুই শিফটের মাঝে দেরি হওয়া",
-        "একটি কার্টনে দুবার লেবেল লাগানো",
-        "এক উপাদান বা পণ্য অনিচ্ছাকৃতভাবে অন্যটিতে মিশে যাওয়া"
+        "দীর্ঘদিন রাখায় পণ্যে ব্যাকটেরিয়া জন্মানো",
+        "কোনো উপাদান ভুল পরিমাণে মাপা",
+        "পরিবহনের সময় তাপ বা আর্দ্রতায় পণ্য নষ্ট হওয়া",
+        "এক পণ্য অনিচ্ছায় অন্যটিতে মিশে যাওয়া"
       ],
       "optionsEn": [
-        "Mixing two ingredients as the formula requires",
-        "A delay between two shifts",
-        "Labelling a carton twice",
-        "Unintended transfer of one material or product into another"
+        "Growth of bacteria in a product during long storage",
+        "A wrong quantity of an ingredient being weighed",
+        "Damage to a product from heat or moisture during transport",
+        "Unintended transfer of one product into another"
       ],
       "correct": 3
     },
@@ -64,16 +64,16 @@
       "textBn": "হাতে খোলা ক্ষত নিয়ে একজন অপারেটর ট্যাবলেট উৎপাদনে এলেন। কী করা উচিত?",
       "textEn": "An operator with an open wound on the hand reports for tablet production. What should happen?",
       "optionsBn": [
-        "অনুমতি না পাওয়া পর্যন্ত খোলা পণ্য থেকে দূরে রাখা",
-        "তাড়াতাড়ি শেষ করতে দ্রুত কাজ করতে দেওয়া",
-        "একবার হাত ধুলে কাজ করতে দেওয়া",
-        "শুধু অন্য হাত ব্যবহার করতে বলা"
+        "খোলা পণ্য থেকে তাঁকে দূরে রাখা",
+        "দুটি গ্লাভস পরানো",
+        "প্রতি ঘণ্টায় ক্ষত জীবাণুমুক্ত করলে কাজ করতে দেওয়া",
+        "শুধু কাঁচা পাউডার ধরতে হয় বলে ওজন মাপার কাজে দেওয়া"
       ],
       "optionsEn": [
-        "Keep them away from exposed product until cleared",
-        "Let them work faster to finish early",
-        "Allow it if they wash once",
-        "Ask them to use only the other hand"
+        "Keep them away from exposed product",
+        "Cover it with two gloves",
+        "Let them work if they disinfect the wound every hour",
+        "Move them to weighing, where they handle only raw powder"
       ],
       "correct": 0
     },
@@ -82,16 +82,16 @@
       "textBn": "স্ট্যান্ডার্ড অপারেটিং প্রসিডিউর (এসওপি)-এর উদ্দেশ্য কী?",
       "textEn": "What is the purpose of a standard operating procedure (SOP)?",
       "optionsBn": [
-        "কর্মীদের ছুটির হিসাব রাখা",
-        "পণ্যের বিজ্ঞাপন দেওয়া",
-        "প্রতিবার কাজটি একই অনুমোদিত পদ্ধতিতে করা নিশ্চিত করা",
-        "প্রশিক্ষণের বিকল্প হওয়া"
+        "প্রত্যেক অপারেটরকে নিজের সুবিধামতো পদ্ধতি লিখতে দেওয়া",
+        "মাসিক প্রতিবেদনের জন্য প্রতি শিফটের উৎপাদন লিখে রাখা",
+        "প্রত্যেকে যেন প্রতিবার একই অনুমোদিত পদ্ধতিতে কাজটি করেন তা নিশ্চিত করতে",
+        "বসানোর পর থেকে মেশিনে কী কী ত্রুটি হয়েছে তার তালিকা রাখা"
       ],
       "optionsEn": [
-        "To record staff holidays",
-        "To advertise the product",
-        "To make sure a task is done the same approved way every time",
-        "To replace training"
+        "To let each operator note the method that suits them best",
+        "To record the output of each shift for the monthly report",
+        "To make sure that everyone carries out a task in the same approved way every time",
+        "To list the faults a machine has had since it was installed"
       ],
       "correct": 2
     },
@@ -100,16 +100,16 @@
       "textBn": "অনেক ওষুধ কারখানার পরিচ্ছন্ন কক্ষে করিডরের তুলনায় বাতাসের চাপ বেশি (পজিটিভ প্রেশার) রাখা হয় কেন?",
       "textEn": "Why do clean areas keep a positive air pressure difference against corridors in many tablet and sterile facilities?",
       "optionsBn": [
-        "কর্মীদের ঠান্ডা অনুভব করাতে",
-        "মেঝে দ্রুত শুকাতে",
-        "মেশিনের কাঁপুনি বন্ধ করতে",
-        "যাতে অপরিশোধিত বাতাস পরিচ্ছন্ন কক্ষে ঢুকতে না পারে"
+        "করিডরের ধুলা টেনে কক্ষের ফিল্টারে আনতে",
+        "তাপমাত্রা সমান রাখতে",
+        "পরিচ্ছন্ন কক্ষের ভেতরে দ্রাবকের বাষ্প জমা ঠেকাতে",
+        "অপরিশোধিত বাতাস ঢোকা ঠেকাতে"
       ],
       "optionsEn": [
-        "To make workers feel cooler",
-        "To dry the floor faster",
-        "To stop machines vibrating",
-        "So that unfiltered air does not flow into the clean area"
+        "To pull dust from the corridor into the room’s filters",
+        "To keep both areas equally cool",
+        "To stop solvent vapour from building up inside the clean area",
+        "To stop unfiltered air flowing in"
       ],
       "correct": 3
     },
@@ -118,16 +118,16 @@
       "textBn": "কোনো যন্ত্র ব্যবহারের আগে অপারেটরের দেখা উচিত",
       "textEn": "Before using a piece of equipment, an operator should check",
       "optionsBn": [
-        "যন্ত্রটির রং",
-        "কে কিনেছিলেন",
-        "পরিষ্কারের স্ট্যাটাস লেবেল ও ক্যালিব্রেশনের অবস্থা",
-        "পুরোনো দামে কত বিক্রি হবে"
+        "শেষবার কোন অপারেটর এটি চালিয়েছেন",
+        "কেনার পর থেকে এতে কতটি ব্যাচ চলেছে",
+        "পরিষ্কার ও ক্যালিব্রেশনের অবস্থা",
+        "আগের শিফট এতে উৎপাদনের লক্ষ্য পূরণ করেছে কি না"
       ],
       "optionsEn": [
-        "its colour",
-        "who bought it",
-        "its cleaned status label and calibration status",
-        "its resale value"
+        "the name of the last operator who used it",
+        "how many batches it has run since it was bought",
+        "its cleaning and calibration status",
+        "whether the previous shift reached its output target on it"
       ],
       "correct": 2
     },
@@ -136,16 +136,16 @@
       "textBn": "উৎপাদন এলাকায় পোশাক পরার সঠিক নিয়ম কোনটি?",
       "textEn": "Which is correct gowning practice in a production area?",
       "optionsBn": [
-        "কোনো আবরণ ছাড়া বাইরের পোশাকে ঢোকা",
-        "নির্ধারিত পরিষ্কার পোশাক পরা ও গয়না খুলে রাখা",
-        "গ্লাভসের ওপর ঘড়ি পরা",
-        "অন্যের ব্যবহার করা মাস্ক পরা"
+        "পরে আসা কাপড় ও গয়নার ওপরেই পরিষ্কার কোট চাপানো",
+        "চেঞ্জ রুমে নির্ধারিত পরিষ্কার পোশাক পরা এবং সব ধরনের গয়না খুলে রাখা",
+        "চোখে ময়লা দেখা গেলে তবেই পোশাক বদলানো",
+        "উৎপাদন কক্ষে ঢুকে মেশিনের পাশে দাঁড়িয়ে গাউন পরা"
       ],
       "optionsEn": [
-        "Wear street clothes under no cover",
-        "Wear the specified clean garments and remove jewellery",
-        "Wear a watch over the glove",
-        "Share a used mask"
+        "Put the clean coat on over the clothes and jewellery you came in",
+        "Put on the specified clean garments in the change room and remove all jewellery",
+        "Change the garments only when they look visibly dirty",
+        "Put on the gown inside the production room, next to the machine"
       ],
       "correct": 1
     },
@@ -154,16 +154,16 @@
       "textBn": "মান অনুমোদনের অপেক্ষায় থাকা কাঁচামাল",
       "textEn": "Materials awaiting quality approval should be",
       "optionsBn": [
-        "দেরি এড়াতে সঙ্গে সঙ্গে ব্যবহার করতে হবে",
-        "অনুমোদিত মজুতের সঙ্গে মিশিয়ে রাখতে হবে",
-        "লেবেল ছাড়াই রাখতে হবে",
-        "স্পষ্ট লেবেল দিয়ে কোয়ারেন্টিনে রাখতে হবে"
+        "অনুমোদিত মজুতের সঙ্গে সবচেয়ে নিচের তাকে রাখতে হবে",
+        "পরীক্ষা চলতে চলতেই ব্যবহার্য",
+        "ল্যাব সময় না পাওয়া পর্যন্ত সরবরাহকারীকে ফেরত দিতে হবে",
+        "লেবেল দিয়ে কোয়ারেন্টিনে রাখতে হবে"
       ],
       "optionsEn": [
-        "used immediately to avoid delay",
-        "mixed with approved stock",
-        "stored without a label",
-        "kept in quarantine and clearly labelled"
+        "stored with approved stock but placed on the lowest shelf",
+        "used while testing continues",
+        "returned to the supplier until the laboratory has time to test",
+        "kept in quarantine and labelled"
       ],
       "correct": 3
     },
@@ -172,16 +172,16 @@
       "textBn": "ট্যাবলেট তৈরিতে গ্র্যানুলেশনের প্রধান উদ্দেশ্য কী?",
       "textEn": "What is the main purpose of granulation in tablet manufacturing?",
       "optionsBn": [
-        "পাউডারের প্রবাহ ও চাপে জমাট বাঁধার ক্ষমতা বাড়ানো",
-        "সক্রিয় উপাদান বদলে ফেলা",
-        "পাউডার জীবাণুমুক্ত করা",
-        "ব্র্যান্ডের নাম ছাপানো"
+        "পাউডারের প্রবাহ ও কমপ্রেশন উন্নত করা",
+        "প্রতি ট্যাবলেটে সক্রিয় উপাদানের পরিমাণ কমানো",
+        "চাপ দেওয়ার আগে পাউডারের জীবাণু মেরে ফেলা",
+        "ট্যাবলেটে চূড়ান্ত সুরক্ষা আবরণ দেওয়া"
       ],
       "optionsEn": [
-        "To improve powder flow and compressibility",
-        "To change the active ingredient",
-        "To sterilise the powder",
-        "To print the brand name"
+        "To improve powder flow and compression",
+        "To reduce the amount of active ingredient needed in each tablet",
+        "To kill microbes in the powder before it is compressed",
+        "To give each tablet its final protective outer layer"
       ],
       "correct": 0
     },
@@ -189,8 +189,18 @@
       "topic": "production_process",
       "textBn": "অটোক্লেভ জীবাণুমুক্ত করে",
       "textEn": "An autoclave sterilises using",
-      "optionsBn": ["উচ্চচাপের বাষ্প দিয়ে", "ঠান্ডা পানি দিয়ে", "সাধারণ আলো দিয়ে", "চাপ দেওয়া ড্রাই আইস দিয়ে"],
-      "optionsEn": ["steam under pressure", "cold water", "ordinary light", "compressed dry ice"],
+      "optionsBn": [
+        "উচ্চচাপের বাষ্প দিয়ে",
+        "স্বাভাবিক চাপে শুষ্ক তাপ দিয়ে",
+        "অতিবেগুনি রশ্মি দিয়ে",
+        "সূক্ষ্ম ঝিল্লির মধ্য দিয়ে ছেঁকে"
+      ],
+      "optionsEn": [
+        "steam under pressure",
+        "dry heat at normal pressure",
+        "ultraviolet light",
+        "filtration through a fine membrane"
+      ],
       "correct": 0
     },
     {
@@ -214,16 +224,16 @@
       "textBn": "গ্র্যানিউল শুকানোর পর আর্দ্রতার পরিমাণ নিয়ন্ত্রণ করা হয় কেন?",
       "textEn": "Why is moisture content controlled after drying granules?",
       "optionsBn": [
-        "এটি কমপ্রেশন ও পণ্যের স্থায়িত্বকে প্রভাবিত করে",
-        "এতে ব্যাচ নম্বর বদলে যায়",
-        "এটি কার্টনের আকার ঠিক করে",
-        "এটি শিফটের সময় নির্ধারণ করে"
+        "এতে কমপ্রেশন ও স্থায়িত্ব প্রভাবিত হয়",
+        "ট্যাবলেটে কতটা সক্রিয় উপাদান থাকবে তা এতে ঠিক হয়",
+        "এতে কোটিংয়ের রং ঠিক হয়",
+        "ব্লিস্টার প্যাকিং মেশিন কত জোরে চলবে তা এটি ঠিক করে"
       ],
       "optionsEn": [
-        "It affects compression and product stability",
-        "It changes the batch number",
-        "It determines the carton size",
-        "It sets the shift timing"
+        "It affects compression and stability",
+        "It decides how much active ingredient the tablet contains",
+        "It sets the colour of the coating",
+        "It determines how fast the blister packing machine can run"
       ],
       "correct": 0
     },
@@ -232,16 +242,16 @@
       "textBn": "ট্যাবলেটে ফিল্ম কোটিং সাধারণত কেন দেওয়া হয়?",
       "textEn": "What is the usual purpose of film coating a tablet?",
       "optionsBn": [
-        "ওষুধের মাত্রা বাড়াতে",
-        "সুরক্ষা দিতে, স্বাদ ঢাকতে বা ওষুধ নিঃসরণ নিয়ন্ত্রণ করতে",
-        "ব্লিস্টার প্যাকের প্রয়োজন দূর করতে",
-        "সক্রিয় উপাদান সরিয়ে ফেলতে"
+        "পাউডার জুড়ে ট্যাবলেটের আকার ধরে রাখতে",
+        "সুরক্ষা, স্বাদ ঢাকা বা নিঃসরণ নিয়ন্ত্রণে",
+        "গেলার আগেই ট্যাবলেট যেন ভেঙে যায়",
+        "বাড়তি সক্রিয় উপাদান যোগ করতে"
       ],
       "optionsEn": [
-        "To increase the dose",
+        "To bind the powder so the tablet holds its shape",
         "To protect it, mask taste or control release",
-        "To replace the blister pack",
-        "To remove the active ingredient"
+        "To make the tablet break up before it is swallowed",
+        "To add extra active ingredient"
       ],
       "correct": 1
     },
@@ -250,16 +260,16 @@
       "textBn": "কমপ্রেশন মেশিনের সেটিং সরে গিয়ে ট্যাবলেটের ওজন সীমার বাইরে গেলে কী করতে হবে?",
       "textEn": "What should be done if compression machine settings drift and tablet weight goes out of limit?",
       "optionsBn": [
-        "ভালো ট্যাবলেটের সঙ্গে মিশিয়ে গড় ওজন ঠিক করা",
-        "শিফট শেষ হওয়া পর্যন্ত চালিয়ে যাওয়া",
-        "রেকর্ডে সীমাটাই বদলে দেওয়া",
-        "মেশিন থামিয়ে আক্রান্ত ট্যাবলেট আলাদা করা, সেটিং ঠিক করা ও কোয়ালিটি অ্যাশিওরেন্সকে জানানো"
+        "সেটিং ঠিক হয়ে গেছে বলে মেশিন ঠিক করে সব ট্যাবলেট রেখে দেওয়া",
+        "ব্যাচ শেষ করে চূড়ান্ত পরীক্ষার পর ল্যাবের সিদ্ধান্ত নেওয়া",
+        "হাতে বেছে কয়েকটি ভারী ট্যাবলেট ফেলে কাজ চালানো",
+        "মেশিন থামিয়ে শেষ ভালো পরীক্ষার পরের ট্যাবলেট আলাদা করা ও QA-কে জানানো"
       ],
       "optionsEn": [
-        "Mix them with good tablets to average the weight",
-        "Continue until the shift ends",
-        "Change the limit on the record",
-        "Stop, segregate the affected tablets, adjust and inform quality assurance"
+        "Adjust the machine and keep all the tablets, since it is now correct",
+        "Finish the run and let the laboratory decide after final testing",
+        "Reject a few of the heaviest tablets by hand and carry on",
+        "Stop the machine, set aside the tablets made since the last good check and inform QA"
       ],
       "correct": 3
     },
@@ -268,16 +278,16 @@
       "textBn": "পাউডার মেশানোর সময় নির্দিষ্ট করে দেওয়া থাকে কেন?",
       "textEn": "Why is mixing time specified for a powder blend?",
       "optionsBn": [
-        "অপারেটরের শিফট পূর্ণ করতে",
-        "কম বা বেশি মেশালে উপাদানের বণ্টন অসমান হতে পারে",
-        "পাউডার ফুটন্ত তাপে আনতে",
-        "মানের ওপর এর কোনো প্রভাব নেই"
+        "বেশি মেশালে সবসময় ভালো মেশে, তাই ন্যূনতম সময় দেওয়া থাকে",
+        "খুব কম বা খুব বেশি সময় মেশালে সক্রিয় উপাদান মিশ্রণে অসমানভাবে ছড়াতে পারে",
+        "এক শিফটে কয়টি ব্যাচ হবে তা এতে ঠিক হয়",
+        "সক্রিয় উপাদান গলানোর মতো তাপ যেন পাউডারে ওঠে"
       ],
       "optionsEn": [
-        "To fill the operator’s shift",
-        "Too little or too much mixing can make the content uneven",
-        "To heat the powder to boiling",
-        "It has no effect on quality"
+        "Longer mixing always gives a more uniform blend, so a minimum is set",
+        "Mixing for too short or too long a time can leave the active ingredient unevenly spread",
+        "It fixes how many batches can be planned in one shift",
+        "It lets the powder warm enough to dissolve the active ingredient"
       ],
       "correct": 1
     },
@@ -286,15 +296,15 @@
       "textBn": "যে কাঁচামালের মেয়াদ আগে শেষ হবে তা আগে ব্যবহারের নিয়ম কোনটি?",
       "textEn": "In production planning, which stock rule uses the material expiring soonest first?",
       "optionsBn": [
-        "LIFO (শেষে আসা আগে যাবে)",
-        "যেকোনোটি ইচ্ছেমতো",
-        "সবচেয়ে বড় পাত্রটি আগে",
-        "FEFO (যার মেয়াদ আগে শেষ, সেটি আগে)"
+        "FIFO (যা আগে এসেছে, তা আগে)",
+        "LIFO (যা শেষে এসেছে, তা আগে)",
+        "HIFO (যার দাম বেশি, তা আগে)",
+        "FEFO (যার মেয়াদ আগে শেষ, তা আগে)"
       ],
       "optionsEn": [
+        "FIFO (first in, first out)",
         "LIFO (last in, first out)",
-        "Random issue",
-        "Largest container first",
+        "HIFO (highest cost in, first out)",
         "FEFO (first expired, first out)"
       ],
       "correct": 3
@@ -304,16 +314,16 @@
       "textBn": "কোয়ালিটি কন্ট্রোল ও কোয়ালিটি অ্যাশিওরেন্সের পার্থক্য কী?",
       "textEn": "What is the difference between quality control and quality assurance?",
       "optionsBn": [
-        "QC পণ্য বিক্রি করে; QA কাঁচামাল কেনে",
-        "QC কর্মীদের জন্য; QA মেশিনের জন্য",
-        "কোনো পার্থক্যই নেই",
-        "QC পণ্য পরীক্ষা করে; QA মান নিশ্চিত করার পুরো ব্যবস্থা পরিচালনা করে"
+        "QA ল্যাবে পণ্য পরীক্ষা করে; QC পদ্ধতি লিখে অনুমোদন দেয়",
+        "QC শুধু কাঁচামাল দেখে; QA শুধু প্রস্তুত পণ্য দেখে",
+        "QC উৎপাদনের আগে কাজ করে; QA পণ্য বিক্রির পরে",
+        "QC কাঁচামাল ও পণ্য পরীক্ষা করে; QA পুরো ব্যবস্থাটি চালায় যাতে শুরু থেকেই মান বজায় থাকে"
       ],
       "optionsEn": [
-        "QC sells the product; QA buys materials",
-        "QC is for staff; QA is for machines",
-        "There is no difference at all",
-        "QC tests the product; QA manages the system that ensures quality"
+        "QA tests products in the laboratory; QC writes and approves the procedures",
+        "QC checks raw materials only; QA checks finished products only",
+        "QC works before production starts; QA works after the product is sold",
+        "QC tests materials and products; QA runs the whole system that makes sure quality is built in"
       ],
       "correct": 3
     },
@@ -322,16 +332,16 @@
       "textBn": "ডিজলিউশন টেস্ট কী পরিমাপ করে?",
       "textEn": "What does a dissolution test measure?",
       "optionsBn": [
-        "কার্টন কতটা শক্ত",
-        "বোতলের ঢাকনা কতটা ভারী",
-        "সময়ের সঙ্গে ওষুধের কতটা দ্রবণে মুক্ত হয়",
-        "লেবেল কত দ্রুত ছাপা হয়"
+        "ট্যাবলেট ভেঙে টুকরো হতে কত সময় লাগে",
+        "প্রতিটি ট্যাবলেটে কতটা সক্রিয় উপাদান আছে",
+        "সময়ের সঙ্গে কতটা ওষুধ দ্রবণে মুক্ত হয়",
+        "সংরক্ষণে ওষুধ কত দ্রুত নষ্ট হয়"
       ],
       "optionsEn": [
-        "How hard the carton is",
-        "How heavy the bottle cap is",
-        "How much of the drug is released into solution over time",
-        "How fast the label prints"
+        "How long a tablet takes to break into small pieces",
+        "How much of the active ingredient each tablet contains",
+        "How much drug is released into solution over time",
+        "How quickly the drug breaks down during storage"
       ],
       "correct": 2
     },
@@ -340,16 +350,16 @@
       "textBn": "পরীক্ষার ফল নির্ধারিত মানের বাইরে (আউট অব স্পেসিফিকেশন) এল। প্রথম সঠিক পদক্ষেপ কী?",
       "textEn": "A test result is out of specification. What is the first correct step?",
       "optionsBn": [
-        "পাস না করা পর্যন্ত বারবার পরীক্ষা করা",
-        "রিপোর্ট করা এবং ব্যাচ নিয়ে সিদ্ধান্তের আগে তদন্ত করা",
-        "ফলটি মুছে ফেলা",
-        "অন্য পরীক্ষাগুলো ঠিক থাকলে ব্যাচ ছেড়ে দেওয়া"
+        "পাস না করা পর্যন্ত পরীক্ষা",
+        "রিপোর্ট করে তদন্ত করা",
+        "পাস করা ফলগুলোর সঙ্গে গড় করে সেই মান ধরা",
+        "আর কিছু না দেখে তখনই ব্যাচটি বাতিল করে ধ্বংস করা"
       ],
       "optionsEn": [
-        "Retest until one result passes",
-        "Report it and investigate before any decision on the batch",
-        "Delete the result",
-        "Release the batch if the other tests pass"
+        "Retest until it passes",
+        "Report it and investigate",
+        "Average it with the passing results and use the mean value",
+        "Reject and destroy the batch straight away without looking further"
       ],
       "correct": 1
     },
@@ -357,11 +367,16 @@
       "topic": "quality_control",
       "textBn": "প্রস্তুত ব্যাচ বাজারজাতের জন্য ছাড় দিতে পারেন কে?",
       "textEn": "Who can release a finished batch for sale?",
-      "optionsBn": ["যেকোনো মেশিন অপারেটর", "সরবরাহ গাড়ির চালক", "বিক্রয় কর্মকর্তা", "অনুমোদিত কোয়ালিটি কর্মকর্তা"],
+      "optionsBn": [
+        "উৎপাদন শিফটের সুপারভাইজার",
+        "গুদাম ব্যবস্থাপক",
+        "বিক্রয় ও বিতরণ বিভাগের প্রধান",
+        "অনুমোদিত কোয়ালিটি কর্মকর্তা"
+      ],
       "optionsEn": [
-        "Any machine operator",
-        "The delivery driver",
-        "The sales officer",
+        "The production shift supervisor",
+        "The warehouse manager",
+        "The head of sales and distribution",
         "The authorised quality person"
       ],
       "correct": 3
@@ -371,16 +386,16 @@
       "textBn": "যন্ত্রপাতি ক্যালিব্রেট করা হয় কেন?",
       "textEn": "Why is equipment calibrated?",
       "optionsBn": [
-        "যন্ত্রটি নতুনের মতো দেখাতে",
-        "স্ট্যান্ডার্ডের সঙ্গে মিলিয়ে এর পরিমাপ সঠিক কি না নিশ্চিত করতে",
-        "গতি বাড়াতে",
-        "ওজন কমাতে"
+        "আগের ব্যাচের লেগে থাকা অবশিষ্টাংশ সরাতে",
+        "পরিমাপ স্ট্যান্ডার্ডের সঙ্গে মেলে কি না দেখতে",
+        "ভাঙার আগেই ক্ষয়ে যাওয়া যন্ত্রাংশ বদলাতে",
+        "নির্মাতার অনুমোদিত সর্বোচ্চ গতিতে উৎপাদন বাড়াতে"
       ],
       "optionsEn": [
-        "To make it look new",
-        "To confirm that its readings are accurate against a standard",
-        "To increase its speed",
-        "To reduce its weight"
+        "To remove product residue left over from the previous batch",
+        "To confirm its readings match a standard",
+        "To replace worn parts before they break down",
+        "To raise its output to the highest speed the maker allows"
       ],
       "correct": 1
     },
@@ -389,16 +404,16 @@
       "textBn": "ইন-প্রসেস পরীক্ষা করা হয়",
       "textEn": "An in-process check is done",
       "optionsBn": [
-        "উৎপাদন চলাকালে, যাতে সমস্যা আগেভাগে ধরা পড়ে",
-        "পণ্য রোগীর হাতে পৌঁছানোর পরে",
-        "বছরে একবার",
-        "শুধু অভিযোগ এলে"
+        "ব্যাচ তৈরি চলাকালে, যাতে কোনো সমস্যা বেশি দূর গড়ানোর আগেই ধরা পড়ে",
+        "প্যাকিংয়ের পর, ব্যাচ কারখানা ছাড়ার আগে",
+        "কাঁচামালে, সরবরাহকারীর থেকে গ্রহণের আগে",
+        "মেয়াদ পর্যন্ত রেখে দেওয়া সংরক্ষিত নমুনায়"
       ],
       "optionsEn": [
-        "during manufacturing, to catch problems early",
-        "only after the product reaches patients",
-        "once a year",
-        "only when a complaint arrives"
+        "while the batch is being made, so that a problem is caught before it goes further",
+        "after packing, before the batch leaves the factory",
+        "on raw materials, before they are accepted from the supplier",
+        "on samples kept in storage until the expiry date"
       ],
       "correct": 0
     },
@@ -407,16 +422,16 @@
       "textBn": "প্রসেস ভ্যালিডেশন প্রমাণ করে যে প্রক্রিয়াটি",
       "textEn": "Process validation provides evidence that a process",
       "optionsBn": [
-        "সবচেয়ে সস্তা",
-        "ধারাবাহিকভাবে নির্ধারিত মানের পণ্য তৈরি করে",
-        "আর কখনো নজরদারি লাগবে না",
-        "প্রশিক্ষণ ছাড়া কর্মী দিয়েও চালানো যায়"
+        "একটি ব্যাচ বানিয়েছে যা সব পরীক্ষায় পাস করেছে",
+        "ধারাবাহিকভাবে মানসম্মত পণ্য তৈরি করে",
+        "কারখানার পক্ষে সম্ভব সবচেয়ে কম খরচে চলে",
+        "অনুমোদনের পর আর কোনো ইন-প্রসেস পরীক্ষা চায় না"
       ],
       "optionsEn": [
-        "is the cheapest available",
-        "consistently produces a product meeting its specification",
-        "needs no further monitoring ever",
-        "can be run by untrained staff"
+        "has produced one batch that passed all of its tests",
+        "consistently makes product that meets specification",
+        "runs at the lowest cost that the factory can achieve",
+        "no longer needs in-process checks once it has been approved"
       ],
       "correct": 1
     },
@@ -425,16 +440,16 @@
       "textBn": "CAPA-এর পূর্ণরূপ কী?",
       "textEn": "What does CAPA stand for?",
       "optionsBn": [
-        "কস্ট অ্যান্ড প্রোডাকশন অ্যানালাইসিস",
-        "ক্যাপাসিটি অ্যান্ড প্যাকিং এরিয়া",
+        "কন্ট্রোল অ্যান্ড প্রসেস অ্যাসেসমেন্ট",
+        "কমপ্লায়েন্স অ্যান্ড প্রোডাক্ট অ্যাপ্রুভাল",
         "কারেক্টিভ অ্যান্ড প্রিভেন্টিভ অ্যাকশন",
-        "সার্টিফাইড অ্যানুয়াল প্রোডাক্ট অডিট"
+        "ক্যালিব্রেশন অ্যান্ড প্রিভেন্টিভ অ্যাডজাস্টমেন্ট"
       ],
       "optionsEn": [
-        "Cost and Production Analysis",
-        "Capacity and Packing Area",
+        "Control and Process Assessment",
+        "Compliance and Product Approval",
         "Corrective and Preventive Action",
-        "Certified Annual Product Audit"
+        "Calibration and Preventive Adjustment"
       ],
       "correct": 2
     },
@@ -451,16 +466,16 @@
       "textBn": "সেফটি ডেটা শিট (এসডিএস) কী কাজে লাগে?",
       "textEn": "What is a Safety Data Sheet (SDS) used for?",
       "optionsBn": [
-        "হাজিরা লিখতে",
-        "রাসায়নিকের ঝুঁকি, ব্যবহারবিধি ও জরুরি ব্যবস্থা জানতে",
-        "ফলন হিসাব করতে",
-        "পণ্যের দাম ঠিক করতে"
+        "আসা রাসায়নিক বিশুদ্ধতা পরীক্ষায় পাস করেছে কি না দেখতে",
+        "রাসায়নিকের ঝুঁকি ও নিরাপদ ব্যবহার জানতে",
+        "ব্যাচে কোন রাসায়নিক কতটা লাগল তা লিখতে",
+        "রাসায়নিক রাখার যন্ত্রের সার্ভিসিং সূচি ঠিক করতে"
       ],
       "optionsEn": [
-        "To record attendance",
-        "To learn a chemical’s hazards, handling and emergency measures",
-        "To calculate yield",
-        "To price the product"
+        "To confirm that a delivered chemical passed its purity test",
+        "To learn a chemical’s hazards and safe handling",
+        "To record how much of each chemical was used in a batch",
+        "To schedule servicing for equipment that holds chemicals"
       ],
       "correct": 1
     },
@@ -469,16 +484,16 @@
       "textBn": "দাহ্য দ্রাবক মেঝেতে পড়ে গেল। প্রথমে কী করতে হবে?",
       "textEn": "A flammable solvent is spilled. What should be done first?",
       "optionsBn": [
-        "বাষ্প আছে কি না দেখতে দিয়াশলাই জ্বালানো",
-        "হিটারের পাশে শুকনো কাপড়ে মোছা",
-        "শিফট শেষ পর্যন্ত ফেলে রাখা",
-        "আগুনের উৎস সরিয়ে অন্যদের সতর্ক করা ও স্পিল প্রসিডিউর মানা"
+        "পানি ঢেলে দ্রাবকটি মেঝের নালায় নামিয়ে দেওয়া",
+        "ফ্যান চালিয়ে শুকানো",
+        "কাগজে শুষে নিয়ে সাধারণ ময়লার ঝুড়িতে ফেলা",
+        "আগুনের উৎস সরানো ও সবাইকে সতর্ক করা"
       ],
       "optionsEn": [
-        "Light a match to check the vapour",
-        "Mop it with a dry cloth near the heater",
-        "Ignore it until the shift ends",
-        "Remove ignition sources, warn others and follow the spill procedure"
+        "Pour water over it to wash the solvent into the floor drain",
+        "Switch on fans to dry it",
+        "Soak it up with paper and put the paper in the ordinary bin",
+        "Remove ignition sources and warn others"
       ],
       "correct": 3
     },
@@ -487,16 +502,16 @@
       "textBn": "চালু মিক্সারের ভেতর পরিষ্কার করার আগে কী করতে হবে?",
       "textEn": "What must be done before cleaning inside a running mixer?",
       "optionsBn": [
-        "মেশিন বন্ধ করে বিদ্যুৎ বিচ্ছিন্ন করা ও লক-আউট করা",
-        "গতি কমিয়ে সাবধানে হাত ঢোকানো",
-        "একজন সহকর্মীকে নজর রাখতে বলা",
-        "মোটা গ্লাভস পরে কাজ চালানো"
+        "বন্ধ করে বিদ্যুৎ বিচ্ছিন্ন ও লক-আউট করা",
+        "স্টপ বোতাম চেপেই পরিষ্কার শুরু করা",
+        "সবচেয়ে কম গতিতে রেখে লম্বা হাতলের ব্রাশ ব্যবহার করা",
+        "পরিষ্কারের সময় সহকর্মীকে স্টপ বোতাম ধরে রাখতে বলা"
       ],
       "optionsEn": [
         "Stop it, isolate the power and lock it out",
-        "Reduce the speed and reach in carefully",
-        "Ask a colleague to watch",
-        "Wear thicker gloves and continue"
+        "Press the stop button and start cleaning straight away",
+        "Switch it to its slowest speed and use a long-handled brush",
+        "Ask a colleague to hold the stop button while you clean"
       ],
       "correct": 0
     },
@@ -505,16 +520,16 @@
       "textBn": "একটি মেশিনের সুরক্ষা ঢাকনা (গার্ড) ভেঙে গেছে। সঠিক কাজ হলো",
       "textEn": "A guard on a machine is broken. The correct action is to",
       "optionsBn": [
-        "সাপ্তাহিক ছুটি পর্যন্ত সাবধানে চালানো",
-        "মেশিন বন্ধ রেখে মেরামতের জন্য জানানো",
-        "গার্ডটি স্থায়ীভাবে খোলা বেঁধে রাখা",
-        "শুধু জ্যেষ্ঠ কর্মীদের চালাতে দেওয়া"
+        "খোলা অংশে সহকর্মীকে নজর রাখতে বলে চালিয়ে যাওয়া",
+        "মেশিন বন্ধ করে বিষয়টি জানানো",
+        "সতর্কচিহ্ন ঝুলিয়ে চালানো",
+        "কার্ডবোর্ডের অস্থায়ী ঢাকনা লাগিয়ে ব্যাচ শেষ করা"
       ],
       "optionsEn": [
-        "run it carefully until the weekend",
-        "stop using the machine and report it for repair",
-        "tie the guard open permanently",
-        "let only senior staff use it"
+        "keep running it while a colleague watches the exposed part",
+        "stop the machine and report it",
+        "put up a warning sign",
+        "fix a temporary cardboard cover over it and finish the batch"
       ],
       "correct": 1
     },
@@ -522,8 +537,8 @@
       "topic": "safety",
       "textBn": "সূক্ষ্ম ও তীব্রক্রিয়াশীল পাউডার নাড়াচাড়ায় কোন সুরক্ষা সরঞ্জাম সবচেয়ে জরুরি?",
       "textEn": "Which protective equipment is most important when handling fine, potent powder?",
-      "optionsBn": ["শুধু কানের প্লাগ", "রিফ্লেক্টিভ ভেস্ট", "উপযুক্ত রেস্পিরেটর", "রোদচশমা"],
-      "optionsEn": ["Ear plugs only", "A reflective vest", "A suitable respirator", "Sunglasses"],
+      "optionsBn": ["কাপড়ের মাস্ক", "শুধু ফেস শিল্ড", "উপযুক্ত রেস্পিরেটর", "সার্জিক্যাল মাস্ক"],
+      "optionsEn": ["A cloth face mask", "A face shield alone", "A suitable respirator", "A surgical mask"],
       "correct": 2
     },
     {
@@ -531,16 +546,16 @@
       "textBn": "নিয়ার মিস কী?",
       "textEn": "What is a near miss?",
       "optionsBn": [
-        "যে ঘটনায় ক্ষতি হতে পারত কিন্তু হয়নি",
-        "মেশিন একটু দেরিতে চালু হওয়া",
-        "দুপুরের বিরতি বাদ পড়া",
-        "লক্ষ্যের চেয়ে সামান্য কম দামের পণ্য"
+        "যে ঘটনায় ক্ষতি হতে পারত, কিন্তু হয়নি",
+        "এত ছোট আঘাত যে প্রাথমিক চিকিৎসাই যথেষ্ট",
+        "যে ব্যাচ কোনোমতে মানের সীমায় পাস করেছে",
+        "ম্যানুয়ালে লেখা ঝুঁকি যা বাস্তবে কখনো ঘটেনি"
       ],
       "optionsEn": [
         "An event that could have caused harm but did not",
-        "A machine that is slightly late",
-        "A missed lunch break",
-        "A product just under the target price"
+        "An injury so small that it needs only first aid",
+        "A batch that only just passed its quality limits",
+        "A hazard listed in the manual that has never actually occurred"
       ],
       "correct": 0
     },
@@ -549,16 +564,16 @@
       "textBn": "কারখানার জরুরি বহির্গমন পথ",
       "textEn": "Fire exits in a factory should be",
       "optionsBn": [
-        "চুরি ঠেকাতে তালাবদ্ধ থাকবে",
-        "কার্টন রাখার জায়গা হিসেবে ব্যবহৃত হবে",
-        "শুধু ব্যবস্থাপক থাকলে খোলা হবে",
-        "ভেতর থেকে সবসময় খোলা যাবে ও বাধামুক্ত থাকবে"
+        "শিফটে তালা দেওয়া থাকবে, চাবি সুপারভাইজারের কাছে",
+        "ধুলা ঠেকাতে বন্ধ থাকবে",
+        "অ্যালার্ম সত্যি কি না নিশ্চিত হওয়ার পরেই খোলা হবে",
+        "ভেতর থেকে খোলা যায় ও বাধামুক্ত থাকবে"
       ],
       "optionsEn": [
-        "locked to prevent theft",
-        "used to store cartons",
-        "opened only with a manager present",
-        "unlocked from inside and kept clear at all times"
+        "locked during shifts, with the key kept by the supervisor",
+        "blocked to keep dust out",
+        "opened only after the fire alarm has been confirmed as real",
+        "unlocked from inside and kept clear"
       ],
       "correct": 3
     },
@@ -567,16 +582,16 @@
       "textBn": "একজন কর্মীর চোখে রাসায়নিক ছিটকে গেল। প্রথম কাজ কী?",
       "textEn": "A chemical splashes into a worker’s eye. What is the first action?",
       "optionsBn": [
-        "আই-ওয়াশ স্টেশনে প্রচুর পানি দিয়ে ধোয়া ও চিকিৎসা নেওয়া",
-        "চোখ কচলানো",
-        "টেপ দিয়ে ঢেকে দেওয়া",
-        "পরে ব্যথা হয় কি না দেখা"
+        "আই-ওয়াশ স্টেশনে প্রচুর পানি দিয়ে চোখ ধুয়ে দ্রুত চিকিৎসকের সাহায্য নেওয়া",
+        "ফার্স্ট এইড বক্সের যেকোনো আই ড্রপ দিয়ে বিশ্রাম নেওয়া",
+        "পরিষ্কার ব্যান্ডেজে চোখ বেঁধে চিকিৎসকের কাছে যাওয়া",
+        "হালকা অ্যাসিড বা ক্ষার দিয়ে রাসায়নিকটি প্রশমিত করা"
       ],
       "optionsEn": [
-        "Rinse with plenty of water at the eyewash station and seek medical help",
-        "Rub the eye",
-        "Cover it with tape",
-        "Wait to see if it hurts later"
+        "Rinse it with plenty of water at the eyewash station and get medical help",
+        "Put in any eye drops from the first aid box and rest",
+        "Cover the eye with a clean bandage and go to a doctor",
+        "Neutralise the chemical with a mild acid or alkali"
       ],
       "correct": 0
     },
@@ -585,16 +600,16 @@
       "textBn": "কেউ আহত না হলেও নিরাপত্তাজনিত ঘটনা কেন জানাতে হয়?",
       "textEn": "Why should safety incidents be reported even when nobody is hurt?",
       "optionsBn": [
-        "জড়িত ব্যক্তিকে শাস্তি দিতে",
-        "উৎপাদন ধীর করতে",
-        "কারও ক্ষতি হওয়ার আগেই কারণটি দূর করতে",
-        "এতে ফলন বাড়ে বলে"
+        "কর্মীদের ওপর যে নজর রাখা হয় তা দেখাতে",
+        "যিনি ভুল করেছেন তাঁকে যেন শাস্তি দেওয়া যায়",
+        "কেউ আহত হওয়ার আগেই কারণ দূর করতে",
+        "কারণ শুধু আঘাতহীন ঘটনাগুলোই লিখে রাখতে হয়"
       ],
       "optionsEn": [
-        "To punish the person involved",
-        "To slow down production",
-        "So the cause can be fixed before someone is harmed",
-        "Because it raises the yield"
+        "So the factory can show that its staff are being watched",
+        "So the person who made the mistake can be disciplined",
+        "So the cause is fixed before someone is hurt",
+        "Because only incidents without injury need to be written down"
       ],
       "correct": 2
     },
@@ -602,11 +617,16 @@
       "topic": "batch_records",
       "textBn": "ব্যাচ ম্যানুফ্যাকচারিং রেকর্ডে কখন তথ্য লিখতে হয়?",
       "textEn": "When should an entry be made in a batch manufacturing record?",
-      "optionsBn": ["সপ্তাহের শেষে", "ধাপ শুরুর আগে", "কোনো সমস্যা হলে তবেই", "ধাপটি সম্পাদনের সময়েই"],
+      "optionsBn": [
+        "শিফট শেষে সব একসঙ্গে",
+        "সময় বাঁচাতে ধাপ শুরুর ঠিক আগে",
+        "কোয়ালিটি কন্ট্রোল ব্যাচ অনুমোদনের পর",
+        "ধাপটি করার সময়েই"
+      ],
       "optionsEn": [
-        "At the end of the week",
-        "Before the step starts",
-        "Only if something goes wrong",
+        "At the end of the shift, all together",
+        "Just before starting the step, to save time",
+        "After quality control has approved the batch",
         "At the time the step is performed"
       ],
       "correct": 3
@@ -616,16 +636,16 @@
       "textBn": "ব্যাচ রেকর্ডে হাতে লেখা ভুল তথ্য কীভাবে সংশোধন করতে হয়?",
       "textEn": "How should a wrong handwritten entry in a batch record be corrected?",
       "optionsBn": [
-        "এক দাগে কেটে সঠিক মান লিখে স্বাক্ষর, তারিখ ও কারণ দেওয়া",
-        "কারেকশন ফ্লুইড দিয়ে ঢেকে দেওয়া",
-        "পাতা ছিঁড়ে নতুন করে লেখা",
-        "গাঢ় কালিতে ওপরে লিখে দেওয়া"
+        "এক দাগে কেটে সঠিক মান, স্বাক্ষর, তারিখ ও কারণ লেখা",
+        "কারেকশন ফ্লুইডে ঢেকে ওপরে নতুন মান লেখা",
+        "পুরো পাতা পরিষ্কার করে নতুন লিখে পুরোনোটি ফেলে দেওয়া",
+        "কেউ যেন ভুল মান না পড়ে তাই পুরোপুরি মুছে ফেলা"
       ],
       "optionsEn": [
-        "Strike it through once, write the correct value, then sign, date and give the reason",
-        "Cover it with correction fluid",
-        "Tear out the page and rewrite it",
-        "Overwrite it in darker ink"
+        "Strike it once, correct it, then sign, date and give the reason",
+        "Cover it with correction fluid and write the new value on top",
+        "Rewrite the whole page neatly and discard the old one",
+        "Erase it fully so that nobody reads the wrong value by mistake"
       ],
       "correct": 0
     },
@@ -634,16 +654,16 @@
       "textBn": "ডেভিয়েশন কী?",
       "textEn": "What is a deviation?",
       "optionsBn": [
-        "পূর্বনির্ধারিত ছুটি",
-        "নতুন পণ্য বাজারে আনা",
-        "শিফট পরিবর্তন",
-        "অনুমোদিত পদ্ধতি বা মান থেকে বিচ্যুতি"
+        "আগেই অনুমোদন নিয়ে পদ্ধতিতে আনা পরিকল্পিত পরিবর্তন",
+        "প্রস্তুত পণ্য নিয়ে ক্রেতার অভিযোগ",
+        "সীমার ভেতরে ট্যাবলেটের ওজনের স্বাভাবিক হেরফের",
+        "অনুমোদিত পদ্ধতি থেকে বিচ্যুতি"
       ],
       "optionsEn": [
-        "A planned holiday",
-        "A new product launch",
-        "A change of shift",
-        "A departure from an approved procedure or specification"
+        "A planned change to a procedure, approved in advance",
+        "A customer’s complaint about a finished product",
+        "The normal variation in tablet weight within its limits",
+        "A departure from an approved procedure"
       ],
       "correct": 3
     },
@@ -652,16 +672,16 @@
       "textBn": "প্রতিটি ব্যাচের আলাদা ব্যাচ নম্বর থাকে কেন?",
       "textEn": "Why does every batch have a unique batch number?",
       "optionsBn": [
-        "কার্টনের রং ঠিক করতে",
-        "অপারেটর গণনা করতে",
-        "যাতে এর কাঁচামাল, ইতিহাস ও বিতরণ খুঁজে বের করা যায়",
-        "খুচরা মূল্য নির্ধারণ করতে"
+        "যাতে হিসাব বিভাগ প্রতিটি উৎপাদনের আলাদা দাম ধরতে পারে",
+        "যাতে বোনাসের জন্য অপারেটরদের উৎপাদন গোনা যায়",
+        "যাতে পরে এর কাঁচামাল, উৎপাদনের ইতিহাস ও বিতরণ সবকিছু খুঁজে বের করা যায়",
+        "যাতে গুদাম জানে কোন তাকে রাখতে হবে"
       ],
       "optionsEn": [
-        "To decide the colour of the carton",
-        "To count operators",
-        "So its materials, history and distribution can be traced",
-        "To set the retail price"
+        "So the accounts team can set a different price for each production run",
+        "So each operator’s output can be counted for bonuses",
+        "So that its materials, manufacturing history and distribution can all be traced later",
+        "So the warehouse knows which shelf it must be stored on"
       ],
       "correct": 2
     },
@@ -670,16 +690,16 @@
       "textBn": "একজন অপারেটর তাপমাত্রা লিখতে ভুলে গিয়ে এখন সাধারণত যা থাকে সেই মান বসাতে চান। আপনার উচিত",
       "textEn": "An operator forgot to record a temperature reading and suggests writing the usual value now. You should",
       "optionsBn": [
-        "মান খুব একটা বদলায় না বলে রাজি হওয়া",
-        "রাজি না হয়ে বিষয়টি ডেভিয়েশন হিসেবে নথিভুক্ত করা",
-        "নিজেই বসিয়ে দেওয়া",
-        "ওই পাতা রেকর্ড থেকে বাদ দেওয়া"
+        "আগে-পরের রিডিং স্বাভাবিক থাকলে রাজি হওয়া",
+        "না বলে ডেভিয়েশন হিসেবে নথিভুক্ত করা",
+        "“আনুমানিক” লিখে বসাতে দেওয়া",
+        "আগের ব্যাচের একই সময়ের রিডিংটি টুকে নিতে বলা"
       ],
       "optionsEn": [
-        "agree because the value rarely changes",
-        "refuse and record it as a deviation",
-        "fill it in yourself",
-        "leave the page out of the record"
+        "agree, provided the readings before and after were both normal",
+        "refuse and record a deviation",
+        "let him mark it as estimated",
+        "ask him to copy the reading from the same time on the last batch"
       ],
       "correct": 1
     },
@@ -688,16 +708,16 @@
       "textBn": "ওজন মাপার ধাপে দ্বিতীয় ব্যক্তির যাচাই কী নিশ্চিত করে?",
       "textEn": "What does a second-person check on a weighing step confirm?",
       "optionsBn": [
-        "অপারেটর সময়মতো এসেছেন",
-        "ওজনযন্ত্রটি দামি",
-        "সঠিক উপাদান সঠিক পরিমাণে মাপা হয়েছে",
-        "ব্যাচটি আগেই বিক্রি হয়ে গেছে"
+        "এ মাসে ওজনযন্ত্র আর ক্যালিব্রেট করতে হবে না",
+        "প্রথম অপারেটর এখন একা ওজন মাপার যোগ্য",
+        "সঠিক উপাদানটি নেওয়া হয়েছে এবং মাপা পরিমাণ রেকর্ডের সঙ্গে মিলছে",
+        "উপাদানটি ল্যাবের বিশুদ্ধতা পরীক্ষায় পাস করেছে"
       ],
       "optionsEn": [
-        "That the operator arrived on time",
-        "That the scale is expensive",
-        "That the correct material and quantity were weighed",
-        "That the batch is already sold"
+        "The balance does not need to be calibrated again this month",
+        "The first operator is now trained to weigh without supervision",
+        "That the correct material was taken and that the quantity weighed matches the record",
+        "The material has passed the laboratory’s purity test"
       ],
       "correct": 2
     },
@@ -706,16 +726,16 @@
       "textBn": "ভালো শিফট হস্তান্তর নোট কোনটি?",
       "textEn": "Which makes a good shift handover note?",
       "optionsBn": [
-        "ব্যাচের অবস্থা, অমীমাংসিত সমস্যা ও পরবর্তী করণীয়",
-        "শুধু “সব ঠিক” লেখা",
-        "সন্ধ্যার ব্যক্তিগত পরিকল্পনা",
-        "গত মাসের বিক্রয়ের হিসাব"
+        "ব্যাচের অবস্থা, বাকি সমস্যা ও করণীয়",
+        "শিফট স্বাভাবিক কেটেছে জানিয়ে এক লাইন",
+        "কারা দেরিতে এসেছেন বা আগে গেছেন তার নাম",
+        "লাইনে যে পণ্য তৈরি হচ্ছে তার এসওপি-র একটি কপি"
       ],
       "optionsEn": [
-        "Batch status, open issues and the next actions",
-        "Only the word “fine”",
-        "Personal plans for the evening",
-        "Last month’s sales figures"
+        "Batch status, open issues and next actions",
+        "A short line saying that the shift went normally",
+        "The names of staff who arrived late or left early",
+        "A copy of the SOP for the product that is being made on the line"
       ],
       "correct": 0
     },
@@ -724,16 +744,16 @@
       "textBn": "রেকর্ডে কোনো উৎপাদন ধাপের স্বাক্ষর কে করবেন?",
       "textEn": "Who should sign for a production step in the record?",
       "optionsBn": [
-        "যিনি কাজটি নিজে করেছেন",
-        "শিফটের যে কেউ",
-        "অনুপস্থিত থাকলেও সবচেয়ে জ্যেষ্ঠ ব্যক্তি",
-        "নিরাপত্তা প্রহরী"
+        "যিনি কাজটি করেছেন",
+        "শিফট সুপারভাইজার",
+        "পরে রেকর্ড পর্যালোচনা করা কোয়ালিটি কর্মকর্তা",
+        "রেকর্ডের ওই পাতার বাকি অংশ যিনি পূরণ করেন"
       ],
       "optionsEn": [
-        "The person who actually performed it",
-        "Anyone on the shift with a pen",
-        "The most senior person, even if absent",
-        "The security guard"
+        "The person who performed it",
+        "The shift supervisor",
+        "The quality officer who reviews the record later",
+        "Whoever fills in the rest of that page of the record"
       ],
       "correct": 0
     },

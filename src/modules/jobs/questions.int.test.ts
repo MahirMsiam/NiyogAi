@@ -59,8 +59,35 @@ describe('question bank', () => {
         expect(q.textBn).toMatch(bangla);
       }
       // The right answer must not sit in one predictable position.
-      expect(new Set(bank.map((q) => q.correct)).size).toBe(4);
+      for (const position of [0, 1, 2, 3])
+        expect(bank.filter((q) => q.correct === position).length / bank.length).toBeLessThanOrEqual(0.4);
       expect(new Set(bank.map((q) => q.textEn)).size).toBe(bank.length);
+    }
+  });
+
+  it('option length does not give the answer away', async () => {
+    for (const id of jobIds) {
+      const bank = mcqs(await jobs.getQuestions(id, 'mcq'));
+      for (const lang of ['optionsEn', 'optionsBn'] as const) {
+        const share = (isTell: (key: number, others: number[]) => boolean) =>
+          bank.filter((q) => {
+            const lengths = q[lang].map((o) => o.length);
+            const [key] = lengths.splice(q.correct, 1);
+            return isTell(key!, lengths);
+          }).length / bank.length;
+        expect
+          .soft(
+            share((key, others) => key > Math.max(...others)),
+            `${lang} longest`,
+          )
+          .toBeLessThanOrEqual(0.35);
+        expect
+          .soft(
+            share((key, others) => key < Math.min(...others)),
+            `${lang} shortest`,
+          )
+          .toBeLessThanOrEqual(0.35);
+      }
     }
   });
 
