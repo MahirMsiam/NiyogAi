@@ -9,7 +9,7 @@ import { createAuditWriter } from '@/shared/audit';
 import { fixedClock, newId } from '@/shared/kernel';
 import { runSeed } from '../../../seed';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
-import { createJobs, type Jobs, type Question } from './index';
+import { createJobs, TEMPLATE_DEFAULTS, validateJobConfig, type Jobs, type Question } from './index';
 import { jobPostings, questions } from './infrastructure/schema';
 
 let t: TestDb;
@@ -78,6 +78,13 @@ describe('question bank', () => {
       for (const kind of ['scenario', 'voice'] as const) {
         for (const q of open(await jobs.getQuestions(id, kind))) {
           expect(q.textBn).toMatch(bangla);
+          // The seed inserts rubrics unchecked, so hold them to the same schema as a job's rubric.
+          const valid = validateJobConfig({
+            ...TEMPLATE_DEFAULTS,
+            eligibility: { minEducationLevel: 'hsc', allowedSubjects: [], minExperienceYears: 0 },
+            screeningRubric: q.rubric,
+          });
+          expect(valid.ok, q.textEn).toBe(true);
           expect(q.rubric.criteria.reduce((sum, c) => sum + c.weight, 0)).toBe(100);
           for (const c of q.rubric.criteria) {
             const wording = [c.labelBn, c.labelEn, ...Object.values(c.descriptors)].join(' ');
