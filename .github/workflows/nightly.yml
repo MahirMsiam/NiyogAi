@@ -30,7 +30,8 @@ env:
 
 jobs:
   e2e-full:
-    runs-on: ubuntu-latest
+    # shortcut: pinned because `playwright install --with-deps` fails on 26.04; unpin once Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
