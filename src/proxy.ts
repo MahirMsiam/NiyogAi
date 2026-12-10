@@ -35,8 +35,12 @@ export function proxy(request: NextRequest) {
     );
   }
 
+  // Only the last x-forwarded-for entry is written by our reverse proxy; the client controls the rest.
+  // shortcut: assumes exactly one proxy in front, which direct exposure or a second layer (CDN) breaks;
+  // revisit when ADR-015 picks the host.
+  const ip = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
+
   if (request.nextUrl.pathname.startsWith('/api/auth/')) {
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     authLimiter ??= createRateLimiter({ limit: cfg.AUTH_RATE_LIMIT_PER_MIN, windowMs: 60_000 });
     if (!authLimiter(ip)) {
       return withHeaders(
@@ -63,6 +67,7 @@ export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const csp = buildCsp(nonce, dev);
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-forwarded-for', ip); // Better Auth rate-limits on this header too
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('x-request-id', requestId);
   requestHeaders.set('content-security-policy', csp);
