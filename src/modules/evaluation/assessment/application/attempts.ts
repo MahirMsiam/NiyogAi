@@ -8,6 +8,7 @@ import { makeEvent, type DomainEvent, type EventPublisher } from '@/shared/jobs'
 import { DomainError, err, ok, SYSTEM, type Actor, type Clock, type Result } from '@/shared/kernel';
 import { date } from '../../screening/application/screen';
 import { drawQuestions } from '../domain/draw';
+import { countWords } from '../domain/words';
 import { markMcq } from '../domain/marking';
 import { deadlineFor, isOpen, type Stage } from '../domain/timer';
 import { assessmentAttempts, assessmentResults, responses } from '../infrastructure/schema';
@@ -55,6 +56,8 @@ const graceFor = (stage: Stage) => (stage === 3 ? VOICE_GRACE_MS : 0);
 const REMIND_BEFORE_MS = 24 * 60 * 60_000;
 const DAY_MS = 86_400_000;
 const MAX_ANSWER_CHARS = 10_000;
+/** D-rule: a written answer may have at most this many words (Bangla counted by UAX 29 segments). */
+export const MAX_WRITTEN_WORDS = 300;
 const MAX_COUNT = 1_000_000;
 const CLOCK_SKEW_MS = 60_000;
 
@@ -262,7 +265,10 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
     }
     if (stage === 2) {
       const valid = choice === undefined && typeof text === 'string' && text.length <= MAX_ANSWER_CHARS;
-      return valid ? null : 'Write your answer as text';
+      if (!valid) return 'Write your answer as text';
+      return countWords(text!) > MAX_WRITTEN_WORDS
+        ? `Keep your answer to ${MAX_WRITTEN_WORDS} words or fewer`
+        : null;
     }
     return 'Voice answers are recorded, not typed';
   }

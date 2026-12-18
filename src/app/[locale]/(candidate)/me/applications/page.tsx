@@ -11,7 +11,7 @@ import { StatusBadge } from '@/ui/StatusBadge';
 import { Stepper, type StepState } from '@/ui/Stepper';
 import { currentUser } from '../../../_session';
 import { ReuploadCv } from './ReuploadCv';
-import { STATUS_VIEW, STOPPED } from './status-view';
+import { ASSESSMENT_OPEN, STATUS_VIEW, STOPPED } from './status-view';
 
 const STEPS = ['applied', 'screening', 'assessment', 'viva', 'offer', 'onboarding'] as const;
 
@@ -63,6 +63,11 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
                   {t('updated', { date: format.dateTime(a.statusChangedAt, { dateStyle: 'medium' }) })}
                 </p>
                 {a.nextStep !== 'none' ? <p className="mt-3">{t(`next.${a.nextStep}`)}</p> : null}
+                {ASSESSMENT_OPEN.includes(a.status) ? (
+                  <div className="mt-3">
+                    <ButtonLink href={`/${locale}/me/assessment/${a.id}`}>{t('openAssessment')}</ButtonLink>
+                  </div>
+                ) : null}
                 <ReuploadCv
                   applicationId={a.id}
                   maxCvBytes={MAX_CV_BYTES}

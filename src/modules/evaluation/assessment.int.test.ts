@@ -289,6 +289,18 @@ describe('assessment attempts', () => {
     expect(take(await assessment.get(rahim, id, 1)).answers).toEqual([]);
   });
 
+  it('refuses a written answer over 300 words and keeps one of exactly 300', async () => {
+    await setup();
+    await start(1);
+    await submit(1);
+    const scenario = (await start(2)).questions[0]!.id;
+    const words = (n: number) => Array.from({ length: n }, (_, i) => `শব্দ${i}`).join(' ');
+    const save = (text: string) =>
+      assessment.save(rahim, id, 2, { answers: [{ questionId: scenario, text }] }).then(code);
+    expect(await save(words(301))).toBe('validation_failed');
+    expect(await save(words(300))).toBe('ok');
+  });
+
   it('marks stage 1 against the stored draw', async () => {
     await setup();
     const { questions: drawn } = await start(1);

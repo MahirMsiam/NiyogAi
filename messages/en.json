@@ -172,7 +172,8 @@
       "current": "current step",
       "upcoming": "upcoming",
       "blocked": "stopped here"
-    }
+    },
+    "openAssessment": "Open the assessment"
   },
   "status": {
     "advance": "Moving forward",
@@ -311,6 +312,35 @@
       "retry": "Try upload again",
       "micError": "We could not start the microphone. Check that it is allowed and not in use, then try again.",
       "notSaved": "This browser could not save a copy of your recording. Do not close this page until it is uploaded."
-    }
+    },
+    "title": "Online assessment",
+    "intro": "Three short stages: a knowledge test, a written task and a voice interview. Each stage has its own timer that starts when you press start.",
+    "closesOn": "The whole assessment closes on {date}.",
+    "stageTitle": {
+      "1": "Knowledge test",
+      "2": "Written task",
+      "3": "Voice interview"
+    },
+    "stageInfo": "{minutes, number} minutes",
+    "state": {
+      "locked": "Not available yet",
+      "ready": "Ready to start",
+      "in_progress": "In progress",
+      "submitted": "Submitted"
+    },
+    "start": "Start this stage",
+    "startError": "We could not start this stage. Please try again.",
+    "startClosed": "This stage cannot be started now.",
+    "continue": "Continue",
+    "back": "Back to the overview",
+    "voiceSoon": "The voice interview is not open in this version yet. We will tell you when you can start it.",
+    "noWindow": "This assessment is not open for you.",
+    "stageIntro": "You cannot pause the timer. Your answers are saved automatically.",
+    "submit": "Submit this stage",
+    "submitting": "Submitting…",
+    "submitError": "We could not submit. Your answers are kept on this page. Please try again.",
+    "submitClosed": "This stage is already closed.",
+    "expired": "Time is up. Submitting your answers…",
+    "mcqPosition": "Question {n} of {total}"
   }
 }
