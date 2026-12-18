@@ -31,6 +31,8 @@ export const quotaUsage = ai.table(
     budgetClass: text('budget_class').notNull(),
     requests: integer('requests').notNull(),
     tokens: bigint('tokens', { mode: 'number' }).notNull(),
+    /** Speech-to-text only. */
+    audioSeconds: integer('audio_seconds').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.providerId, t.day, t.budgetClass] })],
 );

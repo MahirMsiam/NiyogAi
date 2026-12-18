@@ -41,6 +41,15 @@ describe('quota', () => {
     expect(await reserve(t.db, p, 'evaluation', 1, now)).toBeNull();
   });
 
+  it('audio seconds: reserves 120, commits the real duration, stops at 60% of the limit', async () => {
+    const p = provider('stt', { dailyAudioSecondsLimit: 400 });
+    const r = await reserve(t.db, p, 'evaluation', 0, now, 120);
+    await commit(t.db, r!, 0, 30);
+    expect(await reserve(t.db, p, 'evaluation', 0, now, 120)).not.toBeNull();
+    expect(await reserve(t.db, p, 'evaluation', 0, now, 120)).not.toBeNull();
+    expect(await reserve(t.db, p, 'evaluation', 0, now, 120)).toBeNull();
+  });
+
   it('refuses a first reservation that is already over budget', async () => {
     expect(await reserve(t.db, provider('a'), 'evaluation', 601, now)).toBeNull();
   });

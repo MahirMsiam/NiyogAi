@@ -79,3 +79,13 @@ export function buildAiConfig(env: {
     shadow: { 'screening.fit': true, 'written.score': true, 'voice.score': true },
   };
 }
+
+/** Speech-to-text (ADR-007): Groq's free tier is about 2,000 requests and 28,800 audio-seconds a day. */
+export const STT_PROVIDER: ProviderConfig = {
+  ...GROQ,
+  id: 'groq-whisper',
+  model: 'whisper-large-v3',
+  dailyRequestLimit: 2000,
+  dailyTokenLimit: UNLIMITED_TOKENS,
+  dailyAudioSecondsLimit: 28_800,
+};

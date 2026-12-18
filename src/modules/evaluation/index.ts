@@ -1,12 +1,14 @@
 import type { HandlerOptions, JobsRuntime } from '@/shared/jobs';
 import { assessmentAttemptsService, type AssessmentDeps } from './assessment/application/attempts';
+import { assessmentAudioService, type AudioDeps } from './assessment/application/audio';
 import { screening, type ScreenDeps } from './screening/application/screen';
 
-export function createEvaluation(deps: ScreenDeps & AssessmentDeps) {
+export function createEvaluation(deps: ScreenDeps & AssessmentDeps & Pick<AudioDeps, 'stt'>) {
   const { screen, giveUp } = screening(deps);
   const { onEvent, ...assessment } = assessmentAttemptsService(deps);
+  const { putAudio, transcribe } = assessmentAudioService(deps);
   return {
-    assessment,
+    assessment: { ...assessment, putAudio },
     register(runtime: JobsRuntime, opts?: HandlerOptions): void {
       runtime.registerHandler(
         'evaluation.screen',
@@ -21,22 +23,30 @@ export function createEvaluation(deps: ScreenDeps & AssessmentDeps) {
         onEvent,
         opts,
       );
+      // One at a time: the provider allows 20 requests a minute (ADR-007).
+      runtime.registerHandler(
+        'evaluation.transcribe',
+        ['AudioUploaded', 'AudioTranscriptionDeferred'],
+        transcribe,
+        { concurrency: 1, ...opts },
+      );
     },
   };
 }
 
 export type Evaluation = ReturnType<typeof createEvaluation>;
+export type Assessment = Evaluation['assessment'];
 export { screenings, type ReviewReason } from './screening/infrastructure/schema';
 export type { RedactedText } from './screening/domain/redact';
 export { createScreeningReader } from './screening/application/reader';
 export {
   VOICE_GRACE_MS,
   type Answer,
-  type Assessment,
   type Overview,
   type SavePatch,
   type StageState,
   type StageView,
 } from './assessment/application/attempts';
 export { STAGE_MINUTES, type Stage } from './assessment/domain/timer';
+export { MAX_AUDIO_BYTES } from './assessment/application/audio';
 export type { AssessmentReviewReason } from './assessment/infrastructure/schema';
