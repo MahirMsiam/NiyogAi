@@ -318,7 +318,9 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 | CAR-01..02 | Jobs | E2E-01, UNIT-JOB-* | Planned |
 | APP-01 | Identity | INT-IAM-01..03, SEC-AUTH-* | Planned |
 | APP-02..04 | Pipeline | UNIT-APP-*, INT-APP-01..04 | Verified (server and API; apply screen is Plan 1 Task 12) |
-| DEC-07, TRU-05 | Pipeline / Trust | UNIT-PAUSE-*, INT-PAUSE-01 | Planned |
+| DEC-07, TRU-05 | Pipeline / Trust | UNIT-PAUSE-*, INT-PAUSE-01 | Implemented (audit-agreement trigger, lift, audit); unit tests pass (`domain/pause.test.ts`, route authz); INT-PAUSE-01 NOT VERIFIED (no database here). **Partly met:** the fairness-monitor trigger (adverse-impact ratio) arrives in Plan 5 (D4) |
+| DEC-03 | Pipeline | UNIT-AUDIT-*, INT-AUDIT-SAMPLE-* | Implemented (daily seeded draw, blind review, reinstate); `domain/audit-sample.test.ts` and route authz pass; integration NOT VERIFIED (no database here) |
+| DEC-04 | Pipeline | UNIT-REVIEW-*, INT-REVIEW-* | Implemented (7-day request, HR decision, email); `domain/review-request.test.ts` and route authz pass; integration NOT VERIFIED (no database here) |
 | FBK-05 | Evaluation | INT-FBK-* | Planned |
 | APP-05 | Pipeline | E2E-01, SEC-IDOR-01 | Planned |
 | SCR-01, SCR-05 | Evaluation | UNIT-SCR-ELIG-*, UNIT-BAND-* | Verified (server; shadow mode sends AI results to HR review) |
@@ -326,9 +328,9 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 | SCR-03 | Evaluation | EVAL-REDACT | Planned |
 | SCR-04, SCR-06 | Evaluation | EVAL-SCREEN, EVAL-INJECT | Planned |
 | SCR-07 | Evaluation | INT-JOB-RETRY-*, PERF-02 | Planned |
-| ASM-01..08 | Evaluation | UNIT-ASM-*, INT-ASM-*, E2E-02, EVAL-WRITTEN, EVAL-VOICE, EVAL-CF | Planned |
+| ASM-01..08 | Evaluation | UNIT-ASM-*, INT-ASM-*, E2E-02, EVAL-WRITTEN, EVAL-VOICE, EVAL-CF | Implemented on `feat/assessment` (server, routes, stages 1-2 screens, audio upload, scoring in shadow mode, accommodation). Unit, route-authz and eval-plumbing tests pass; INT-ASM-* NOT VERIFIED (no database here); E2E-02 not run; EVAL-VOICE needs real speakers and EVAL-WRITTEN/EVAL-CF only prove plumbing on the fake provider (D7); the stage 3 voice page is still being finished, so ASM-04 is not complete in the UI |
 | DEC-01..06 | Pipeline | UNIT-PIPE-SM-*, SEC-AUTHZ-*, E2E-03 | Planned |
-| FBK-01..03 | Evaluation | INT-FBK-*, EVAL-FEEDBACK | Planned |
+| FBK-01..03 | Evaluation | INT-FBK-*, EVAL-FEEDBACK | Implemented (leak-checked bilingual report, template fallback, owner-only read). Leak-check, template and schema unit tests and the route authz test pass; INT-FBK-* NOT VERIFIED (no database here); EVAL-FEEDBACK proves plumbing only |
 | VIV-01..05 | Scheduling | UNIT-VIV-*, INT-VIV-CONC-01, E2E-04 | Planned |
 | ONB-01..05 | Onboarding | UNIT-ONB-*, INT-ONB-*, E2E-05 | Planned |
 | AST-01..06 | Assistant | UNIT-AST-FILTER-*, INT-AST-*, EVAL-LEAK, EVAL-GROUND | Planned |
