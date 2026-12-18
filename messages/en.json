@@ -496,7 +496,15 @@
       "failed": "The upload did not work. Your recording is kept. Check your internet connection and try again.",
       "retry": "Try upload again",
       "micError": "We could not start the microphone. Check that it is allowed and not in use, then try again.",
-      "notSaved": "This browser could not save a copy of your recording. Do not close this page until it is uploaded."
+      "notSaved": "This browser could not save a copy of your recording. Do not close this page until it is uploaded.",
+      "writtenNote": "I cannot use a microphone and ask to answer the voice interview in writing.",
+      "answerAll": "Record and submit an answer to every question to finish this stage.",
+      "accommodation": {
+        "pending": "Your request for a written alternative was sent. HR will reply, and your time will be extended. You can keep recording meanwhile.",
+        "approved": "Your request was approved. Reload to answer in writing.",
+        "rejected": "Your request was not approved. Please answer by voice.",
+        "check": "Check the answer"
+      }
     },
     "title": "Online assessment",
     "intro": "Three short stages: a knowledge test, a written task and a voice interview. Each stage has its own timer that starts when you press start.",
@@ -518,7 +526,6 @@
     "startClosed": "This stage cannot be started now.",
     "continue": "Continue",
     "back": "Back to the overview",
-    "voiceSoon": "The voice interview is not open in this version yet. We will tell you when you can start it.",
     "noWindow": "This assessment is not open for you.",
     "stageIntro": "You cannot pause the timer. Your answers are saved automatically.",
     "submit": "Submit this stage",

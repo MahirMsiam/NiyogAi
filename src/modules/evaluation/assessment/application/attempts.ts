@@ -44,7 +44,8 @@ export type StageView = {
   status: Attempt['status'];
   deadlineAt: Date;
   questions: { id: string; textBn: string; textEn: string; optionsBn?: string[]; optionsEn?: string[] }[];
-  answers: Answer[];
+  /** `audio`: the server already has this voice answer, so a reload need not record it again. */
+  answers: (Answer & { audio?: true })[];
 };
 
 const STAGES: Stage[] = [1, 2, 3];
@@ -131,6 +132,7 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
         questionId: r.questionId,
         ...(r.choice !== null && { choice: r.choice }),
         ...(r.answerText !== null && { text: r.answerText }),
+        ...(r.audioFileId !== null && { audio: true as const }),
       })),
     };
   }

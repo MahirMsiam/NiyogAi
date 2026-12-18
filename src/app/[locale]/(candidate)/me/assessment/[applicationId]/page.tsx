@@ -51,11 +51,7 @@ export default async function AssessmentOverviewPage({
                 {t('stageInfo', { minutes: STAGE_MINUTES[stage] })} · {t(`state.${state}`)}
               </span>
             </div>
-            {stage === 3 ? (
-              state === 'locked' ? null : (
-                <p className="mt-3">{t('voiceSoon')}</p>
-              )
-            ) : state === 'ready' || state === 'in_progress' ? (
+            {state === 'ready' || state === 'in_progress' ? (
               <div className="mt-3">
                 <StartStage
                   applicationId={applicationId}

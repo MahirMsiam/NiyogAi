@@ -13,7 +13,7 @@ export function StartStage({
   href,
 }: {
   applicationId: string;
-  stage: 1 | 2;
+  stage: 1 | 2 | 3;
   resume: boolean;
   href: string;
 }) {
