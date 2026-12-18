@@ -1,6 +1,16 @@
 import type { Pool } from 'pg';
-import { buildAiConfig } from '../ai.config';
-import { createFakeTransport, createGateway, fakeScript, type AiConfig, type LlmPort } from '@/shared/ai';
+import { buildAiConfig, STT_PROVIDER } from '../ai.config';
+import {
+  createFakeSttTransport,
+  createFakeTransport,
+  createGateway,
+  createOpenAiSttTransport,
+  createSttGateway,
+  fakeScript,
+  type AiConfig,
+  type LlmPort,
+  type SttPort,
+} from '@/shared/ai';
 import { config } from '@/shared/config/config';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import { createDb, createPool, type Db } from '@/shared/db/client';
@@ -11,12 +21,7 @@ import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
 import { createPipeline, reviewRequestService, staffQueue, type Pipeline } from '@/modules/pipeline';
-import {
-  createEvaluation,
-  createScreeningReader,
-  type Assessment,
-  type Evaluation,
-} from '@/modules/evaluation';
+import { createEvaluation, createScreeningReader, type Evaluation } from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -28,12 +33,13 @@ export type Container = {
   audit: AuditWriter;
   aiConfig: AiConfig;
   llm: LlmPort;
+  stt: SttPort;
   runtime: JobsRuntime;
   notify: Notify;
   identity: Identity;
   jobs: Jobs;
   pipeline: Pipeline;
-  assessment: Assessment;
+  assessment: Evaluation['assessment'];
   feedback: Evaluation['feedback'];
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
@@ -67,6 +73,13 @@ function build(): Container {
     clock,
     keys: cfg,
     transport: cfg.AI_FAKE ? createFakeTransport(fakeScript) : undefined,
+  });
+  const stt = createSttGateway({
+    db,
+    provider: STT_PROVIDER,
+    dataClass: cfg.AI_DATA_CLASS,
+    clock,
+    transport: cfg.AI_FAKE ? createFakeSttTransport(cfg.APP_ENV) : createOpenAiSttTransport({ keys: cfg }),
   });
   const runtime = createJobsRuntime({ db, connectionString: cfg.DATABASE_URL });
   const notify = createNotify({
@@ -122,6 +135,7 @@ function build(): Container {
     pipeline,
     files,
     llm,
+    stt,
     aiConfig,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
@@ -156,6 +170,7 @@ function build(): Container {
     audit,
     aiConfig,
     llm,
+    stt,
     runtime,
     notify,
     identity,

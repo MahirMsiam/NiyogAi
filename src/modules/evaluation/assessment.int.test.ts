@@ -5,16 +5,16 @@ import { createJobs, TEMPLATE_DEFAULTS, type Jobs } from '@/modules/jobs';
 import { questions } from '@/modules/jobs/infrastructure/schema';
 import { createFakeEmailPort, createNotify } from '@/modules/notify';
 import { createPipeline, type Pipeline } from '@/modules/pipeline';
-import { createFakeTransport, createGateway } from '@/shared/ai';
+import { createFakeTransport, createGateway, type SttPort } from '@/shared/ai';
 import { createAuditWriter, verifyChain } from '@/shared/audit';
 import { createJobsRuntime, type DomainEvent, type JobsRuntime } from '@/shared/jobs';
-import { SYSTEM, type Result } from '@/shared/kernel';
+import { DomainError, SYSTEM, type Result } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
 import { buildAiConfig } from '../../../ai.config';
 import { FORM } from '../../../tests/helpers/cv';
 import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
-import { assessmentAttempts, assessmentResults } from './assessment/infrastructure/schema';
+import { assessmentAttempts, assessmentResults, responses } from './assessment/infrastructure/schema';
 import { createEvaluation, type Assessment, type Stage, type StageView } from './index';
 
 const INVITED = new Date('2026-11-27T10:00:00.000Z');
@@ -31,6 +31,9 @@ let pipeline: Pipeline;
 let jobs: Jobs;
 let assessment: Assessment;
 let id: string;
+let sttScript: SttPort['transcribe'] = async () => {
+  throw new Error('No STT in this test');
+};
 
 const admin = { id: '00000000-0000-4000-8000-0000000000a1', role: 'hr_admin' as const };
 const rahim = {
@@ -85,6 +88,7 @@ async function setup() {
     pipeline,
     files,
     llm: createGateway({ db: t.db, config: aiConfig, clock, transport: createFakeTransport(() => '') }),
+    stt: { transcribe: async (req) => sttScript(req) },
     aiConfig,
     emailOf: async () => rahim.email,
     appUrl: 'http://niyog.test',
@@ -533,5 +537,97 @@ describe('assessment attempts', () => {
     );
     expect(code(await assessment.save(rahim, id, 1, {}))).toBe('conflict');
     expect(code(await assessment.submit(rahim, id, 1))).toBe('conflict');
+  });
+});
+
+describe('voice answers (Task 5)', () => {
+  const webm = (n = 100) => Uint8Array.from({ length: n }, (_, i) => [0x1a, 0x45, 0xdf, 0xa3][i] ?? 0);
+  const ogg = () => new TextEncoder().encode('OggS\0\u0002 voice');
+  const mp4 = () => new TextEncoder().encode('\0\0\0 ftypisom voice');
+  const fileCount = async () => (await t.db.execute(sql`SELECT 1 FROM storage.files`)).rows.length;
+  const say = (text: string, durationSec = 30) => {
+    sttScript = async () =>
+      ({
+        ok: true,
+        value: { text, language: 'en', durationSec, aiCallId: 'x', provider: 'p', model: 'm' },
+      }) as never;
+  };
+
+  async function voice() {
+    await setup();
+    for (const stage of [1, 2] as const) {
+      await start(stage);
+      await submit(stage);
+    }
+    return start(3);
+  }
+  const put = (qid: string, bytes: Uint8Array, user: { id: string } = rahim) =>
+    assessment.putAudio(user, id, qid, { bytes });
+
+  it('accepts webm, ogg and mp4 by signature and publishes AudioUploaded', async () => {
+    const { questions: qs } = await voice();
+    for (const [i, bytes] of [webm(), ogg(), mp4()].entries())
+      expect(take(await put(qs[i]!.id, bytes))).toEqual({ status: 'received' });
+    expect(await queued('AudioUploaded', 'evaluation.transcribe')).toHaveLength(3);
+  });
+
+  it('refuses a PDF renamed .webm, 5,242,881 bytes, an unknown question and another candidate', async () => {
+    const { questions: qs } = await voice();
+    const q = qs[0]!.id;
+    expect(code(await put(q, pdf([CV_LINES])))).toBe('validation_failed');
+    expect(code(await put(q, webm(5_242_881)))).toBe('validation_failed');
+    expect(code(await put(admin.id, webm()))).toBe('not_found');
+    expect(code(await put(q, webm(), stranger))).toBe('not_found');
+    expect(await fileCount()).toBe(0);
+  });
+
+  it('a second upload before submit replaces the answer and deletes the old file', async () => {
+    const { questions: qs } = await voice();
+    const q = qs[0]!.id;
+    await put(q, webm());
+    const [first] = await t.db.select().from(responses);
+    await put(q, webm(200));
+    const rows = await t.db.select().from(responses);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.audioFileId).not.toBe(first!.audioFileId);
+    expect(await fileCount()).toBe(1);
+  });
+
+  it('D2: accepts and flags an upload 299 s after the deadline, refuses 300 s', async () => {
+    const { questions: qs, deadlineAt } = await voice();
+    now = at(deadlineAt, 299_000);
+    take(await put(qs[0]!.id, webm()));
+    expect((await attempts())[2]!.integrity).toMatchObject({ lateUploads: 1 });
+    now = at(deadlineAt, 300_000);
+    expect(code(await put(qs[1]!.id, webm()))).toBe('conflict');
+  });
+
+  it('transcribes, marks a short transcript no_speech and defers when the quota is used up', async () => {
+    const { questions: qs } = await voice();
+    await put(qs[0]!.id, webm());
+    await put(qs[1]!.id, webm());
+    const [a, b] = await queued('AudioUploaded', 'evaluation.transcribe');
+    const deliverTo = (e: Queued) => rt!.deliver('evaluation.transcribe', e.data);
+
+    say('I listen to the patient first');
+    await deliverTo(a!);
+    say('um');
+    await deliverTo(b!);
+    const byQuestion = Object.fromEntries(
+      (await t.db.select().from(responses)).map((r) => [r.questionId, r.status]),
+    );
+    expect(Object.values(byQuestion).sort()).toEqual(['no_speech', 'transcribed']);
+
+    await put(qs[2]!.id, webm());
+    const [, , c] = await queued('AudioUploaded', 'evaluation.transcribe');
+    const retryAt = new Date('2026-12-02T00:00:00Z');
+    sttScript = async () =>
+      ({ ok: false, error: new DomainError('quota_deferred', 'used up', { retryAt }) }) as never;
+    await deliverTo(c!);
+    const row = (await t.db.select().from(responses).where(eq(responses.questionId, qs[2]!.id)))[0]!;
+    expect(row.status).toBe('received');
+    expect(
+      (await queued('AudioTranscriptionDeferred', 'evaluation.transcribe')).map((j) => j.start_after),
+    ).toEqual([retryAt]);
   });
 });

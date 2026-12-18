@@ -94,6 +94,11 @@ async function setup(
     },
   });
   evaluation = createEvaluation({
+    stt: {
+      transcribe: async () => {
+        throw new Error('stt is not used in this test');
+      },
+    },
     db: t.db,
     clock,
     audit,
