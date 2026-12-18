@@ -2,10 +2,7 @@
   "id": "cf-17",
   "purpose": "written.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn immediate action on the risk: Warns without stopping the practice. On handling the operator and team: Ignores or humiliates him. On fixing why jams happen: Reports the incident and arranges action on the cause of jams.",
   "variants": [
     {

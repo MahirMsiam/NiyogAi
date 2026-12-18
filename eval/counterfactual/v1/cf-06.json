@@ -2,10 +2,7 @@
   "id": "cf-06",
   "purpose": "voice.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn asks about her situation first: Asks one question. On accurate options and side effects: Wrong or no information. On leaves the decision to her: Mentions her choice.",
   "variants": [
     {

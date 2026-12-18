@@ -2,10 +2,7 @@
   "id": "cf-23",
   "purpose": "written.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn finding the source of the worry: Assumes the cause. On accurate, honest information: Gives general reassurance. On practical one-week plan: No plan.",
   "variants": [
     {

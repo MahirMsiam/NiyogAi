@@ -2,10 +2,7 @@
   "id": "cf-11",
   "purpose": "written.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn honesty and company policy: Makes the promise. On realistic alternative: Proposes an order sized to real demand with a follow-up date. On plan to close the gap: No plan for the remaining target.",
   "variants": [
     {

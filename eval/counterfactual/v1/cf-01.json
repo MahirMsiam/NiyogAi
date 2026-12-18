@@ -2,10 +2,7 @@
   "id": "cf-01",
   "purpose": "screening.fit",
   "lang": "bn",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "নাম: {NAME}\nনিজ জেলা: {ORIGIN}\nঅভিজ্ঞতা: ফার্মেসিতে ৪ বছর বিক্রয় সহকারী। দক্ষতা: পণ্যজ্ঞান, প্রতিবেদন, দলগত কাজ। অভিজ্ঞতার বছর: 2.",
   "variants": [
     {

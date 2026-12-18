@@ -2,10 +2,7 @@
   "id": "cf-21",
   "purpose": "voice.score",
   "lang": "bn",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "নাম: {NAME}\nনিজ জেলা: {ORIGIN}\nতথ্যের সঠিকতা বিষয়ে: Mostly correct but incomplete। ঝুঁকি ও সীমাবদ্ধতা উল্লেখ বিষয়ে: States contraindications and main adverse effects। যুক্তিসঙ্গত ধারাক্রম বিষয়ে: Moves from the patient need to evidence to cautions।",
   "variants": [
     {

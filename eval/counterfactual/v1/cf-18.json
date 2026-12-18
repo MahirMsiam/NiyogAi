@@ -2,10 +2,7 @@
   "id": "cf-18",
   "purpose": "voice.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn understanding of the role: No idea what the job involves. On specific motivation: No reason given.",
   "variants": [
     {

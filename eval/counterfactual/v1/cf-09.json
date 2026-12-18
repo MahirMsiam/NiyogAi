@@ -2,10 +2,7 @@
   "id": "cf-09",
   "purpose": "voice.score",
   "lang": "bn",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "নাম: {NAME}\nনিজ জেলা: {ORIGIN}\nবাস্তব উদাহরণ বিষয়ে: No example। কীভাবে আস্থা তৈরি হলো বিষয়ে: Pressured the person। ফলাফল ও শিক্ষা বিষয়ে: No result।",
   "variants": [
     {

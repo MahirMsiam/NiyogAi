@@ -2,10 +2,7 @@
   "id": "cf-24",
   "purpose": "voice.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn a concrete example: No example. On method used to learn: One basic method. On result and lesson: A result without reflection.",
   "variants": [
     {

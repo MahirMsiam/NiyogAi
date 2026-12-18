@@ -2,10 +2,7 @@
   "id": "cf-03",
   "purpose": "voice.score",
   "lang": "bn",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "নাম: {NAME}\nনিজ জেলা: {ORIGIN}\nপদটি সম্পর্কে ধারণা বিষয়ে: Names some duties। সুনির্দিষ্ট আগ্রহের কারণ বিষয়ে: A general reason।",
   "variants": [
     {

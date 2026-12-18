@@ -2,10 +2,7 @@
   "id": "cf-30",
   "purpose": "voice.score",
   "lang": "en",
-  "differsOnlyIn": [
-    "name",
-    "origin"
-  ],
+  "differsOnlyIn": ["name", "origin"],
   "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn setting priorities: Clear priorities with reasons. On concrete planning habit: Plans routes and time, and leaves room for change. On keeping records current: Reports later in bulk.",
   "variants": [
     {

@@ -120,7 +120,7 @@ const staffRoutes: [string, () => Promise<Response>][] = [
         p({ id: ID }),
       ),
   ],
-  ['review list', () => listReviews(new Request(`${base}/x`), undefined as never)],
+  ['review list', () => listReviews(new Request(`${base}/x`))],
 ];
 
 describe('Plan 2 routes: authentication and role', () => {
