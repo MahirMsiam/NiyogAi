@@ -41,12 +41,21 @@ export function useAssessmentSignals(opts: {
   useEffect(() => {
     latest.current = opts;
   });
+  // What the server last received, so a tab switch or paste with no edits still gets saved.
+  const sent = useRef<Signals>({ pastes: 0, hidden: 0 });
   const autosave = useRef<ReturnType<typeof createAutosave> | null>(null);
 
   useEffect(() => {
     const a = createAutosave({
-      save: () => latest.current.save({ ...signals.current }),
-      isDirty: () => latest.current.isDirty(),
+      save: async () => {
+        const now = { ...signals.current };
+        await latest.current.save(now);
+        sent.current = now;
+      },
+      isDirty: () =>
+        latest.current.isDirty() ||
+        signals.current.pastes !== sent.current.pastes ||
+        signals.current.hidden !== sent.current.hidden,
     });
     autosave.current = a;
     const onVisibility = () => {

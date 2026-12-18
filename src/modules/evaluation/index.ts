@@ -44,6 +44,7 @@ export { screenings, type ReviewReason } from './screening/infrastructure/schema
 export type { RedactedText } from './screening/domain/redact';
 export { createScreeningReader } from './screening/application/reader';
 export {
+  MAX_WRITTEN_WORDS,
   VOICE_GRACE_MS,
   type Answer,
   type Assessment,
