@@ -35,3 +35,9 @@ export {
   type ScreeningReader,
   type ScreeningView,
 } from './application/staff-queue';
+export {
+  reviewRequestService,
+  type ReviewRequestDecision,
+  type ReviewRequestItem,
+  type ReviewRequestView,
+} from './application/review-requests';

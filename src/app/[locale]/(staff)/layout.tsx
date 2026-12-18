@@ -21,6 +21,9 @@ export default async function StaffLayout({ children, params }: LayoutProps<'/[l
           <Link href={`/${locale}/staff/queue`} className="text-h3 font-bold text-primary">
             {t('appName')} · {tn('nav')}
           </Link>
+          <Link href={`/${locale}/staff/review-requests`} className="text-primary underline">
+            {tn('requestsLink')}
+          </Link>
           <div className="flex items-center gap-2">
             <LanguageToggle current={locale} label={t('switchLanguage')} />
             {user ? <SignOutButton label={ta('signOut')} to={`/${locale}/staff/sign-in`} /> : null}

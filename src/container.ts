@@ -10,7 +10,7 @@ import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
-import { createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
+import { createPipeline, reviewRequestService, staffQueue, type Pipeline } from '@/modules/pipeline';
 import { createEvaluation, createScreeningReader, type Assessment } from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
@@ -30,6 +30,7 @@ export type Container = {
   pipeline: Pipeline;
   assessment: Assessment;
   staffQueue: ReturnType<typeof staffQueue>;
+  reviewRequests: ReturnType<typeof reviewRequestService>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
 
@@ -126,6 +127,16 @@ function build(): Container {
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
   });
+  const reviewRequests = reviewRequestService({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    emailOf: identity.getEmail,
+    appUrl: cfg.APP_URL,
+  });
   const idempotent = createIdempotency(db, clock);
   return {
     pool,
@@ -141,6 +152,7 @@ function build(): Container {
     pipeline,
     assessment: evaluation.assessment,
     staffQueue: staff,
+    reviewRequests,
     idempotent,
   };
 }
