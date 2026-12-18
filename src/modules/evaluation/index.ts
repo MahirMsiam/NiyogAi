@@ -1,9 +1,11 @@
 import type { HandlerOptions, JobsRuntime } from '@/shared/jobs';
 import { assessmentAttemptsService, type AssessmentDeps } from './assessment/application/attempts';
+import { assessmentScoring } from './assessment/application/score';
 import { screening, type ScreenDeps } from './screening/application/screen';
 
 export function createEvaluation(deps: ScreenDeps & AssessmentDeps) {
   const { screen, giveUp } = screening(deps);
+  const scoring = assessmentScoring(deps);
   const { onEvent, ...assessment } = assessmentAttemptsService(deps);
   return {
     assessment,
@@ -21,6 +23,13 @@ export function createEvaluation(deps: ScreenDeps & AssessmentDeps) {
         onEvent,
         opts,
       );
+      runtime.registerHandler(
+        'evaluation.score-assessment',
+        ['AssessmentSubmitted', 'AudioTranscribed', 'AssessmentScoringDeferred'],
+        scoring.score,
+        { concurrency: 2, ...opts },
+      );
+      runtime.onDeadLetter('evaluation.score-assessment', scoring.giveUp);
     },
   };
 }

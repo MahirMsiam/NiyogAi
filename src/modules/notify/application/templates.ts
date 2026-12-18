@@ -10,6 +10,9 @@ export const TEMPLATE_PLACEHOLDERS = {
   screening_decline: ['jobTitle', 'portalUrl'],
   needs_text_cv: ['jobTitle', 'deadline', 'portalUrl'],
   assessment_reminder: ['jobTitle', 'deadline', 'portalUrl'],
+  assessment_advance: ['jobTitle', 'portalUrl'],
+  assessment_review: ['jobTitle', 'portalUrl'],
+  assessment_decline: ['jobTitle', 'portalUrl'],
   review_outcome: ['jobTitle', 'outcome', 'portalUrl'],
 } as const;
 

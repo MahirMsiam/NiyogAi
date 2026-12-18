@@ -21,6 +21,18 @@
       "subject": "Update on your application: {jobTitle}",
       "body": "Thank you for applying for {jobTitle}. Your application isn't moving forward this time.\nYou'll find the reasons and what to work on in your portal: {portalUrl}\nIf you think this automated decision is wrong, you can ask for a human review there within 7 days."
     },
+    "assessment_advance": {
+      "subject": "You're moving forward: {jobTitle}",
+      "body": "Good news: you have completed the online assessment for {jobTitle} and are moving forward to the interview stage.\nWe'll be in touch about the next step. Check your status any time: {portalUrl}"
+    },
+    "assessment_review": {
+      "subject": "Your assessment is under review: {jobTitle}",
+      "body": "A person on our HR team is reviewing your assessment for {jobTitle}.\nWe'll email you as soon as there's a decision. You can check your status any time: {portalUrl}"
+    },
+    "assessment_decline": {
+      "subject": "Update on your application: {jobTitle}",
+      "body": "Thank you for completing the assessment for {jobTitle}. Your application isn't moving forward this time.\nYou'll find the reasons and what to work on in your portal: {portalUrl}\nIf you think this automated decision is wrong, you can ask for a human review there within 7 days."
+    },
     "needs_text_cv": {
       "subject": "Please upload your CV again: {jobTitle}",
       "body": "We couldn't read the text in the CV you uploaded for {jobTitle}. It may be a scanned image.\nPlease upload a text-based PDF or Word file before {deadline}: {portalUrl}"

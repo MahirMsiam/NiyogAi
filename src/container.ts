@@ -47,7 +47,12 @@ function build(): Container {
     fake: cfg.AI_FAKE,
   });
   // AI_FAKE is refused by config outside dev/test. Shadow mode is off so the fake can advance a candidate.
-  const aiConfig = cfg.AI_FAKE ? { ...base, shadow: { ...base.shadow, 'screening.fit': false } } : base;
+  const aiConfig = cfg.AI_FAKE
+    ? {
+        ...base,
+        shadow: { ...base.shadow, 'screening.fit': false, 'written.score': false, 'voice.score': false },
+      }
+    : base;
   // Throws on AI_DATA_CLASS=real with an unapproved provider, so startup fails (ADR-006).
   const llm = createGateway({
     db,
