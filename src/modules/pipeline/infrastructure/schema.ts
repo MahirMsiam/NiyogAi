@@ -84,3 +84,27 @@ export const decisions = pipeline.table(
     ),
   ],
 );
+
+/** One request per application and stage: a second ask returns the first (DEC-04). */
+export const reviewRequests = pipeline.table(
+  'review_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    applicationId: uuid('application_id')
+      .notNull()
+      .references(() => applications.id),
+    stage: text('stage').notNull(),
+    message: text('message').notNull(),
+    status: text('status').$type<'open' | 'upheld' | 'overturned'>().notNull().default('open'),
+    requestedAt: ts('requested_at').notNull(),
+    decidedBy: uuid('decided_by'),
+    decidedAt: ts('decided_at'),
+    decisionReason: text('decision_reason'),
+  },
+  (t) => [
+    unique().on(t.applicationId, t.stage),
+    index().on(t.status, t.requestedAt),
+    check('review_requests_stage', sql`${t.stage} IN ('screening', 'assessment')`),
+    check('review_requests_status', sql`${t.status} IN ('open', 'upheld', 'overturned')`),
+  ],
+);
