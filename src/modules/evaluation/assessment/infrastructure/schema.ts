@@ -58,3 +58,19 @@ export const assessmentResults = evaluation.table('assessment_results', {
   reviewReason: text('review_reason').$type<AssessmentReviewReason>(),
   completedAt: ts('completed_at'),
 });
+
+/** A candidate's request to answer stage 3 in writing. `note` is candidate content: retention must delete it. */
+export const accommodations = evaluation.table('accommodations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  applicationId: uuid('application_id').notNull().unique(),
+  note: text('note').notNull(),
+  status: text('status', { enum: ['pending', 'approved', 'rejected'] })
+    .notNull()
+    .default('pending'),
+  requestedAt: ts('requested_at').notNull(),
+  decidedBy: uuid('decided_by'),
+  decidedAt: ts('decided_at'),
+  reason: text('reason'),
+  /** The assessment window closes no earlier than this (D3). */
+  extendedUntil: ts('extended_until'),
+});

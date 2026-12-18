@@ -10,8 +10,14 @@ import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
-import { createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
-import { createEvaluation, createScreeningReader, type Assessment } from '@/modules/evaluation';
+import { assessmentQueue, createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
+import {
+  createAssessmentReader,
+  createEvaluation,
+  createScreeningReader,
+  type Assessment,
+  type Evaluation,
+} from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -29,6 +35,8 @@ export type Container = {
   jobs: Jobs;
   pipeline: Pipeline;
   assessment: Assessment;
+  accommodations: Evaluation['accommodations'];
+  assessmentQueue: ReturnType<typeof assessmentQueue>;
   staffQueue: ReturnType<typeof staffQueue>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
@@ -115,6 +123,7 @@ function build(): Container {
     appUrl: cfg.APP_URL,
   });
   evaluation.register(runtime);
+  const assessmentReader = createAssessmentReader({ db, jobs, pipeline, emailOf: identity.getEmail });
   const staff = staffQueue({
     db,
     clock,
@@ -123,6 +132,7 @@ function build(): Container {
     notify,
     jobs,
     screening: createScreeningReader(db),
+    assessment: assessmentReader,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
   });
@@ -140,6 +150,8 @@ function build(): Container {
     jobs,
     pipeline,
     assessment: evaluation.assessment,
+    accommodations: evaluation.accommodations,
+    assessmentQueue: assessmentQueue({ db, jobs, assessment: assessmentReader }),
     staffQueue: staff,
     idempotent,
   };

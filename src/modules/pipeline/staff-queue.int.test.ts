@@ -65,6 +65,7 @@ beforeAll(async () => {
     notify,
     jobs,
     screening: createScreeningReader(t.db),
+    assessment: async () => null,
     emailOf: async () => rahim.email,
     appUrl: 'http://localhost:3000',
   });

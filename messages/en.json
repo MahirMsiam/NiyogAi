@@ -267,6 +267,50 @@
       "errorForbidden": "You are not allowed to decide this application.",
       "errorGeneric": "The decision could not be saved. Try again.",
       "alreadyDecided": "This application is no longer waiting for review."
+    },
+    "tabs": {
+      "label": "Review lists",
+      "queue": "CV screening",
+      "assessment": "Assessment review",
+      "accommodations": "Written requests"
+    },
+    "assessment": {
+      "title": "Assessment review",
+      "caption": "Assessments waiting for a human decision",
+      "empty": "No assessments are waiting for review.",
+      "combined": "Combined score",
+      "reason": {
+        "borderline": "Borderline score",
+        "shadow_mode": "AI in trial mode",
+        "ai_unavailable": "AI unavailable",
+        "incomplete": "Assessment not completed"
+      },
+      "transcriptNote": "Voice answers are shown as text. Audio is not played in review.",
+      "stage": "Stage {n}",
+      "stageScore": "Score: {score}",
+      "scoreMissing": "No score",
+      "integrity": "Pastes: {pastes}. Tab switches: {tabSwitches}.",
+      "noAnswer": "No answer",
+      "summary": "Result",
+      "combinedScore": "Combined score: {score} out of 100"
+    },
+    "accommodations": {
+      "title": "Written alternative requests",
+      "intro": "Candidates who cannot use the voice stage can ask to type their answers. Your answer extends their window by at least 48 hours.",
+      "empty": "No requests are waiting.",
+      "caption": "Requests waiting for an answer",
+      "requested": "Requested",
+      "detailTitle": "Request from {code}",
+      "note": "Candidate note",
+      "approve": "Approve",
+      "reject": "Reject",
+      "dialogApprove": "Approve a written alternative for {code}?",
+      "dialogReject": "Reject the request from {code}? They will answer by voice.",
+      "saved": "Decision saved. The window now closes at least 48 hours from now.",
+      "status": {
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
     }
   },
   "ui": {

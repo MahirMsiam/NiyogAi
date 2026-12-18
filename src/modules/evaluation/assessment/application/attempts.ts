@@ -10,7 +10,7 @@ import { date } from '../../screening/application/screen';
 import { drawQuestions } from '../domain/draw';
 import { markMcq } from '../domain/marking';
 import { deadlineFor, isOpen, type Stage } from '../domain/timer';
-import { assessmentAttempts, assessmentResults, responses } from '../infrastructure/schema';
+import { accommodations, assessmentAttempts, assessmentResults, responses } from '../infrastructure/schema';
 
 export type AssessmentDeps = {
   db: Db;
@@ -75,7 +75,22 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
   async function closesAt(app: AssessmentSubject & { invitedAt: Date }): Promise<Date> {
     const rules = await deps.jobs.getConfigVersion(app.configVersionId);
     if (!rules) throw new Error('The job rules are missing');
-    return new Date(app.invitedAt.getTime() + rules.assessmentWindowDays * DAY_MS);
+    const base = app.invitedAt.getTime() + rules.assessmentWindowDays * DAY_MS;
+    // HR's answer to a written-alternative request moves the close later (D3).
+    const [acc] = await deps.db
+      .select({ until: accommodations.extendedUntil })
+      .from(accommodations)
+      .where(eq(accommodations.applicationId, app.applicationId));
+    return new Date(Math.max(base, acc?.until?.getTime() ?? 0));
+  }
+
+  /** The written alternative to the voice stage, if HR approved it. */
+  async function accommodationStatus(db: Db | Tx, applicationId: string) {
+    const [row] = await db
+      .select({ status: accommodations.status })
+      .from(accommodations)
+      .where(eq(accommodations.applicationId, applicationId));
+    return row?.status;
   }
 
   /** The application and its window, only if this user owns it. */
@@ -249,7 +264,12 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
   }
 
   /** Why an answer cannot be saved, or null if it can. */
-  function problem(stage: Stage, q: Question | undefined, { choice, text }: Answer): string | null {
+  function problem(
+    stage: Stage,
+    q: Question | undefined,
+    { choice, text }: Answer,
+    written: boolean,
+  ): string | null {
     if (!q) return 'That question is not part of this stage';
     if (stage === 1) {
       const valid =
@@ -260,7 +280,7 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
         choice! < q.optionsEn.length;
       return valid ? null : 'Choose one of the options';
     }
-    if (stage === 2) {
+    if (stage === 2 || written) {
       const valid = choice === undefined && typeof text === 'string' && text.length <= MAX_ANSWER_CHARS;
       return valid ? null : 'Write your answer as text';
     }
@@ -281,8 +301,9 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
       (await deps.jobs.getQuestionsByIds(found.questionIds)).map((q) => [q.id, q] as const),
     );
     const answers = patch.answers ?? [];
+    const written = stage === 3 && (await accommodationStatus(deps.db, applicationId)) === 'approved';
     for (const answer of answers) {
-      const why = problem(stage, drawn.get(answer.questionId), answer);
+      const why = problem(stage, drawn.get(answer.questionId), answer, written);
       if (why) return err(invalid(why));
     }
     const counts = (['pastes', 'tabSwitches'] as const).flatMap((key) => {
@@ -300,7 +321,12 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
         throw conflict('This stage is closed');
 
       for (const { questionId, choice, text } of answers) {
-        const row = { choice: choice ?? null, answerText: text ?? null };
+        // A typed stage 3 answer is stored as the transcript, so the voice rubric scores it as it is.
+        const row = {
+          choice: choice ?? null,
+          answerText: text ?? null,
+          ...(written && { transcript: text ?? null, status: 'transcribed' as const }),
+        };
         await tx
           .insert(responses)
           .values({ attemptId: a.id, questionId, ...row })
@@ -400,6 +426,8 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
   /** Never declines anyone: an untouched assessment lapses, a started one goes to a person (D1). */
   async function closeWindow(tx: Tx, applicationId: string, closes: Date) {
     if (!reached(closes)) return;
+    // D3: the window cannot close on a request nobody has answered; the decision sets a new timer.
+    if ((await accommodationStatus(tx, applicationId)) === 'pending') return;
     const status = await deps.pipeline.lockStatus(tx, applicationId);
     if (status === 'assessment_invited') return move(tx, applicationId, 'lapse_assessment', SYSTEM);
     if (status !== 'assessment_in_progress') return;

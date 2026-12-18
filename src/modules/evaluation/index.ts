@@ -1,4 +1,5 @@
 import type { HandlerOptions, JobsRuntime } from '@/shared/jobs';
+import { accommodationsService } from './assessment/application/accommodations';
 import { assessmentAttemptsService, type AssessmentDeps } from './assessment/application/attempts';
 import { screening, type ScreenDeps } from './screening/application/screen';
 
@@ -7,6 +8,7 @@ export function createEvaluation(deps: ScreenDeps & AssessmentDeps) {
   const { onEvent, ...assessment } = assessmentAttemptsService(deps);
   return {
     assessment,
+    accommodations: accommodationsService(deps),
     register(runtime: JobsRuntime, opts?: HandlerOptions): void {
       runtime.registerHandler(
         'evaluation.screen',
@@ -28,6 +30,8 @@ export function createEvaluation(deps: ScreenDeps & AssessmentDeps) {
 export type Evaluation = ReturnType<typeof createEvaluation>;
 export { screenings, type ReviewReason } from './screening/infrastructure/schema';
 export type { RedactedText } from './screening/domain/redact';
+export { createAssessmentReader } from './assessment/application/reader';
+export type { AccommodationItem, AccommodationStatus } from './assessment/application/accommodations';
 export { createScreeningReader } from './screening/application/reader';
 export {
   VOICE_GRACE_MS,

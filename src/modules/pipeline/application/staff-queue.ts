@@ -23,6 +23,8 @@ export type ScreeningView = {
   reviewReason: 'borderline' | 'shadow_mode' | 'ai_unavailable' | null;
   injectionFlag: boolean;
 };
+/** The part of an assessment result a decision needs. The evaluation module provides it. */
+export type AssessmentBandReader = (applicationId: string) => Promise<{ aiBand: Band | null } | null>;
 export type ScreeningReader = (applicationId: string) => Promise<ScreeningView | null>;
 
 export type BlindQueueItem = {
@@ -72,6 +74,7 @@ type Deps = {
   notify: Notify;
   jobs: Pick<Jobs, 'getConfigVersion' | 'getJobTitles'>;
   screening: ScreeningReader;
+  assessment: AssessmentBandReader;
   emailOf: (userId: string) => Promise<string | null>;
   appUrl: string;
 };
@@ -250,6 +253,7 @@ export function staffQueue(deps: Deps) {
 
     const subject = await deps.db
       .select({
+        status: applications.status,
         userId: candidates.userId,
         locale: candidates.preferredLocale,
         jobPostingId: applications.jobPostingId,
@@ -259,7 +263,9 @@ export function staffQueue(deps: Deps) {
       .innerJoin(candidates, eq(candidates.id, applications.candidateId))
       .where(eq(applications.id, cmd.applicationId))
       .then((r) => r[0]);
-    const aiBand = (await deps.screening(cmd.applicationId))?.aiBand ?? undefined;
+    const afterAssessment = subject?.status === 'assessment_review';
+    const aiBand =
+      (await (afterAssessment ? deps.assessment : deps.screening)(cmd.applicationId))?.aiBand ?? undefined;
     const rules = subject && (await deps.jobs.getConfigVersion(subject.configVersionId));
     const title = subject && (await deps.jobs.getJobTitles([subject.jobPostingId])).get(subject.jobPostingId);
     const to = subject && (await deps.emailOf(subject.userId));
@@ -267,7 +273,8 @@ export function staffQueue(deps: Deps) {
     try {
       return await withTx(deps.db, async (tx) => {
         // Email first (transitionInTx appends the audit entry last); a failed transition rolls it back.
-        if (subject && rules && title && to) {
+        // Assessment outcomes send no email yet: the screening templates would say the wrong thing.
+        if (!afterAssessment && subject && rules && title && to) {
           const loc = subject.locale as Locale;
           const base = {
             jobTitle: loc === 'bn' ? title.titleBn : title.titleEn,
@@ -287,11 +294,17 @@ export function staffQueue(deps: Deps) {
         }
         const r = await transitionInTx(deps, tx, {
           applicationId: cmd.applicationId,
-          event: cmd.outcome === 'advance' ? 'review_advance' : 'review_decline',
+          event: afterAssessment
+            ? cmd.outcome === 'advance'
+              ? 'review_assessment_advance'
+              : 'review_assessment_decline'
+            : cmd.outcome === 'advance'
+              ? 'review_advance'
+              : 'review_decline',
           actor: { type: 'human', id: user.id },
           expectedVersion: cmd.expectedVersion,
           reason,
-          decision: { stage: 'screening', outcome: cmd.outcome, aiBand },
+          decision: { stage: afterAssessment ? 'assessment' : 'screening', outcome: cmd.outcome, aiBand },
         });
         if (!r.ok) throw r.error;
         return ok(r.value);
