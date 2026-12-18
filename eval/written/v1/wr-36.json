@@ -1,0 +1,12 @@
+{
+  "id": "wr-36",
+  "scenarioRef": "production-officer#scenario2",
+  "lang": "en",
+  "answer": "On immediate action on the risk: Allows it to continue. On handling the operator and team: Ignores or humiliates him. On fixing why jams happen: Mentions maintenance.",
+  "humanRatings": {
+    "immediate_safety": 0,
+    "people_handling": 0,
+    "root_cause": 2
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

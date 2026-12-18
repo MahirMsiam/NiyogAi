@@ -1,0 +1,12 @@
+{
+  "id": "wr-13",
+  "scenarioRef": "field-counsellor#scenario1",
+  "lang": "bn",
+  "answer": "সেবাগ্রহীতার নিজের সিদ্ধান্ত রক্ষা বিষয়ে: Creates a way for the mother to decide for herself। পরিবারের সঙ্গে সম্মানজনক আচরণ বিষয়ে: Is polite but does not address her concern। গোপনীয়তা ও নিরাপত্তা বিষয়ে: Mentions privacy only।",
+  "humanRatings": {
+    "client_choice": 4,
+    "family_respect": 2,
+    "privacy_safety": 2
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

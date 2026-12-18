@@ -1,0 +1,12 @@
+{
+  "id": "wr-26",
+  "scenarioRef": "field-counsellor#scenario2",
+  "lang": "en",
+  "answer": "On finding the source of the worry: Listens to affected women and finds what was said and by whom. On accurate, honest information: Explains real side effects, dispels the false claim and offers referral and other methods. On practical one-week plan: No plan.",
+  "humanRatings": {
+    "find_cause": 4,
+    "accurate_information": 4,
+    "practical_plan": 0
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

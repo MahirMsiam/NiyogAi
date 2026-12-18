@@ -1,0 +1,12 @@
+{
+  "id": "wr-03",
+  "scenarioRef": "medical-information-officer#scenario1",
+  "lang": "bn",
+  "answer": "নিরাপত্তা-তথ্য রিপোর্ট করা বিষয়ে: Reports promptly with patient, medicine, reaction and reporter details। চিকিৎসকের অনুরোধ সামলানো বিষয়ে: Gives in or confronts the doctor। রোগীর প্রতি যত্ন বিষয়ে: No thought for the patients।",
+  "humanRatings": {
+    "safety_reporting": 4,
+    "doctor_relationship": 0,
+    "patient_follow_up": 0
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "fb-03",
+  "locale": "bn",
+  "job": "production-officer",
+  "stageScores": {
+    "mcq": 70,
+    "written": 76,
+    "voice": 77
+  },
+  "weighted": 75,
+  "band": "advance",
+  "strongestCriterion": "escalation",
+  "weakestCriterion": "escalation",
+  "toneSample": false
+}
