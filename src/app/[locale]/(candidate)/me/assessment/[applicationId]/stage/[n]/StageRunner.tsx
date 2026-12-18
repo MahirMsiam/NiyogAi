@@ -25,7 +25,7 @@ export function StageRunner({
   answers: initial,
 }: {
   applicationId: string;
-  stage: 1 | 2;
+  stage: 1 | 2 | 3;
   deadlineAt: string;
   /** Server time when the page was rendered, to correct for a wrong device clock. */
   serverNow: number;
