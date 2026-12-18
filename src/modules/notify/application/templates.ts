@@ -14,6 +14,7 @@ export const TEMPLATE_PLACEHOLDERS = {
   assessment_review: ['jobTitle', 'portalUrl'],
   assessment_decline: ['jobTitle', 'portalUrl'],
   review_outcome: ['jobTitle', 'outcome', 'portalUrl'],
+  feedback_ready: ['jobTitle', 'portalUrl'],
 } as const;
 
 export type TemplateId = keyof typeof TEMPLATE_PLACEHOLDERS;
