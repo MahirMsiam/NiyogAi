@@ -41,3 +41,10 @@ export {
   type ReviewRequestItem,
   type ReviewRequestView,
 } from './application/review-requests';
+export {
+  assessmentQueue,
+  type AssessmentReader,
+  type AssessmentView,
+  type BlindAssessmentItem,
+  type BlindAssessmentReview,
+} from './application/assessment-queue';

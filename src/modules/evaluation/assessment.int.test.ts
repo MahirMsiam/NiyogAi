@@ -15,7 +15,17 @@ import { FORM } from '../../../tests/helpers/cv';
 import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { assessmentAttempts, assessmentResults, responses } from './assessment/infrastructure/schema';
-import { createEvaluation, type Assessment, type Stage, type StageView } from './index';
+import type { SessionUser } from '@/modules/identity';
+import { assessmentQueue, staffQueue } from '@/modules/pipeline';
+import {
+  createAssessmentReader,
+  createEvaluation,
+  createScreeningReader,
+  type Assessment,
+  type Evaluation,
+  type Stage,
+  type StageView,
+} from './index';
 
 const INVITED = new Date('2026-11-27T10:00:00.000Z');
 const CLOSES = new Date('2026-12-02T10:00:00.000Z');
@@ -30,6 +40,9 @@ let rt: JobsRuntime | undefined;
 let pipeline: Pipeline;
 let jobs: Jobs;
 let assessment: Assessment;
+let evaluationApi: Evaluation;
+let reader: ReturnType<typeof createAssessmentReader>;
+let audit: ReturnType<typeof createAuditWriter>;
 let id: string;
 let sttScript: SttPort['transcribe'] = async () => {
   throw new Error('No STT in this test');
@@ -66,13 +79,13 @@ async function setup() {
   await c.query(
     `TRUNCATE jobs.questions, jobs.job_config_versions, jobs.job_postings, jobs.positions,
      pipeline.decisions, pipeline.applications, pipeline.candidates, storage.files, notify.emails,
-     evaluation.assessment_attempts, evaluation.assessment_results CASCADE`,
+     evaluation.assessment_attempts, evaluation.assessment_results, evaluation.accommodations CASCADE`,
   );
   await c.query('DELETE FROM pgboss.job');
   await c.end();
 
   rt = createJobsRuntime({ db: t.db, connectionString: t.appUrl });
-  const audit = createAuditWriter(clock);
+  audit = createAuditWriter(clock);
   const notify = createNotify({ db: t.db, publisher: rt.publisher, email: createFakeEmailPort(), clock });
   jobs = createJobs({ db: t.db, clock, audit, publisher: rt.publisher });
   const files = createFileStore(t.db);
@@ -95,6 +108,8 @@ async function setup() {
   });
   evaluation.register(rt);
   assessment = evaluation.assessment;
+  evaluationApi = evaluation;
+  reader = createAssessmentReader({ db: t.db, jobs, pipeline, emailOf: async () => rahim.email });
   rt.registerHandler('test.sink', 'AssessmentSubmitted', async () => {});
   // No worker: each test delivers the timer events itself, at the time it chooses.
   await rt.start({ worker: false });
@@ -629,5 +644,165 @@ describe('voice answers (Task 5)', () => {
     expect(
       (await queued('AudioTranscriptionDeferred', 'evaluation.transcribe')).map((j) => j.start_after),
     ).toEqual([retryAt]);
+  });
+});
+
+const staff = (role: string, over: Partial<SessionUser> = {}): SessionUser =>
+  ({
+    id: admin.id,
+    sessionId: 's',
+    email: 'hr@shapla.test',
+    role,
+    accessLevel: 3,
+    locale: 'en',
+    mfaEnrolled: true,
+    mfaVerified: true,
+    ...over,
+  }) as SessionUser;
+const request = (note = 'I cannot use a microphone') => evaluationApi.accommodations.request(rahim, id, note);
+
+describe('written accommodation (ASM-06, D3)', () => {
+  const toStage3 = async () => {
+    for (const stage of [1, 2] as const) {
+      await start(stage);
+      await submit(stage);
+    }
+    return start(3);
+  };
+  const typed = (q: string) =>
+    assessment.save(rahim, id, 3, { answers: [{ questionId: q, text: 'My answer' }] });
+
+  it('approved: stage 3 takes typed answers, stored as the transcript the voice rubric scores', async () => {
+    await setup();
+    const voice = await toStage3();
+    const q = voice.questions[0]!.id;
+    expect(code(await typed(q))).toBe('validation_failed');
+    const r = take(await request());
+    expect(take(await request()).id).toBe(r.id);
+    expect(code(await typed(q))).toBe('validation_failed');
+    take(
+      await evaluationApi.accommodations.decide(staff('hr_admin'), r.id, {
+        approve: true,
+        reason: 'Documented need',
+      }),
+    );
+    take(await typed(q));
+    const rows = await t.db.execute(sql`SELECT answer_text, transcript, status FROM evaluation.responses`);
+    expect(rows.rows).toEqual([{ answer_text: 'My answer', transcript: 'My answer', status: 'transcribed' }]);
+  });
+
+  it('rejected: voice only', async () => {
+    await setup();
+    const voice = await toStage3();
+    const r = take(await request());
+    take(
+      await evaluationApi.accommodations.decide(staff('hr_recruiter'), r.id, {
+        approve: false,
+        reason: 'No grounds given',
+      }),
+    );
+    expect(code(await typed(voice.questions[0]!.id))).toBe('validation_failed');
+    expect(
+      code(
+        await evaluationApi.accommodations.decide(staff('hr_recruiter'), r.id, {
+          approve: true,
+          reason: 'Changed my mind',
+        }),
+      ),
+    ).toBe('conflict');
+  });
+
+  it('a pending request blocks the lapse; the decision extends the window by 48 hours', async () => {
+    await setup();
+    await invite();
+    take(await request());
+    now = CLOSES;
+    await deliver('AssessmentWindowClosed');
+    expect(await status()).toBe('assessment_invited');
+
+    const [row] = (await t.db.execute(sql`SELECT id FROM evaluation.accommodations`)).rows;
+    const decided = take(
+      await evaluationApi.accommodations.decide(staff('hr_recruiter'), row!.id as string, {
+        approve: true,
+        reason: 'Documented need',
+      }),
+    );
+    expect(decided.extendedUntil).toEqual(at(CLOSES, 48 * 60 * MIN));
+    expect(take(await assessment.overview(rahim, id)).closesAt).toEqual(decided.extendedUntil);
+    expect((await queued('AssessmentWindowClosed')).at(-1)!.start_after).toEqual(decided.extendedUntil);
+
+    now = decided.extendedUntil;
+    await deliver('AssessmentWindowClosed', () => true);
+    expect(await status()).toBe('lapsed');
+  });
+
+  it('refuses a short reason, a panel member and a missing second factor', async () => {
+    await setup();
+    const r = take(await request());
+    const call = (who: SessionUser, reason = 'A clear reason') =>
+      evaluationApi.accommodations.decide(who, r.id, { approve: true, reason }).then(code);
+    expect(await call(staff('hr_recruiter'), 'too short')).toBe('validation_failed');
+    expect(await call(staff('panel_member'))).toBe('forbidden');
+    expect(await call(staff('hr_recruiter', { mfaVerified: false }))).toBe('forbidden');
+    expect(await call(staff('hr_recruiter'))).toBe('ok');
+    expect(code(await evaluationApi.accommodations.listPending(staff('panel_member')))).toBe('forbidden');
+  });
+
+  it('another candidate cannot request or read one', async () => {
+    await setup();
+    expect(code(await evaluationApi.accommodations.request(stranger, id, 'x'))).toBe('not_found');
+    expect(code(await evaluationApi.accommodations.statusFor(stranger, id))).toBe('not_found');
+  });
+
+  it('the blind assessment review has answers, scores and flags and no identity', async () => {
+    await setup();
+    await start(1);
+    await submit(1);
+    const scenario = (await start(2)).questions[0]!.id;
+    take(
+      await assessment.save(rahim, id, 2, {
+        answers: [{ questionId: scenario, text: `I am ${FORM.fullName} from ${FORM.university}` }],
+        integrity: { pastes: 3 },
+      }),
+    );
+    await submit(2);
+    await start(3);
+    take(await assessment.save(rahim, id, 3, { answers: [] }));
+    await submit(3);
+    take(await pipeline.transition({ applicationId: id, event: 'assessment_to_review', actor: SYSTEM }));
+    const queue = assessmentQueue({ db: t.db, jobs, assessment: reader });
+    const review = take(await queue.getBlindReview(staff('hr_recruiter'), id));
+    const json = JSON.stringify(review);
+    expect(review.stages[1]!.integrity.pastes).toBe(3);
+    expect(json).toContain('I am');
+    for (const secret of [FORM.fullName, FORM.university, FORM.district]) expect(json).not.toContain(secret);
+    expect(json).not.toMatch(/gender/i);
+    expect(code(await queue.getBlindReview(staff('panel_member'), id))).toBe('forbidden');
+
+    const sq = staffQueue({
+      db: t.db,
+      clock,
+      audit,
+      publisher: rt!.publisher,
+      notify: createNotify({ db: t.db, publisher: rt!.publisher, email: createFakeEmailPort(), clock }),
+      jobs,
+      screening: createScreeningReader(t.db),
+      assessment: reader,
+      emailOf: async () => rahim.email,
+      appUrl: 'http://niyog.test',
+    });
+    take(
+      await sq.decideReview(staff('hr_recruiter'), {
+        applicationId: id,
+        outcome: 'advance',
+        reason: 'Strong answers overall',
+        expectedVersion: review.version,
+      }),
+    );
+    expect(await status()).toBe('viva_invited');
+    const decision = await t.db.execute(
+      sql`SELECT stage, outcome FROM pipeline.decisions WHERE stage = 'assessment'`,
+    );
+    expect(decision.rows).toEqual([{ stage: 'assessment', outcome: 'advance' }]);
   });
 });

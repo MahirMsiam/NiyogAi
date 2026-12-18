@@ -9,6 +9,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { Select } from '@/ui/Select';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../_guard';
+import { StaffTabs } from '../_tabs';
 
 export default async function QueuePage({ params, searchParams }: PageProps<'/[locale]/staff/queue'>) {
   const locale = (await params).locale as Locale;
@@ -33,6 +34,7 @@ export default async function QueuePage({ params, searchParams }: PageProps<'/[l
   const tb = await getTranslations('staff.review.band');
   return (
     <>
+      <StaffTabs locale={locale} current="queue" />
       <h1 className="text-h1 font-bold">{t('title')}</h1>
       <p className="mb-6 mt-2 max-w-prose text-muted-foreground">{t('intro')}</p>
       <form method="get" className="mb-6 flex items-end gap-3">

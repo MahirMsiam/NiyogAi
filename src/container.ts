@@ -20,8 +20,19 @@ import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
-import { createPipeline, reviewRequestService, staffQueue, type Pipeline } from '@/modules/pipeline';
-import { createEvaluation, createScreeningReader, type Evaluation } from '@/modules/evaluation';
+import {
+  assessmentQueue,
+  createPipeline,
+  reviewRequestService,
+  staffQueue,
+  type Pipeline,
+} from '@/modules/pipeline';
+import {
+  createAssessmentReader,
+  createEvaluation,
+  createScreeningReader,
+  type Evaluation,
+} from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -41,6 +52,8 @@ export type Container = {
   pipeline: Pipeline;
   assessment: Evaluation['assessment'];
   feedback: Evaluation['feedback'];
+  accommodations: Evaluation['accommodations'];
+  assessmentQueue: ReturnType<typeof assessmentQueue>;
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
   idempotent: ReturnType<typeof createIdempotency>;
@@ -141,6 +154,7 @@ function build(): Container {
     appUrl: cfg.APP_URL,
   });
   evaluation.register(runtime);
+  const assessmentReader = createAssessmentReader({ db, jobs, pipeline, emailOf: identity.getEmail });
   const staff = staffQueue({
     db,
     clock,
@@ -149,6 +163,7 @@ function build(): Container {
     notify,
     jobs,
     screening: createScreeningReader(db),
+    assessment: assessmentReader,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
   });
@@ -178,6 +193,8 @@ function build(): Container {
     pipeline,
     assessment: evaluation.assessment,
     feedback: evaluation.feedback,
+    accommodations: evaluation.accommodations,
+    assessmentQueue: assessmentQueue({ db, jobs, assessment: assessmentReader }),
     staffQueue: staff,
     reviewRequests,
     idempotent,

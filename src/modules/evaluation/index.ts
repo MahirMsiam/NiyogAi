@@ -1,13 +1,12 @@
 import type { HandlerOptions, JobsRuntime } from '@/shared/jobs';
+import { accommodationsService } from './assessment/application/accommodations';
 import { assessmentAttemptsService, type AssessmentDeps } from './assessment/application/attempts';
 import { assessmentScoring } from './assessment/application/score';
 import { assessmentAudioService, type AudioDeps } from './assessment/application/audio';
 import { feedbackService, type FeedbackDeps } from './feedback/application/feedback';
 import { screening, type ScreenDeps } from './screening/application/screen';
 
-export function createEvaluation(
-  deps: ScreenDeps & AssessmentDeps & FeedbackDeps & Pick<AudioDeps, 'stt'>,
-) {
+export function createEvaluation(deps: ScreenDeps & AssessmentDeps & FeedbackDeps & Pick<AudioDeps, 'stt'>) {
   const { screen, giveUp } = screening(deps);
   const scoring = assessmentScoring(deps);
   const { onEvent, ...assessment } = assessmentAttemptsService(deps);
@@ -16,6 +15,7 @@ export function createEvaluation(
   return {
     assessment: { ...assessment, putAudio },
     feedback: { getForUser },
+    accommodations: accommodationsService(deps),
     register(runtime: JobsRuntime, opts?: HandlerOptions): void {
       runtime.registerHandler(
         'evaluation.screen',
@@ -54,6 +54,8 @@ export type Evaluation = ReturnType<typeof createEvaluation>;
 export type Assessment = Evaluation['assessment'];
 export { screenings, type ReviewReason } from './screening/infrastructure/schema';
 export type { RedactedText } from './screening/domain/redact';
+export { createAssessmentReader } from './assessment/application/reader';
+export type { AccommodationItem, AccommodationStatus } from './assessment/application/accommodations';
 export { createScreeningReader } from './screening/application/reader';
 export {
   MAX_WRITTEN_WORDS,
