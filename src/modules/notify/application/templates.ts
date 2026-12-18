@@ -11,6 +11,7 @@ export const TEMPLATE_PLACEHOLDERS = {
   needs_text_cv: ['jobTitle', 'deadline', 'portalUrl'],
   assessment_reminder: ['jobTitle', 'deadline', 'portalUrl'],
   review_outcome: ['jobTitle', 'outcome', 'portalUrl'],
+  feedback_ready: ['jobTitle', 'portalUrl'],
 } as const;
 
 export type TemplateId = keyof typeof TEMPLATE_PLACEHOLDERS;

@@ -6,6 +6,7 @@ import type { Purpose } from './types';
  */
 export function fakeScript(purpose: Purpose, input: string): string {
   if (purpose === 'written.score' || purpose === 'voice.score') return fakeAnswers(purpose, input);
+  if (purpose === 'feedback.write') return fakeFeedback(input);
   if (purpose !== 'screening.fit') throw new Error(`No fake reply for ${purpose}`);
   const { rubric, redactedCv } = JSON.parse(input) as { rubric: { id: string }[]; redactedCv: string };
   const cv = redactedCv.replace(/^<cv>\n|\n<\/cv>$/g, '');
@@ -60,5 +61,26 @@ function fakeAnswers(purpose: 'written.score' | 'voice.score', input: string): s
       };
     }),
     instructionLikeContentDetected: false,
+  });
+}
+
+/** A fixed, bank-free report in the candidate's language. */
+function fakeFeedback(input: string): string {
+  const { candidateLocale: bn } = JSON.parse(input) as { candidateLocale: string };
+  const isBn = bn === 'bn';
+  const item = (n: number) => ({
+    area: isBn ? `উন্নয়নের ক্ষেত্র ${n}` : `Area ${n}`,
+    action: isBn
+      ? `এই ক্ষেত্রে একটি ছোট উদাহরণ লিখে অনুশীলন করুন ${n}।`
+      : `Practise writing one short example ${n}.`,
+  });
+  return JSON.stringify({
+    summary: isBn
+      ? 'আবেদনের জন্য ধন্যবাদ। এবার আমরা এগোতে পারছি না।'
+      : 'Thank you for applying. We cannot go further this time.',
+    strengths: isBn ? ['আপনি আগ্রহী।', 'আপনি সময় দিয়েছেন।'] : ['You are keen.', 'You gave it time.'],
+    improvements: [item(1), item(2), item(3)],
+    practiceSuggestions: [isBn ? 'মুখে বলে অনুশীলন করুন।' : 'Practise aloud.'],
+    language: isBn ? 'bn' : 'en',
   });
 }

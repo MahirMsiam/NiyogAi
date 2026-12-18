@@ -32,6 +32,10 @@
     "review_outcome": {
       "subject": "A person has reviewed your application: {jobTitle}",
       "body": "A member of our HR team has reviewed your application for {jobTitle}.\nOutcome: {outcome}\nDetails are in your portal: {portalUrl}"
+    },
+    "feedback_ready": {
+      "subject": "Your feedback is ready: {jobTitle}",
+      "body": "We could not take your application for {jobTitle} further this time.\nWe wrote feedback for you, with steps you can take to prepare for next time.\nRead it in your portal: {portalUrl}"
     }
   },
   "common": {
@@ -312,5 +316,16 @@
       "micError": "We could not start the microphone. Check that it is allowed and not in use, then try again.",
       "notSaved": "This browser could not save a copy of your recording. Do not close this page until it is uploaded."
     }
+  },
+  "feedback": {
+    "title": "Your feedback",
+    "forJob": "For {title}",
+    "summary": "Summary",
+    "strengths": "What went well",
+    "improvements": "What to work on next",
+    "practice": "How to practise",
+    "practiceNote": "Practice mode is coming soon. Until then, use these ideas on your own.",
+    "back": "Back to my applications",
+    "notFound": "We could not find this feedback."
   }
 }

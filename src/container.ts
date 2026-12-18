@@ -11,7 +11,12 @@ import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
 import { createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
-import { createEvaluation, createScreeningReader, type Assessment } from '@/modules/evaluation';
+import {
+  createEvaluation,
+  createScreeningReader,
+  type Assessment,
+  type Evaluation,
+} from '@/modules/evaluation';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -29,6 +34,7 @@ export type Container = {
   jobs: Jobs;
   pipeline: Pipeline;
   assessment: Assessment;
+  feedback: Evaluation['feedback'];
   staffQueue: ReturnType<typeof staffQueue>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
@@ -140,6 +146,7 @@ function build(): Container {
     jobs,
     pipeline,
     assessment: evaluation.assessment,
+    feedback: evaluation.feedback,
     staffQueue: staff,
     idempotent,
   };
