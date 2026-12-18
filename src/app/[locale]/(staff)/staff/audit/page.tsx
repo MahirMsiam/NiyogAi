@@ -1,0 +1,56 @@
+import Link from 'next/link';
+import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
+import { getContainer } from '@/container';
+import type { Locale } from '@/shared/kernel';
+import { DataTable } from '@/ui/DataTable';
+import { EmptyState } from '@/ui/EmptyState';
+import { staffUser } from '../_guard';
+
+export default async function AuditPage({ params }: PageProps<'/[locale]/staff/audit'>) {
+  const locale = (await params).locale as Locale;
+  setRequestLocale(locale);
+  const user = await staffUser(locale);
+  const [t, format, result] = await Promise.all([
+    getTranslations('staff.audit'),
+    getFormatter(),
+    getContainer().auditSampling.listPending(user),
+  ]);
+  if (!result.ok) return <p role="alert">{t('errorForbidden')}</p>;
+  return (
+    <>
+      <h1 className="text-h1 font-bold">{t('title')}</h1>
+      <p className="mb-6 mt-2 max-w-prose text-muted-foreground">{t('intro')}</p>
+      {result.value.length === 0 ? (
+        <EmptyState message={t('empty')} />
+      ) : (
+        <DataTable
+          caption={t('caption')}
+          rows={result.value}
+          rowKey={(r) => r.sampleId}
+          columns={[
+            { key: 'code', header: t('col.code'), cell: (r) => r.candidateCode },
+            { key: 'stage', header: t('col.stage'), cell: (r) => t(`stage.${r.stage}`) },
+            { key: 'decision', header: t('col.decision'), cell: (r) => t(`outcome.${r.outcome}`) },
+            {
+              key: 'day',
+              header: t('col.day'),
+              cell: (r) => format.dateTime(new Date(`${r.sampleDay}T00:00:00Z`), { dateStyle: 'medium' }),
+            },
+            {
+              key: 'open',
+              header: t('col.open'),
+              cell: (r) => (
+                <Link
+                  href={`/${locale}/staff/audit/${r.sampleId}`}
+                  className="inline-flex min-h-11 items-center text-primary underline"
+                >
+                  {t('open', { code: r.candidateCode })}
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
+    </>
+  );
+}

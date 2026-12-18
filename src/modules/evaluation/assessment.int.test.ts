@@ -1,3 +1,4 @@
+import { createPauses } from '@/modules/trust';
 import { Client } from 'pg';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -84,6 +85,7 @@ async function setup() {
     jobs,
     pipeline,
     files,
+    pauses: createPauses({ db: t.db, clock, audit }),
     llm: createGateway({ db: t.db, config: aiConfig, clock, transport: createFakeTransport(() => '') }),
     aiConfig,
     emailOf: async () => rahim.email,

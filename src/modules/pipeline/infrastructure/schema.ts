@@ -84,3 +84,32 @@ export const decisions = pipeline.table(
     ),
   ],
 );
+
+/** One decision picked for the daily blind audit. A review sets the four review columns together. */
+export const auditSamples = pipeline.table(
+  'audit_samples',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // UNIQUE: drawing the same day twice adds nothing.
+    decisionId: uuid('decision_id')
+      .notNull()
+      .unique()
+      .references(() => decisions.id),
+    jobPostingId: uuid('job_posting_id').notNull(),
+    stage: text('stage').notNull(),
+    sampleDay: date('sample_day').notNull(),
+    drawnAt: ts('drawn_at').notNull().defaultNow(),
+    reviewedBy: uuid('reviewed_by'),
+    reviewedAt: ts('reviewed_at'),
+    agree: boolean('agree'),
+    reason: text('reason'),
+    reinstated: boolean('reinstated').notNull().default(false),
+  },
+  (t) => [
+    index().on(t.jobPostingId, t.stage, t.reviewedAt),
+    check(
+      'audit_samples_review_complete',
+      sql`(${t.reviewedAt} IS NULL) = (${t.reviewedBy} IS NULL) AND (${t.reviewedAt} IS NULL) = (${t.agree} IS NULL)`,
+    ),
+  ],
+);
