@@ -15,9 +15,14 @@ import { assessmentOutcome, stageScore } from '../domain/outcome';
 import type { Stage } from '../domain/timer';
 import { assessmentAttempts, assessmentResults, responses } from '../infrastructure/schema';
 import { voiceOutputFor, writtenOutputFor, type AnswerSpec } from './agents/answers.schema';
+import type { DeclinePausePort } from '@/modules/trust';
 import type { AssessmentDeps } from './attempts';
 
-export type ScoreDeps = AssessmentDeps & { llm: LlmPort; aiConfig: AiConfig };
+export type ScoreDeps = AssessmentDeps & {
+  llm: LlmPort;
+  aiConfig: AiConfig;
+  pauses: Pick<DeclinePausePort, 'gateBand'>;
+};
 
 const OUTCOMES: Record<
   Band,
@@ -170,9 +175,14 @@ export function assessmentScoring(deps: ScoreDeps) {
       incomplete,
       shadow,
     });
-    const { event: move, template } = OUTCOMES[outcome.band];
-
     // Slow work is done: from here on, everything is written on `tx`.
+    // While declines are paused, an automatic decline goes to a person instead (DEC-07).
+    const gated = await deps.pauses.gateBand(tx, app.jobPostingId, 'assessment', outcome.band);
+    if (gated.held) {
+      outcome.band = gated.band;
+      outcome.reviewReason = 'decline_paused';
+    }
+    const { event: move, template } = OUTCOMES[outcome.band];
     for (const [stage, r] of [
       [2, written],
       [3, voice],

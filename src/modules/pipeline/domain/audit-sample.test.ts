@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickSample } from './audit-sample';
+import { dhakaDayRange, pickSample, previousDhakaDay } from './audit-sample';
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `d${i}`);
 
@@ -20,5 +20,21 @@ describe('UNIT-AUDIT-SAMPLE', () => {
     const s = pickSample(ids(100), 'x');
     expect(new Set(s).size).toBe(5);
     for (const id of s) expect(ids(100)).toContain(id);
+  });
+});
+
+describe('UNIT-AUDIT-DAY', () => {
+  it('00:15 Dhaka on the 12th draws the 11th', () =>
+    expect(previousDhakaDay(new Date('2026-12-11T18:15:00Z'))).toBe('2026-12-11'));
+  it('late evening Dhaka is still the same Dhaka day', () =>
+    expect(previousDhakaDay(new Date('2026-12-12T17:59:00Z'))).toBe('2026-12-11'));
+  it('a day is 24 hours from 00:00 +06:00', () => {
+    const r = dhakaDayRange('2026-12-11')!;
+    expect(r.start.toISOString()).toBe('2026-12-10T18:00:00.000Z');
+    expect(r.end.getTime() - r.start.getTime()).toBe(86_400_000);
+  });
+  it('rejects a malformed or impossible day', () => {
+    expect(dhakaDayRange('11/12/2026')).toBeNull();
+    expect(dhakaDayRange('2026-13-40')).toBeNull();
   });
 });

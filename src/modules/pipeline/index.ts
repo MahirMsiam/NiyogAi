@@ -48,3 +48,11 @@ export {
   type BlindAssessmentItem,
   type BlindAssessmentReview,
 } from './application/assessment-queue';
+export {
+  createAuditSampling,
+  type AuditQueueItem,
+  type AuditReview,
+  type AuditReviewedHook,
+  type AuditSampleView,
+  type AuditSampling,
+} from './application/audit-sampling';

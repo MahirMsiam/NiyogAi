@@ -6,7 +6,8 @@ import { DomainError, err, ok, type Band, type Result } from '@/shared/kernel';
 import { applications } from '../infrastructure/schema';
 import { candidateCode, isUuid, type BlindQueueItem } from './staff-queue';
 
-export type AssessmentReviewReason = 'borderline' | 'shadow_mode' | 'ai_unavailable' | 'incomplete';
+export type AssessmentReviewReason =
+  'borderline' | 'shadow_mode' | 'ai_unavailable' | 'incomplete' | 'decline_paused';
 
 /** What the evaluation module stored of an assessment; its text is already redacted. */
 export type AssessmentView = {

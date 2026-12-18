@@ -2,7 +2,7 @@ import { boolean, integer, jsonb, text, timestamp, uuid } from 'drizzle-orm/pg-c
 import type { Band } from '@/shared/kernel';
 import { evaluation } from '@/shared/db/schemas';
 
-export type ReviewReason = 'borderline' | 'shadow_mode' | 'ai_unavailable';
+export type ReviewReason = 'borderline' | 'shadow_mode' | 'ai_unavailable' | 'decline_paused';
 
 /**
  * One row per application. The AI columns stay null when no AI scored it (ineligible, or the

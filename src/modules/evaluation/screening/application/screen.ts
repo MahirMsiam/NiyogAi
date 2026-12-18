@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Jobs } from '@/modules/jobs';
 import type { Notify, TemplateId } from '@/modules/notify';
+import type { DeclinePausePort } from '@/modules/trust';
 import type { Pipeline, ScreeningSubject, TransitionCommand } from '@/modules/pipeline';
 import { loadPrompt, type AiConfig, type LlmPort } from '@/shared/ai';
 import type { AuditWriter } from '@/shared/audit';
@@ -29,6 +30,7 @@ export type ScreenDeps = {
   jobs: Pick<Jobs, 'getConfigVersion' | 'getJobSchedule'>;
   pipeline: Pick<Pipeline, 'getForScreening' | 'transition' | 'transitionInTx'>;
   files: FileStore;
+  pauses: Pick<DeclinePausePort, 'gateBand'>;
   llm: LlmPort;
   aiConfig: AiConfig;
   emailOf: (userId: string) => Promise<string | null>;
@@ -115,9 +117,16 @@ export function screening(deps: ScreenDeps) {
     app: ScreeningSubject,
     o: { band: Band; row: Partial<Row>; actor: Actor; aiBand?: Band; windowDays: number },
   ) {
-    const { event, template } = OUTCOMES[o.band];
+    // While automatic declines are paused for this job, a would-be decline waits for a person instead.
+    const gated = await deps.pauses.gateBand(tx, app.jobPostingId, 'screening', o.band);
+    const { event, template } = OUTCOMES[gated.band];
     const completedAt = deps.clock.now();
-    await save(tx, app.applicationId, { ...o.row, band: o.band, completedAt });
+    await save(tx, app.applicationId, {
+      ...o.row,
+      band: gated.band,
+      ...(gated.held && { reviewReason: 'decline_paused' as const }),
+      completedAt,
+    });
     // The assessment itself arrives with Plan 2; the window comes from the job's rules.
     const deadline = date(new Date(completedAt.getTime() + o.windowDays * DAY_MS), app.locale);
     await email(tx, app, template, `${template}:${app.applicationId}`, { deadline });
@@ -125,7 +134,8 @@ export function screening(deps: ScreenDeps) {
       applicationId: app.applicationId,
       event,
       actor: SYSTEM,
-      decision: { stage: 'screening', outcome: o.band, aiBand: o.aiBand },
+      // A held decline is not an AI decision, so it carries no AI band (like shadow mode).
+      decision: { stage: 'screening', outcome: gated.band, aiBand: gated.held ? undefined : o.aiBand },
     });
     await deps.audit.append(tx, {
       actor: o.actor,
@@ -133,7 +143,8 @@ export function screening(deps: ScreenDeps) {
       entityType: 'application',
       entityId: app.applicationId,
       data: {
-        band: o.band,
+        band: gated.band,
+        ...(gated.held && { held: 'decline_paused' }),
         aiBand: o.row.aiBand ?? null,
         fitScore: o.row.fitScore ?? null,
         injectionFlag: o.row.injectionFlag ?? false,

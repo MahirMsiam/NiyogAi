@@ -22,9 +22,11 @@ import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
 import {
   assessmentQueue,
+  createAuditSampling,
   createPipeline,
   reviewRequestService,
   staffQueue,
+  type AuditSampling,
   type Pipeline,
 } from '@/modules/pipeline';
 import {
@@ -33,6 +35,7 @@ import {
   createScreeningReader,
   type Evaluation,
 } from '@/modules/evaluation';
+import { createPauses, type Pauses } from '@/modules/trust';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -54,6 +57,8 @@ export type Container = {
   feedback: Evaluation['feedback'];
   accommodations: Evaluation['accommodations'];
   assessmentQueue: ReturnType<typeof assessmentQueue>;
+  pauses: Pauses;
+  auditSampling: AuditSampling;
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
   idempotent: ReturnType<typeof createIdempotency>;
@@ -138,6 +143,7 @@ function build(): Container {
     jobs,
     files,
   });
+  const pauses = createPauses({ db, clock, audit });
   const evaluation = createEvaluation({
     db,
     clock,
@@ -147,6 +153,7 @@ function build(): Container {
     jobs,
     pipeline,
     files,
+    pauses,
     llm,
     stt,
     aiConfig,
@@ -177,6 +184,16 @@ function build(): Container {
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
   });
+  const auditSampling = createAuditSampling({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    screening: createScreeningReader(db),
+    // Wired here so pipeline never imports trust.
+    onReviewed: pauses.evaluateAudit,
+  });
+  auditSampling.register(runtime);
   const idempotent = createIdempotency(db, clock);
   return {
     pool,
@@ -195,6 +212,8 @@ function build(): Container {
     feedback: evaluation.feedback,
     accommodations: evaluation.accommodations,
     assessmentQueue: assessmentQueue({ db, jobs, assessment: assessmentReader }),
+    pauses,
+    auditSampling,
     staffQueue: staff,
     reviewRequests,
     idempotent,

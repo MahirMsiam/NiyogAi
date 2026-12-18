@@ -1,3 +1,4 @@
+import { createPauses } from '@/modules/trust';
 import { Client } from 'pg';
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -94,6 +95,7 @@ async function setup(
     },
   });
   evaluation = createEvaluation({
+    pauses: createPauses({ db: t.db, clock, audit }),
     stt: {
       transcribe: async () => {
         throw new Error('stt is not used in this test');

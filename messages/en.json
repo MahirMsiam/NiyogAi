@@ -244,7 +244,8 @@
         "borderline": "Borderline score",
         "ai_unavailable": "AI unavailable",
         "shadow_mode": "AI in trial mode",
-        "text_deadline": "CV text not provided in time"
+        "text_deadline": "CV text not provided in time",
+        "decline_paused": "Automatic declines are paused"
       },
       "more": "Next page",
       "filterJob": "Position",
@@ -343,7 +344,8 @@
         "borderline": "Borderline score",
         "shadow_mode": "AI in trial mode",
         "ai_unavailable": "AI unavailable",
-        "incomplete": "Assessment not completed"
+        "incomplete": "Assessment not completed",
+        "decline_paused": "Automatic declines are paused for this job"
       },
       "transcriptNote": "Voice answers are shown as text. Audio is not played in review.",
       "stage": "Stage {n}",
@@ -371,6 +373,86 @@
         "approved": "Approved",
         "rejected": "Rejected"
       }
+    },
+    "auditLink": "Audit sample",
+    "pauseBanner": {
+      "title": "Automatic declines are paused for {count, plural, one {# job} other {# jobs}}. Those candidates go to a person instead.",
+      "open": "See {job}"
+    },
+    "audit": {
+      "title": "Daily audit sample",
+      "intro": "A few automatic decisions from yesterday, picked at random. Judge each one on the evidence only. Names and contact details are hidden.",
+      "empty": "No samples are waiting.",
+      "caption": "Automatic decisions waiting for an audit check",
+      "col": {
+        "code": "Candidate",
+        "stage": "Stage",
+        "decision": "Automatic decision",
+        "day": "Decided on",
+        "open": "Action"
+      },
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment"
+      },
+      "outcome": {
+        "advance": "Advance",
+        "decline": "Decline"
+      },
+      "open": "Check {code}",
+      "back": "Back to the samples",
+      "blindNote": "Blind review: identity is hidden",
+      "title1": "Check {code}",
+      "decision": "Automatic decision: {outcome}",
+      "score": "Fit score: {score} out of 100",
+      "noEvidence": "No CV text is shown for this stage. Judge by the AI band.",
+      "aiBand": "AI band",
+      "cv": "CV (identifying details removed)",
+      "agree": "I agree with this decision",
+      "disagree": "I disagree",
+      "reason": "Reason",
+      "reasonHelp": "Needed when you disagree, at least 10 characters. It is saved in the audit record.",
+      "reasonShort": "Write at least 10 characters.",
+      "reinstate": "Reverse this decline and invite the candidate to continue",
+      "submit": "Save check",
+      "saved": "Check saved.",
+      "errorConflict": "This sample was already checked or the application changed.",
+      "errorForbidden": "You are not allowed to check samples.",
+      "errorGeneric": "The check could not be saved. Try again."
+    },
+    "pauses": {
+      "title": "Automatic decline pauses: {job}",
+      "intro": "While a pause is active, candidates who would be declined automatically wait for a person to decide. Advances are not affected.",
+      "empty": "This job has never been paused.",
+      "caption": "Pause history",
+      "col": {
+        "stage": "Stage",
+        "reason": "Cause",
+        "started": "Started",
+        "status": "Status",
+        "action": "Action"
+      },
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment"
+      },
+      "cause": {
+        "audit_agreement": "Audit agreement too low",
+        "adverse_impact": "Fairness monitor"
+      },
+      "active": "Paused",
+      "lifted": "Lifted: {reason}",
+      "lift": "Lift pause",
+      "liftReason": "Reason for lifting",
+      "liftHelp": "At least 10 characters. Only an HR admin can lift a pause. It is saved in the audit record.",
+      "reasonShort": "Write at least 10 characters.",
+      "confirm": "Lift the pause",
+      "adminOnly": "Only an HR admin can lift a pause.",
+      "saved": "Pause lifted. Automatic declines resume.",
+      "errorForbidden": "You are not allowed to lift this pause.",
+      "errorGeneric": "The pause could not be lifted. Try again.",
+      "forbidden": "Your role cannot see pauses.",
+      "back": "Back to the queue"
     }
   },
   "ui": {

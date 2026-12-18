@@ -4,7 +4,7 @@ import { computeFitScore, type Rating, type Rubric } from '../../screening/domai
 import { combine, type StageWeights } from './combine';
 import type { Stage } from './timer';
 
-export type ReviewReason = 'borderline' | 'shadow_mode' | 'incomplete' | 'ai_unavailable';
+export type ReviewReason = 'borderline' | 'shadow_mode' | 'incomplete' | 'ai_unavailable' | 'decline_paused';
 
 /** Mean of the per-answer rubric scores (0-100). An answer the model did not return counts 0. */
 export function stageScore(

@@ -3,7 +3,8 @@ import type { Band } from '@/shared/kernel';
 import { evaluation } from '@/shared/db/schemas';
 
 /** Why a person, not the AI, decides this assessment. */
-export type AssessmentReviewReason = 'borderline' | 'shadow_mode' | 'ai_unavailable' | 'incomplete';
+export type AssessmentReviewReason =
+  'borderline' | 'shadow_mode' | 'ai_unavailable' | 'incomplete' | 'decline_paused';
 
 const ts = (n: string) => timestamp(n, { withTimezone: true, mode: 'date' });
 

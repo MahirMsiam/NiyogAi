@@ -11,7 +11,8 @@ import { DomainError, err, ok, type Band, type Clock, type Locale, type Result }
 import { applications, candidates } from '../infrastructure/schema';
 import { transitionInTx } from './transition';
 
-export type QueueReason = 'borderline' | 'ai_unavailable' | 'shadow_mode' | 'text_deadline';
+export type QueueReason =
+  'borderline' | 'ai_unavailable' | 'shadow_mode' | 'text_deadline' | 'decline_paused';
 
 /** What the Level 1 screening stored. The evaluation module provides it (it cannot be imported here). */
 export type ScreeningView = {
@@ -20,7 +21,7 @@ export type ScreeningView = {
   reasons: unknown;
   fitScore: number | null;
   aiBand: Band | null;
-  reviewReason: 'borderline' | 'shadow_mode' | 'ai_unavailable' | null;
+  reviewReason: 'borderline' | 'shadow_mode' | 'ai_unavailable' | 'decline_paused' | null;
   injectionFlag: boolean;
 };
 /** The part of an assessment result a decision needs. The evaluation module provides it. */
