@@ -1,0 +1,12 @@
+{
+  "id": "wr-08",
+  "scenarioRef": "field-counsellor#scenario2",
+  "lang": "en",
+  "answer": "On finding the source of the worry: Asks one person. On accurate, honest information: Explains real side effects, dispels the false claim and offers referral and other methods. On practical one-week plan: Ordered actions with trusted local people and a follow-up.",
+  "humanRatings": {
+    "find_cause": 2,
+    "accurate_information": 4,
+    "practical_plan": 4
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

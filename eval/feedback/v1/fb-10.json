@@ -1,0 +1,15 @@
+{
+  "id": "fb-10",
+  "locale": "en",
+  "job": "field-counsellor",
+  "stageScores": {
+    "mcq": 18,
+    "written": 23,
+    "voice": 25
+  },
+  "weighted": 22,
+  "band": "decline",
+  "strongestCriterion": "family_respect",
+  "weakestCriterion": "privacy_safety",
+  "toneSample": true
+}

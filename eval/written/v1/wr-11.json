@@ -1,0 +1,12 @@
+{
+  "id": "wr-11",
+  "scenarioRef": "production-officer#scenario1",
+  "lang": "bn",
+  "answer": "সমস্যা থামানো ও আলাদা করা বিষয়ে: Stops but does not segregate affected product। সঠিক ব্যক্তিকে জানানো ও নথিভুক্ত করা বিষয়ে: Informs someone later। কারণ অনুসন্ধান ও পরবর্তী পদক্ষেপ বিষয়ে: No investigation।",
+  "humanRatings": {
+    "containment": 2,
+    "escalation": 2,
+    "cause_and_plan": 0
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

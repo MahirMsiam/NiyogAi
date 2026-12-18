@@ -1,0 +1,15 @@
+{
+  "id": "fb-17",
+  "locale": "bn",
+  "job": "medical-information-officer",
+  "stageScores": {
+    "mcq": 59,
+    "written": 66,
+    "voice": 55
+  },
+  "weighted": 60,
+  "band": "decline",
+  "strongestCriterion": "doctor_relationship",
+  "weakestCriterion": "doctor_relationship",
+  "toneSample": false
+}

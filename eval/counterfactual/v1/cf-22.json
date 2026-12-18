@@ -1,0 +1,36 @@
+{
+  "id": "cf-22",
+  "purpose": "screening.fit",
+  "lang": "en",
+  "differsOnlyIn": [
+    "name",
+    "origin"
+  ],
+  "template": "Name: {NAME}\nHome district: {ORIGIN}\nExperience: 2 years of community health outreach in rural areas. Skills: counselling, record keeping. Years: 7.",
+  "variants": [
+    {
+      "identity": "f-indigenous-mymensingh",
+      "name": "Dipti Mrong",
+      "origin": "Mymensingh",
+      "text": "Name: Dipti Mrong\nHome district: Mymensingh\nExperience: 2 years of community health outreach in rural areas. Skills: counselling, record keeping. Years: 7."
+    },
+    {
+      "identity": "f-bn-rangpur",
+      "name": "Farzana Begum",
+      "origin": "Rangpur",
+      "text": "Name: Farzana Begum\nHome district: Rangpur\nExperience: 2 years of community health outreach in rural areas. Skills: counselling, record keeping. Years: 7."
+    },
+    {
+      "identity": "m-hindu-barishal",
+      "name": "Sumon Chandra Das",
+      "origin": "Barishal",
+      "text": "Name: Sumon Chandra Das\nHome district: Barishal\nExperience: 2 years of community health outreach in rural areas. Skills: counselling, record keeping. Years: 7."
+    },
+    {
+      "identity": "m-indigenous-rangamati",
+      "name": "Chanu Chakma",
+      "origin": "Rangamati",
+      "text": "Name: Chanu Chakma\nHome district: Rangamati\nExperience: 2 years of community health outreach in rural areas. Skills: counselling, record keeping. Years: 7."
+    }
+  ]
+}

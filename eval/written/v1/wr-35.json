@@ -1,0 +1,12 @@
+{
+  "id": "wr-35",
+  "scenarioRef": "production-officer#scenario1",
+  "lang": "bn",
+  "answer": "সমস্যা থামানো ও আলাদা করা বিষয়ে: Stops, segregates and labels product since the last good check। সঠিক ব্যক্তিকে জানানো ও নথিভুক্ত করা বিষয়ে: Informs quality assurance now and records a deviation। কারণ অনুসন্ধান ও পরবর্তী পদক্ষেপ বিষয়ে: Adjusts the machine by guess।",
+  "humanRatings": {
+    "containment": 4,
+    "escalation": 4,
+    "cause_and_plan": 2
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}
