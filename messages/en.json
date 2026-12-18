@@ -268,5 +268,21 @@
   "ui": {
     "close": "Close",
     "dismiss": "Dismiss"
+  },
+  "assessment": {
+    "questionPosition": "Question {n} of {total}",
+    "answerLabel": "Your answer",
+    "wordCount": "{count} of {max} words",
+    "overLimit": "Over the {max}-word limit. Shorten your answer before you submit.",
+    "timeLeft": "Time left",
+    "timerWarning": "Less than 5 minutes left",
+    "timerCritical": "Less than 1 minute left",
+    "timerExpired": "Time is up",
+    "announceWarning": "5 minutes left in this stage.",
+    "announceCritical": "1 minute left in this stage.",
+    "integrityNotice": "For fairness we record when you paste text or switch away from this page. This is shown to the reviewer and does not decide your result on its own.",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "saveFailed": "Not saved yet. We will try again. Your answer is still on this page."
   }
 }

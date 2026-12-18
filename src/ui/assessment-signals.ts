@@ -1,0 +1,71 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+export const AUTOSAVE_MS = 10_000;
+
+export type Signals = { pastes: number; hidden: number };
+
+/** Framework-free core so it is unit-testable without a DOM. */
+export function createAutosave(opts: {
+  save: () => Promise<void> | void;
+  isDirty: () => boolean;
+  intervalMs?: number;
+}) {
+  let saving = false;
+  const run = async () => {
+    if (saving || !opts.isDirty()) return; // one save at a time; nothing to send when unchanged
+    saving = true;
+    try {
+      await opts.save();
+    } catch {
+      // stays dirty, so the next tick or blur retries
+    } finally {
+      saving = false;
+    }
+  };
+  const id = setInterval(() => void run(), opts.intervalMs ?? AUTOSAVE_MS);
+  return { flush: run, stop: () => clearInterval(id) };
+}
+
+/**
+ * Autosaves every 10 s while dirty, and returns `flush` (call on blur) plus recorders for the
+ * paste / tab-hidden counters. `save` receives the counters so they travel with the answer.
+ */
+export function useAssessmentSignals(opts: {
+  save: (signals: Signals) => Promise<void> | void;
+  isDirty: () => boolean;
+}) {
+  const signals = useRef<Signals>({ pastes: 0, hidden: 0 });
+  const latest = useRef(opts);
+  useEffect(() => {
+    latest.current = opts;
+  });
+  const autosave = useRef<ReturnType<typeof createAutosave> | null>(null);
+
+  useEffect(() => {
+    const a = createAutosave({
+      save: () => latest.current.save({ ...signals.current }),
+      isDirty: () => latest.current.isDirty(),
+    });
+    autosave.current = a;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        signals.current.hidden++;
+        void a.flush(); // tab hidden: persist now, the page may be frozen or closed
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      a.stop();
+    };
+  }, []);
+
+  return {
+    flush: () => autosave.current?.flush(),
+    recordPaste: () => {
+      signals.current.pastes++;
+    },
+  };
+}
