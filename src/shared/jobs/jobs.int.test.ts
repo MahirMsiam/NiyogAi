@@ -22,6 +22,14 @@ afterEach(async () => {
 const newRuntime = () =>
   createJobsRuntime({ db: t.db, connectionString: t.appUrl, pollingIntervalSeconds: 0.5 });
 
+const newCronRuntime = () =>
+  createJobsRuntime({
+    db: t.db,
+    connectionString: t.appUrl,
+    pollingIntervalSeconds: 0.5,
+    cronMonitorIntervalSeconds: 2,
+  });
+
 describe('jobs runtime', () => {
   it('event published in a committed tx is handled once', async () => {
     rt = newRuntime();
@@ -111,4 +119,27 @@ describe('jobs runtime', () => {
     await rt.start({ worker: false });
     await withTx(t.db, (tx) => rt!.publisher.publish(tx, makeEvent('nobody.listens', SYSTEM, {}, clock)));
   });
+
+  it('a cron fires once per tick even with two workers', async () => {
+    rt = newCronRuntime();
+    const other = newCronRuntime();
+    const fired: Date[] = [];
+    const register = (r: JobsRuntime) =>
+      r.registerCron('test.cron', '* * * * *', 'Asia/Dhaka', async (firedAt, tx) => {
+        await tx.execute(sql`SELECT 1`);
+        fired.push(firedAt);
+      });
+    register(rt);
+    register(other);
+    try {
+      await rt.start({ worker: true });
+      await other.start({ worker: true });
+      await eventually(() => expect(fired.length).toBeGreaterThan(0), 100_000);
+      await wait(4000);
+      const ticks = fired.map((d) => Math.floor(d.getTime() / 60_000));
+      expect(new Set(ticks).size).toBe(ticks.length);
+    } finally {
+      await other.stop();
+    }
+  }, 130_000);
 });
