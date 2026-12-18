@@ -159,6 +159,9 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
     await log(tx, actor, 'assessment.submitted', applicationId, { incomplete });
   }
 
+  /** The window, not the stage timer, shortened this attempt: whoever closes it, it is incomplete. */
+  const cutShort = (a: Attempt) => a.deadlineAt < deadlineFor(a.stage, a.startedAt);
+
   /** `a` must be locked and in progress. `drawn` are its questions, for marking stage 1. */
   async function close(tx: Tx, a: Attempt, actor: Actor, drawn: Question[]) {
     let score: number | null = null;
@@ -333,7 +336,7 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
       if (a.status === 'submitted') return { next };
       if (status !== 'assessment_in_progress') throw conflict('This stage is closed');
       await close(tx, a, actor, drawn);
-      if (stage === 3) await complete(tx, applicationId, actor, false);
+      if (stage === 3) await complete(tx, applicationId, actor, cutShort(a));
       return { next };
     });
   }
@@ -419,7 +422,7 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
     if (!reached(new Date(a.deadlineAt.getTime() + graceFor(stage)))) return;
     await close(tx, a, SYSTEM, await deps.jobs.getQuestionsByIds(a.questionIds));
     // Incomplete if the window, not the stage timer, cut the last stage short.
-    if (stage === 3) await complete(tx, applicationId, SYSTEM, a.deadlineAt < deadlineFor(3, a.startedAt));
+    if (stage === 3) await complete(tx, applicationId, SYSTEM, cutShort(a));
   }
 
   return { overview, start, get, save, submit, onEvent };

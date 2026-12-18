@@ -465,6 +465,28 @@ describe('assessment attempts', () => {
     expect(await submissions()).toEqual([{ applicationId: id, incomplete: true }]);
   });
 
+  it('a voice stage cut short by the window is incomplete however it is closed', async () => {
+    for (const closer of ['candidate', 'window'] as const) {
+      await setup();
+      await invite();
+      for (const stage of [1, 2] as const) {
+        await start(stage);
+        await submit(stage);
+      }
+      now = at(CLOSES, -MIN);
+      await start(3);
+      now = at(CLOSES, 2 * MIN);
+      if (closer === 'candidate') await submit(3);
+      else {
+        // The stage timer was lost: the window close alone must finish it once the grace is over.
+        now = at(CLOSES, 5 * MIN);
+        await deliver('AssessmentWindowClosed');
+      }
+      expect(await status()).toBe('assessment_scoring');
+      expect(await submissions()).toEqual([{ applicationId: id, incomplete: true }]);
+    }
+  });
+
   it('sends one reminder', async () => {
     await setup();
     await invite();
