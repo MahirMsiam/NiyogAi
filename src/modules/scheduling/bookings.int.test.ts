@@ -145,8 +145,14 @@ describe('openSlots', () => {
     const r = await svc.openSlots(RAHIM, a);
     expect(r.ok && r.value.map((s) => s.id)).toEqual([free]);
   });
-  it('shows nothing once the application is past viva_invited', async () => {
+  it('still lists free slots while viva_scheduled, for the one reschedule', async () => {
     const a = await app(RAHIM, 'viva_scheduled');
+    const free = await slot(days(3));
+    const r = await svc.openSlots(RAHIM, a);
+    expect(r.ok && r.value.map((s) => s.id)).toEqual([free]);
+  });
+  it('shows nothing once the viva is over', async () => {
+    const a = await app(RAHIM, 'viva_completed');
     await slot(days(3));
     const r = await svc.openSlots(RAHIM, a);
     expect(r.ok && r.value).toEqual([]);
