@@ -296,7 +296,8 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/applications/{id}/assessment/stages/3/responses/{qid}/audio` | POST (multipart) | owner |
 | `/feedback/{applicationId}` | GET | owner |
 | `/viva/slots?applicationId=` | GET | owner (invited) |
-| `/bookings` | POST, DELETE `/bookings/{id}` (reschedule) | owner |
+| `/bookings` | POST `{applicationId, slotId}` | owner |
+| `/bookings/{id}/reschedule` | POST `{slotId}` (once, at least 24 h before the slot) | owner |
 | `/offers/{id}` | GET; POST `/accept`, `/decline` | owner |
 | `/assistant/messages` | POST (stream, SSE) | public (rate-limited), signed-in |
 | `/practice/sessions` | POST; `/practice/sessions/{id}/answers` POST | signed-in |
@@ -304,9 +305,15 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/staff/queue` | GET (borderline, audit samples, review requests, accommodations, stuck items) | HR |
 | `/staff/jobs/{id}/pauses` | GET; POST `/{pauseId}/lift` `{reason}` | HR (read), HR admin (lift) |
 | `/staff/applications/{id}/decisions` | POST `{decision, reason}` | HR (human transitions) |
-| `/staff/viva/slots` | GET, POST, DELETE | HR |
-| `/staff/bookings/{id}/scores` | POST | panel (assigned) |
+| `/staff/viva/slots` | GET `?jobPostingId=`, POST | HR |
+| `/staff/viva/slots/{id}` | DELETE (only while it has no booking) | HR |
+| `/staff/viva/slots/{id}/members/{memberId}` | DELETE `{newChairId?}` | HR |
+| `/staff/viva/mine` | GET (my assigned vivas) | panel, HR |
+| `/staff/bookings/{id}/brief` | GET | panel (assigned), HR |
+| `/staff/bookings/{id}/scores` | GET, POST `{ratings, comment, recommendation}` | panel (assigned) |
 | `/staff/bookings/{id}/outcome` | POST `{selected \| not_selected, reason}` | panel chair, HR |
+| `/staff/bookings/{id}/no-show` | POST | panel chair, HR |
+| `/staff/applications/{id}/viva-reopen` | POST `{reason}` | HR |
 | `/staff/offers` | POST (draft), POST `/{id}/approve` | HR / HR admin |
 | `/staff/knowledge` | GET, POST, PATCH, POST `/{id}/publish` | HR admin |
 | `/staff/analytics/*` | GET | HR, HR admin |
