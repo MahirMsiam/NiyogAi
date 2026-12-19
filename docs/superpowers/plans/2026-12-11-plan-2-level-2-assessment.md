@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** Decisions D1–D7 accepted on 2026-12-11. Nothing in it is implemented.
+**Status (2026-12-19):** Decisions D1–D7 accepted on 2026-12-11. Merged on `feat/assessment` (not on `main`, not deployed): Tasks 1-6 and 8-13, plus the Task 14 eval plumbing (Step 1) and route walk (Step 2). Task 7 (stage 3 voice page) is being finished in another lane. Evidence: the unit project passes (43 files, 381 tests); integration tests exist for most tasks but have NOT been run (no Docker/Postgres where this was checked), so they are NOT VERIFIED. Task 14 Step 3 (full run including build and e2e) is NOT VERIFIED; Steps 4-5 are done in the docs.
 
 **Goal:** A candidate who passes Level 1 takes a three-stage assessment (knowledge test, written task, voice interview), gets a decision and, if declined, feedback and the right to a human review. HR reviews borderline cases and a daily audit sample, and automatic declines pause when the audit says the AI is wrong too often.
 

@@ -1,6 +1,16 @@
 import type { Pool } from 'pg';
-import { buildAiConfig } from '../ai.config';
-import { createFakeTransport, createGateway, fakeScript, type AiConfig, type LlmPort } from '@/shared/ai';
+import { buildAiConfig, STT_PROVIDER } from '../ai.config';
+import {
+  createFakeSttTransport,
+  createFakeTransport,
+  createGateway,
+  createOpenAiSttTransport,
+  createSttGateway,
+  fakeScript,
+  type AiConfig,
+  type LlmPort,
+  type SttPort,
+} from '@/shared/ai';
 import { config } from '@/shared/config/config';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import { createDb, createPool, type Db } from '@/shared/db/client';
@@ -10,8 +20,24 @@ import { logger } from '@/shared/observability/logger';
 import { createNotify, createSmtpEmailPort, type Notify } from '@/modules/notify';
 import { createIdentity, type Identity } from '@/modules/identity';
 import { createJobs, type Jobs } from '@/modules/jobs';
-import { createPipeline, staffQueue, type Pipeline } from '@/modules/pipeline';
-import { createEvaluation, createScreeningReader } from '@/modules/evaluation';
+import {
+  assessmentQueue,
+  createAuditSampling,
+  createPipeline,
+  reviewRequestService,
+  staffQueue,
+  type AuditSampling,
+  type Pipeline,
+} from '@/modules/pipeline';
+import {
+  createAssessmentReader,
+  createAssessmentSummaries,
+  createScreeningSummaries,
+  createEvaluation,
+  createScreeningReader,
+  type Evaluation,
+} from '@/modules/evaluation';
+import { createPauses, type Pauses } from '@/modules/trust';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -23,19 +49,27 @@ export type Container = {
   audit: AuditWriter;
   aiConfig: AiConfig;
   llm: LlmPort;
+  stt: SttPort;
   runtime: JobsRuntime;
   notify: Notify;
   identity: Identity;
   jobs: Jobs;
   pipeline: Pipeline;
+  assessment: Evaluation['assessment'];
+  feedback: Evaluation['feedback'];
+  accommodations: Evaluation['accommodations'];
+  assessmentQueue: ReturnType<typeof assessmentQueue>;
+  pauses: Pauses;
+  auditSampling: AuditSampling;
   staffQueue: ReturnType<typeof staffQueue>;
+  reviewRequests: ReturnType<typeof reviewRequestService>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
 
 function build(): Container {
   const cfg = config();
   logger.level = cfg.LOG_LEVEL;
-  const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 5 : 10);
+  const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 30 : 10);
   const db = createDb(pool);
   const clock = systemClock;
   const base = buildAiConfig({
@@ -46,7 +80,12 @@ function build(): Container {
     fake: cfg.AI_FAKE,
   });
   // AI_FAKE is refused by config outside dev/test. Shadow mode is off so the fake can advance a candidate.
-  const aiConfig = cfg.AI_FAKE ? { ...base, shadow: { ...base.shadow, 'screening.fit': false } } : base;
+  const aiConfig = cfg.AI_FAKE
+    ? {
+        ...base,
+        shadow: { ...base.shadow, 'screening.fit': false, 'written.score': false, 'voice.score': false },
+      }
+    : base;
   // Throws on AI_DATA_CLASS=real with an unapproved provider, so startup fails (ADR-006).
   const llm = createGateway({
     db,
@@ -54,6 +93,13 @@ function build(): Container {
     clock,
     keys: cfg,
     transport: cfg.AI_FAKE ? createFakeTransport(fakeScript) : undefined,
+  });
+  const stt = createSttGateway({
+    db,
+    provider: STT_PROVIDER,
+    dataClass: cfg.AI_DATA_CLASS,
+    clock,
+    transport: cfg.AI_FAKE ? createFakeSttTransport(cfg.APP_ENV) : createOpenAiSttTransport({ keys: cfg }),
   });
   const runtime = createJobsRuntime({ db, connectionString: cfg.DATABASE_URL });
   const notify = createNotify({
@@ -99,7 +145,8 @@ function build(): Container {
     jobs,
     files,
   });
-  createEvaluation({
+  const pauses = createPauses({ db, clock, audit });
+  const evaluation = createEvaluation({
     db,
     clock,
     audit,
@@ -108,11 +155,15 @@ function build(): Container {
     jobs,
     pipeline,
     files,
+    pauses,
     llm,
+    stt,
     aiConfig,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
-  }).register(runtime);
+  });
+  evaluation.register(runtime);
+  const assessmentReader = createAssessmentReader({ db, jobs, pipeline, emailOf: identity.getEmail });
   const staff = staffQueue({
     db,
     clock,
@@ -121,9 +172,31 @@ function build(): Container {
     notify,
     jobs,
     screening: createScreeningReader(db),
+    summaries: createScreeningSummaries(db),
+    assessment: assessmentReader,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
   });
+  const reviewRequests = reviewRequestService({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    emailOf: identity.getEmail,
+    appUrl: cfg.APP_URL,
+  });
+  const auditSampling = createAuditSampling({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    screening: createScreeningReader(db),
+    // Wired here so pipeline never imports trust.
+    onReviewed: pauses.evaluateAudit,
+  });
+  auditSampling.register(runtime);
   const idempotent = createIdempotency(db, clock);
   return {
     pool,
@@ -132,12 +205,25 @@ function build(): Container {
     audit,
     aiConfig,
     llm,
+    stt,
     runtime,
     notify,
     identity,
     jobs,
     pipeline,
+    assessment: evaluation.assessment,
+    feedback: evaluation.feedback,
+    accommodations: evaluation.accommodations,
+    assessmentQueue: assessmentQueue({
+      db,
+      jobs,
+      assessment: assessmentReader,
+      summaries: createAssessmentSummaries(db),
+    }),
+    pauses,
+    auditSampling,
     staffQueue: staff,
+    reviewRequests,
     idempotent,
   };
 }

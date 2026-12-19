@@ -20,7 +20,7 @@ export function createPipeline(
 export type Pipeline = ReturnType<typeof createPipeline>;
 export { MAX_CV_BYTES } from './application/cv';
 export { applicationForm, CONSENT_VERSIONS, DISTRICTS, type ApplicationForm } from './application/form';
-export type { MyApplication, ScreeningSubject } from './application/queries';
+export type { AssessmentSubject, MyApplication, ScreeningSubject } from './application/queries';
 export type { TransitionCommand } from './application/transition';
 export type { NextStep } from './domain/application';
 export type { ApplicationStatus } from './domain/status';
@@ -35,3 +35,24 @@ export {
   type ScreeningReader,
   type ScreeningView,
 } from './application/staff-queue';
+export {
+  reviewRequestService,
+  type ReviewRequestDecision,
+  type ReviewRequestItem,
+  type ReviewRequestView,
+} from './application/review-requests';
+export {
+  assessmentQueue,
+  type AssessmentReader,
+  type AssessmentView,
+  type BlindAssessmentItem,
+  type BlindAssessmentReview,
+} from './application/assessment-queue';
+export {
+  createAuditSampling,
+  type AuditQueueItem,
+  type AuditReview,
+  type AuditReviewedHook,
+  type AuditSampleView,
+  type AuditSampling,
+} from './application/audit-sampling';

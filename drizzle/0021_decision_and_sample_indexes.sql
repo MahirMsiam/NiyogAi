@@ -1,0 +1,2 @@
+CREATE INDEX "audit_samples_drawn_at_id_index" ON "pipeline"."audit_samples" USING btree ("drawn_at","id") WHERE "pipeline"."audit_samples"."reviewed_at" IS NULL;--> statement-breakpoint
+CREATE INDEX "decisions_decided_at_index" ON "pipeline"."decisions" USING btree ("decided_at");

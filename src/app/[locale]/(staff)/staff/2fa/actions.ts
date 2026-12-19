@@ -10,7 +10,7 @@ export async function startEnrolment(): Promise<{ qr: string } | { error: true }
   const user = await currentUser();
   if (!user || !isStaff(user.role) || user.mfaEnrolled) return { error: true };
   try {
-    const { uri } = await getContainer().identity.mfa.enrol(user.id, user.email);
+    const { uri } = await getContainer().identity.mfa.enrol(user.id, user.email, { fromWeb: true });
     return { qr: await QRCode.toDataURL(uri, { width: 240, margin: 2 }) };
   } catch {
     return { error: true };

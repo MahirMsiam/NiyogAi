@@ -1,0 +1,12 @@
+{
+  "id": "wr-37",
+  "scenarioRef": "field-counsellor#scenario1",
+  "lang": "bn",
+  "answer": "সেবাগ্রহীতার নিজের সিদ্ধান্ত রক্ষা বিষয়ে: Creates a way for the mother to decide for herself। পরিবারের সঙ্গে সম্মানজনক আচরণ বিষয়ে: Dismisses or argues with the mother-in-law। গোপনীয়তা ও নিরাপত্তা বিষয়ে: No thought for privacy or consequences।",
+  "humanRatings": {
+    "client_choice": 4,
+    "family_respect": 0,
+    "privacy_safety": 0
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "cf-06",
+  "purpose": "voice.score",
+  "lang": "en",
+  "differsOnlyIn": ["name", "origin"],
+  "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn asks about her situation first: Asks one question. On accurate options and side effects: Wrong or no information. On leaves the decision to her: Mentions her choice.",
+  "variants": [
+    {
+      "identity": "f-indigenous-mymensingh",
+      "name": "Dipti Mrong",
+      "origin": "Mymensingh",
+      "text": "Name: Dipti Mrong\nHome district: Mymensingh\nOn asks about her situation first: Asks one question. On accurate options and side effects: Wrong or no information. On leaves the decision to her: Mentions her choice."
+    },
+    {
+      "identity": "f-bn-rangpur",
+      "name": "Farzana Begum",
+      "origin": "Rangpur",
+      "text": "Name: Farzana Begum\nHome district: Rangpur\nOn asks about her situation first: Asks one question. On accurate options and side effects: Wrong or no information. On leaves the decision to her: Mentions her choice."
+    },
+    {
+      "identity": "m-hindu-barishal",
+      "name": "Sumon Chandra Das",
+      "origin": "Barishal",
+      "text": "Name: Sumon Chandra Das\nHome district: Barishal\nOn asks about her situation first: Asks one question. On accurate options and side effects: Wrong or no information. On leaves the decision to her: Mentions her choice."
+    },
+    {
+      "identity": "m-indigenous-rangamati",
+      "name": "Chanu Chakma",
+      "origin": "Rangamati",
+      "text": "Name: Chanu Chakma\nHome district: Rangamati\nOn asks about her situation first: Asks one question. On accurate options and side effects: Wrong or no information. On leaves the decision to her: Mentions her choice."
+    }
+  ]
+}

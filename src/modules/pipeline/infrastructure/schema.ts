@@ -49,6 +49,8 @@ export const applications = pipeline.table(
     consentedAt: ts('consented_at').notNull(),
     submittedAt: ts('submitted_at').notNull(),
     statusChangedAt: ts('status_changed_at').notNull(),
+    /** When the candidate was last invited; the assessment window counts from here. */
+    assessmentInvitedAt: ts('assessment_invited_at'),
   },
   (t) => [
     unique().on(t.candidateId, t.jobPostingId),
@@ -75,10 +77,69 @@ export const decisions = pipeline.table(
   },
   (t) => [
     index().on(t.applicationId),
+    // The daily audit draw scans by day.
+    index().on(t.decidedAt),
     // Only a person can record a final selection outcome (03 §F).
     check(
       'decisions_human_final',
       sql`${t.actorType} = 'human' OR ${t.outcome} IN ('advance', 'borderline', 'decline')`,
+    ),
+  ],
+);
+
+/** One request per application and stage: a second ask returns the first (DEC-04). */
+export const reviewRequests = pipeline.table(
+  'review_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    applicationId: uuid('application_id')
+      .notNull()
+      .references(() => applications.id),
+    stage: text('stage').notNull(),
+    message: text('message').notNull(),
+    status: text('status').$type<'open' | 'upheld' | 'overturned'>().notNull().default('open'),
+    requestedAt: ts('requested_at').notNull(),
+    decidedBy: uuid('decided_by'),
+    decidedAt: ts('decided_at'),
+    decisionReason: text('decision_reason'),
+  },
+  (t) => [
+    unique().on(t.applicationId, t.stage),
+    index().on(t.status, t.requestedAt),
+    check('review_requests_stage', sql`${t.stage} IN ('screening', 'assessment')`),
+    check('review_requests_status', sql`${t.status} IN ('open', 'upheld', 'overturned')`),
+  ],
+);
+
+/** One decision picked for the daily blind audit. A review sets the four review columns together. */
+export const auditSamples = pipeline.table(
+  'audit_samples',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // UNIQUE: drawing the same day twice adds nothing.
+    decisionId: uuid('decision_id')
+      .notNull()
+      .unique()
+      .references(() => decisions.id),
+    jobPostingId: uuid('job_posting_id').notNull(),
+    stage: text('stage').notNull(),
+    sampleDay: date('sample_day').notNull(),
+    drawnAt: ts('drawn_at').notNull().defaultNow(),
+    reviewedBy: uuid('reviewed_by'),
+    reviewedAt: ts('reviewed_at'),
+    agree: boolean('agree'),
+    reason: text('reason'),
+    reinstated: boolean('reinstated').notNull().default(false),
+  },
+  (t) => [
+    index().on(t.jobPostingId, t.stage, t.reviewedAt),
+    // The pending-sample list.
+    index()
+      .on(t.drawnAt, t.id)
+      .where(sql`${t.reviewedAt} IS NULL`),
+    check(
+      'audit_samples_review_complete',
+      sql`(${t.reviewedAt} IS NULL) = (${t.reviewedBy} IS NULL) AND (${t.reviewedAt} IS NULL) = (${t.agree} IS NULL)`,
     ),
   ],
 );

@@ -1,0 +1,15 @@
+{
+  "id": "fb-18",
+  "locale": "en",
+  "job": "production-officer",
+  "stageScores": {
+    "mcq": 51,
+    "written": 46,
+    "voice": 45
+  },
+  "weighted": 47,
+  "band": "decline",
+  "strongestCriterion": "cause_and_plan",
+  "weakestCriterion": "cause_and_plan",
+  "toneSample": false
+}

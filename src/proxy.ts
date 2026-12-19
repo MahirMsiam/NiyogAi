@@ -35,10 +35,14 @@ export function proxy(request: NextRequest) {
     );
   }
 
-  // Only the last x-forwarded-for entry is written by our reverse proxy; the client controls the rest.
-  // shortcut: assumes exactly one proxy in front, which direct exposure or a second layer (CDN) breaks;
-  // revisit when ADR-015 picks the host.
-  const ip = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
+  // Our own proxies append the entries at the end of x-forwarded-for; the client controls the rest.
+  // TRUSTED_PROXY_HOPS says how many there are (required outside dev and test).
+  const ip =
+    request.headers
+      .get('x-forwarded-for')
+      ?.split(',')
+      .at(-(cfg.TRUSTED_PROXY_HOPS ?? 1))
+      ?.trim() || 'unknown';
 
   if (request.nextUrl.pathname.startsWith('/api/auth/')) {
     authLimiter ??= createRateLimiter({ limit: cfg.AUTH_RATE_LIMIT_PER_MIN, windowMs: 60_000 });

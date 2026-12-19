@@ -1,0 +1,1 @@
+ALTER TABLE "ai"."quota_usage" ADD COLUMN "audio_seconds" integer DEFAULT 0 NOT NULL;

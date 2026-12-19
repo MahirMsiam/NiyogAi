@@ -14,10 +14,18 @@ const totp = (secret: string, label = 'staff') =>
 
 export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: string }) {
   return {
-    /** Starts enrolment. Refused once an authenticator is confirmed: only an admin reset may replace it. */
-    async enrol(userId: string, label?: string): Promise<{ secret: string; uri: string }> {
+    /**
+     * Starts enrolment. Refused once an authenticator is confirmed: only an admin reset may replace it.
+     * `fromWeb` (a signed-in session) is also refused when the admin script already provisioned a secret,
+     * or whoever signs in first could swap it for their own.
+     */
+    async enrol(
+      userId: string,
+      label?: string,
+      opts?: { fromWeb?: boolean },
+    ): Promise<{ secret: string; uri: string }> {
       const [existing] = await deps.db.select().from(staffMfa).where(eq(staffMfa.userId, userId));
-      if (existing?.confirmed)
+      if (existing?.confirmed || (existing && opts?.fromWeb))
         throw new DomainError('conflict', 'Authenticator already set up; ask an admin to reset it');
       const secret = new Secret({ size: 20 }).base32;
       const secretEnc = encrypt(secret, deps.dataEncryptionKey);

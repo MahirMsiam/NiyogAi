@@ -1,0 +1,12 @@
+{
+  "id": "wr-39",
+  "scenarioRef": "medical-information-officer#scenario1",
+  "lang": "bn",
+  "answer": "নিরাপত্তা-তথ্য রিপোর্ট করা বিষয়ে: Would report, but is vague about how soon or what details। চিকিৎসকের অনুরোধ সামলানো বিষয়ে: Gives in or confronts the doctor। রোগীর প্রতি যত্ন বিষয়ে: Mentions the patients without a next step।",
+  "humanRatings": {
+    "safety_reporting": 2,
+    "doctor_relationship": 0,
+    "patient_follow_up": 2
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

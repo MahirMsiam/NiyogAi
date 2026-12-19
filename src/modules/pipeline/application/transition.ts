@@ -44,9 +44,15 @@ export async function transitionInTx(deps: Deps, tx: Tx, cmd: TransitionCommand)
     return err(new DomainError('validation_failed', 'Give a reason of at least 10 characters'));
 
   const version = app.version + 1;
+  const now = deps.clock.now();
   await tx
     .update(applications)
-    .set({ status: next.value, version, statusChangedAt: deps.clock.now() })
+    .set({
+      status: next.value,
+      version,
+      statusChangedAt: now,
+      ...(next.value === 'assessment_invited' && { assessmentInvitedAt: now }),
+    })
     .where(eq(applications.id, cmd.applicationId));
   if (cmd.decision) {
     const { stage, outcome, aiBand } = cmd.decision;

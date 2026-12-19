@@ -1,0 +1,12 @@
+{
+  "id": "wr-38",
+  "scenarioRef": "field-counsellor#scenario2",
+  "lang": "en",
+  "answer": "On finding the source of the worry: Listens to affected women and finds what was said and by whom. On accurate, honest information: Gives false reassurance. On practical one-week plan: Ordered actions with trusted local people and a follow-up.",
+  "humanRatings": {
+    "find_cause": 4,
+    "accurate_information": 0,
+    "practical_plan": 4
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

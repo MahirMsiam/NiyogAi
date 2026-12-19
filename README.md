@@ -4,6 +4,7 @@ AI-assisted hiring with a fair chance for every candidate. Demo product on synth
 
 - Product and engineering docs: [docs/README.md](docs/README.md)
 - Current implementation plan: [docs/superpowers/plans](docs/superpowers/plans)
+- Status: Plan 1 is on `main`; Plan 2 (Level 2 assessment) is on the `feat/assessment` branch and not yet merged or deployed. See [docs/README.md](docs/README.md).
 
 ## Local development
 

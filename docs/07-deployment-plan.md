@@ -99,7 +99,7 @@ A failure rolls back automatically (§7).
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Yes | `SMTP_PASS` yes | Mailpit in dev |
 | `EMAIL_ALLOWLIST` | Staging | No | Comma-separated addresses that may receive real mail |
 | `SENTRY_DSN` | Optional | Yes | — |
-| `RETENTION_DAYS` | No | No | Default 180 |
+| `TRUSTED_PROXY_HOPS` | Staging, demo | No | Reverse proxies in front of the app (1 to 5); the sign-in rate limit uses that entry of `x-forwarded-for` |
 | `MAINTENANCE` | No | No | `1` shows the maintenance page |
 | `MAINTENANCE_NOTICE` | No | No | Banner text shown on all pages (e.g. "AI results delayed") |
 | `AUDIT_ANCHOR_EMAIL` | Yes | No | Where the daily audit anchor is sent |

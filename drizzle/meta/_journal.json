@@ -85,6 +85,75 @@
       "when": 1796495651619,
       "tag": "0011_screenings",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796929582193,
+      "tag": "0012_question_bank",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796931875148,
+      "tag": "0013_assessment_invited_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797618315663,
+      "tag": "0014_trust_decline_pauses",
+      "breakpoints": true
+    },
+    {
+      "when": 1797618698834,
+      "tag": "0015_stt_audio_quota",
+      "breakpoints": true,
+      "idx": 15
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797618621952,
+      "tag": "0016_accommodations",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797618804064,
+      "tag": "0017_feedback_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797618629483,
+      "tag": "0018_review_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797618605814,
+      "tag": "0019_pipeline_audit_samples",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797618805064,
+      "tag": "0020_revoke_evidence_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797660402056,
+      "tag": "0021_decision_and_sample_indexes",
+      "breakpoints": true
     }
   ]
 }

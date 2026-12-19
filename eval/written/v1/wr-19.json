@@ -1,0 +1,12 @@
+{
+  "id": "wr-19",
+  "scenarioRef": "field-counsellor#scenario1",
+  "lang": "bn",
+  "answer": "সেবাগ্রহীতার নিজের সিদ্ধান্ত রক্ষা বিষয়ে: Notes the mother’s wish but does not act on it। পরিবারের সঙ্গে সম্মানজনক আচরণ বিষয়ে: Dismisses or argues with the mother-in-law। গোপনীয়তা ও নিরাপত্তা বিষয়ে: Mentions privacy only।",
+  "humanRatings": {
+    "client_choice": 2,
+    "family_respect": 0,
+    "privacy_safety": 2
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

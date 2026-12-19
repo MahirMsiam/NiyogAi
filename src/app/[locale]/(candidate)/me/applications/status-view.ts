@@ -31,3 +31,6 @@ export const STOPPED: readonly ApplicationStatus[] = [
   'lapsed',
   'withdrawn',
 ];
+
+/** Statuses where the candidate can open the online assessment. */
+export const ASSESSMENT_OPEN: readonly ApplicationStatus[] = ['assessment_invited', 'assessment_in_progress'];

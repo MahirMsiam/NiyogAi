@@ -8,6 +8,7 @@ import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import type { Role } from '@/modules/identity';
 import { invalid, validateJobConfig, type JobConfig } from '../domain/config';
 import { jobConfigVersions, jobPostings, positions } from '../infrastructure/schema';
+import { questionReader } from './questions';
 
 export type StaffActor = { id: string; role: Role };
 
@@ -70,6 +71,8 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
   };
 
   return {
+    ...questionReader(deps.db),
+
     async createPosition(
       actor: StaffActor,
       input: z.input<typeof positionInput>,

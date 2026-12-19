@@ -1,0 +1,12 @@
+{
+  "id": "wr-16",
+  "scenarioRef": "medical-information-officer#scenario2",
+  "lang": "en",
+  "answer": "On honesty and company policy: Makes the promise. On realistic alternative: Offers no alternative. On plan to close the gap: Prioritises specific, legitimate actions for the last week.",
+  "humanRatings": {
+    "policy_honesty": 0,
+    "alternative_plan": 0,
+    "target_recovery": 4
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

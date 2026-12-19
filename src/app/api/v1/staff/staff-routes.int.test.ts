@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Container } from '@/container';
-import { createScreeningReader, screenings } from '@/modules/evaluation';
+import { createScreeningReader, createScreeningSummaries, screenings } from '@/modules/evaluation';
 import type { SessionUser } from '@/modules/identity';
 import { createJobs, TEMPLATE_DEFAULTS } from '@/modules/jobs';
 import { createFakeEmailPort, createNotify } from '@/modules/notify';
@@ -91,6 +91,8 @@ beforeAll(async () => {
       notify,
       jobs,
       screening: createScreeningReader(t.db),
+      summaries: createScreeningSummaries(t.db),
+      assessment: async () => null,
       emailOf: async () => rahim.email,
       appUrl: ORIGIN,
     }),

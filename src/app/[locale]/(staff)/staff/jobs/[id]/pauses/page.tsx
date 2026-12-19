@@ -1,0 +1,71 @@
+import Link from 'next/link';
+import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { getContainer } from '@/container';
+import type { Locale } from '@/shared/kernel';
+import { DataTable } from '@/ui/DataTable';
+import { EmptyState } from '@/ui/EmptyState';
+import { staffUser } from '../../../_guard';
+import { LiftForm } from './LiftForm';
+
+export default async function PausesPage({ params }: PageProps<'/[locale]/staff/jobs/[id]/pauses'>) {
+  const { locale: l, id } = await params;
+  const locale = l as Locale;
+  setRequestLocale(locale);
+  const user = await staffUser(locale);
+  const c = getContainer();
+  const [t, format, result, titles] = await Promise.all([
+    getTranslations('staff.pauses'),
+    getFormatter(),
+    c.pauses.list(user, { jobPostingId: id }),
+    c.jobs.getJobTitles([id]),
+  ]);
+  if (!result.ok) return <p role="alert">{t('forbidden')}</p>;
+  const title = titles.get(id);
+  if (!title) notFound();
+  const canLift = user.role === 'hr_admin';
+  return (
+    <>
+      <Link href={`/${locale}/staff/queue`} className="text-body-sm text-primary underline">
+        ← {t('back')}
+      </Link>
+      <h1 className="mt-3 text-h1 font-bold">
+        {t('title', { job: locale === 'bn' ? title.titleBn : title.titleEn })}
+      </h1>
+      <p className="mb-6 mt-2 max-w-prose text-muted-foreground">{t('intro')}</p>
+      {result.value.length === 0 ? (
+        <EmptyState message={t('empty')} />
+      ) : (
+        <DataTable
+          caption={t('caption')}
+          rows={result.value}
+          rowKey={(r) => r.id}
+          columns={[
+            { key: 'stage', header: t('col.stage'), cell: (r) => t(`stage.${r.stage}`) },
+            { key: 'reason', header: t('col.reason'), cell: (r) => t(`cause.${r.reason}`) },
+            {
+              key: 'started',
+              header: t('col.started'),
+              cell: (r) => format.dateTime(r.startedAt, { dateStyle: 'medium' }),
+            },
+            {
+              key: 'status',
+              header: t('col.status'),
+              cell: (r) => (r.liftedAt ? t('lifted', { reason: r.liftReason ?? '' }) : t('active')),
+            },
+            {
+              key: 'action',
+              header: t('col.action'),
+              cell: (r) =>
+                r.liftedAt ? null : canLift ? (
+                  <LiftForm jobId={id} pauseId={r.id} />
+                ) : (
+                  <span className="text-muted-foreground">{t('adminOnly')}</span>
+                ),
+            },
+          ]}
+        />
+      )}
+    </>
+  );
+}

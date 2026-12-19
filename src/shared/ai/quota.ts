@@ -8,6 +8,7 @@ export type Reservation = {
   day: string;
   budgetClass: BudgetClass;
   estTokens: number;
+  estAudioSeconds?: number;
 };
 
 function wallClock(tz: string, at: Date) {
@@ -43,38 +44,61 @@ export function nextReset(p: ProviderConfig, now: Date): Date {
  * Takes one request and `estTokens` from the class's share of the provider's day, in one statement
  * so that concurrent workers cannot overshoot. Returns null when the share is used up.
  */
+const INT_MAX = 2_147_483_647;
+
 export async function reserve(
   db: Db,
   p: ProviderConfig,
   budgetClass: BudgetClass,
   estTokens: number,
   now: Date,
+  estAudioSeconds = 0,
 ): Promise<Reservation | null> {
   const maxRequests = Math.floor(p.dailyRequestLimit * BUDGET_SHARES[budgetClass]);
   const maxTokens = Math.floor(p.dailyTokenLimit * BUDGET_SHARES[budgetClass]);
+  const maxAudio = Math.floor(
+    // Capped at the column's integer range: the bound is a query parameter.
+    Math.min(p.dailyAudioSecondsLimit ?? INT_MAX, INT_MAX) * BUDGET_SHARES[budgetClass],
+  );
   // The upsert's condition only guards an existing row.
-  if (maxRequests < 1 || estTokens > maxTokens) return null;
+  if (maxRequests < 1 || estTokens > maxTokens || estAudioSeconds > maxAudio) return null;
   const { day } = wallClock(p.resetTz, now);
   const rows = await db
     .insert(quotaUsage)
-    .values({ providerId: p.id, day, budgetClass, requests: 1, tokens: estTokens })
+    .values({
+      providerId: p.id,
+      day,
+      budgetClass,
+      requests: 1,
+      tokens: estTokens,
+      audioSeconds: estAudioSeconds,
+    })
     .onConflictDoUpdate({
       target: [quotaUsage.providerId, quotaUsage.day, quotaUsage.budgetClass],
       set: {
         requests: sql`${quotaUsage.requests} + 1`,
         tokens: sql`${quotaUsage.tokens} + ${estTokens}`,
+        audioSeconds: sql`${quotaUsage.audioSeconds} + ${estAudioSeconds}`,
       },
-      setWhere: sql`${quotaUsage.requests} < ${maxRequests} AND ${quotaUsage.tokens} + ${estTokens} <= ${maxTokens}`,
+      setWhere: sql`${quotaUsage.requests} < ${maxRequests} AND ${quotaUsage.tokens} + ${estTokens} <= ${maxTokens} AND ${quotaUsage.audioSeconds} + ${estAudioSeconds} <= ${maxAudio}`,
     })
     .returning({ requests: quotaUsage.requests });
-  return rows.length ? { providerId: p.id, day, budgetClass, estTokens } : null;
+  return rows.length ? { providerId: p.id, day, budgetClass, estTokens, estAudioSeconds } : null;
 }
 
 /** Replaces the estimate with what the call really used. */
-export async function commit(db: Db, r: Reservation, usedTokens: number): Promise<void> {
+export async function commit(
+  db: Db,
+  r: Reservation,
+  usedTokens: number,
+  usedAudioSeconds = r.estAudioSeconds ?? 0,
+): Promise<void> {
   await db
     .update(quotaUsage)
-    .set({ tokens: sql`greatest(0, ${quotaUsage.tokens} + ${usedTokens - r.estTokens})` })
+    .set({
+      tokens: sql`greatest(0, ${quotaUsage.tokens} + ${usedTokens - r.estTokens})`,
+      audioSeconds: sql`greatest(0, ${quotaUsage.audioSeconds} + ${usedAudioSeconds - (r.estAudioSeconds ?? 0)})`,
+    })
     .where(
       and(
         eq(quotaUsage.providerId, r.providerId),

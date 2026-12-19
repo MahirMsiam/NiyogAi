@@ -36,6 +36,14 @@ export type ScreeningSubject = {
   known: { fullName: string; phone: string; university: string; district: string };
 };
 
+export type AssessmentSubject = Pick<
+  ScreeningSubject,
+  'applicationId' | 'userId' | 'status' | 'jobPostingId' | 'configVersionId' | 'locale' | 'known'
+> & {
+  /** When the assessment window opened; null if the candidate was never invited. */
+  invitedAt: Date | null;
+};
+
 const isUuid = (v: string) => z.uuid().safeParse(v).success;
 
 const owned = (db: Db | Tx, userId: string, id?: string) =>
@@ -58,6 +66,16 @@ export async function ownedApplication(tx: Tx, userId: string, id: string) {
   return row ?? null;
 }
 
+/** The current status, with the application locked until the transaction ends. */
+export async function lockStatus(tx: Tx, applicationId: string): Promise<ApplicationStatus | null> {
+  const [row] = await tx
+    .select({ status: applications.status })
+    .from(applications)
+    .where(eq(applications.id, applicationId))
+    .for('update');
+  return row?.status ?? null;
+}
+
 export function applicationQueries(deps: { db: Db; jobs: Pick<Jobs, 'getJobTitles'> }) {
   async function withTitles(rows: Awaited<ReturnType<typeof owned>>): Promise<MyApplication[]> {
     const titles = await deps.jobs.getJobTitles(rows.map((r) => r.jobPostingId));
@@ -70,37 +88,48 @@ export function applicationQueries(deps: { db: Db; jobs: Pick<Jobs, 'getJobTitle
       nextStep: nextStepFor(r.status),
     }));
   }
+  async function subject(applicationId: string) {
+    const [row] = await deps.db
+      .select({ a: applications, c: candidates })
+      .from(applications)
+      .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+      .where(eq(applications.id, applicationId));
+    if (!row) return null;
+    const { a, c } = row;
+    const common = {
+      applicationId: a.id,
+      userId: c.userId,
+      status: a.status,
+      jobPostingId: a.jobPostingId,
+      configVersionId: a.jobConfigVersionId,
+      locale: c.preferredLocale as Locale,
+      known: { fullName: c.fullName, phone: c.phone, university: c.university, district: c.district },
+    };
+    return { a, c, common };
+  }
   return {
+    lockStatus,
+    /** null for a missing or malformed ID. Does not check ownership: compare `userId`. */
+    async getForAssessment(applicationId: string): Promise<AssessmentSubject | null> {
+      if (!isUuid(applicationId)) return null;
+      const row = await subject(applicationId);
+      return row && { ...row.common, invitedAt: row.a.assessmentInvitedAt };
+    },
     /** null once the candidate's data has been deleted. For background jobs, not for requests. */
     async getForScreening(applicationId: string): Promise<ScreeningSubject | null> {
-      const [row] = await deps.db
-        .select({ a: applications, c: candidates })
-        .from(applications)
-        .innerJoin(candidates, eq(candidates.id, applications.candidateId))
-        .where(eq(applications.id, applicationId));
+      const row = await subject(applicationId);
       if (!row) return null;
-      const { a, c } = row;
+      const { a, c, common } = row;
       return {
-        applicationId: a.id,
-        userId: c.userId,
-        status: a.status,
+        ...common,
         version: a.version,
-        jobPostingId: a.jobPostingId,
-        configVersionId: a.jobConfigVersionId,
         cvFileId: a.cvFileId,
-        locale: c.preferredLocale as Locale,
         answers: {
           educationLevel: a.educationLevel,
           subject: a.subject,
           passingYear: a.passingYear,
           experienceYears: a.experienceYears,
           dateOfBirth: c.dateOfBirth,
-        },
-        known: {
-          fullName: c.fullName,
-          phone: c.phone,
-          university: c.university,
-          district: c.district,
         },
       };
     },

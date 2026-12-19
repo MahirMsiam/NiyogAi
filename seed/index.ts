@@ -3,7 +3,8 @@ import { pathToFileURL } from 'node:url';
 import { and, inArray, like } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { user } from '@/modules/identity/infrastructure/schema';
-import { jobConfigVersions, jobPostings, positions } from '@/modules/jobs/infrastructure/schema';
+import { jobConfigVersions, jobPostings, positions, questions } from '@/modules/jobs/infrastructure/schema';
+import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/assessment/infrastructure/schema';
 import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { redact } from '@/modules/evaluation/screening/domain/redact';
@@ -76,12 +77,16 @@ async function wipe(db: Db) {
     if (appIds.length) {
       await tx.delete(decisions).where(inArray(decisions.applicationId, appIds));
       await tx.delete(screenings).where(inArray(screenings.applicationId, appIds));
+      // Responses go with their attempt (on delete cascade).
+      await tx.delete(assessmentAttempts).where(inArray(assessmentAttempts.applicationId, appIds));
+      await tx.delete(assessmentResults).where(inArray(assessmentResults.applicationId, appIds));
       await tx.delete(applications).where(inArray(applications.id, appIds));
     }
     if (fileIds.length) await tx.delete(files).where(inArray(files.id, fileIds));
     if (cands.length) await tx.delete(candidates).where(inArray(candidates.id, cands));
     if (users.length) await tx.delete(user).where(inArray(user.id, users));
     if (jobIds.length) {
+      await tx.delete(questions).where(inArray(questions.jobPostingId, jobIds));
       await tx.delete(jobConfigVersions).where(inArray(jobConfigVersions.jobPostingId, jobIds));
       await tx.delete(jobPostings).where(inArray(jobPostings.id, jobIds));
       await tx.delete(positions).where(
@@ -264,7 +269,8 @@ function arg(name: string, fallback: number): number {
 
 async function main() {
   const cfg = config();
-  const pool = createPool(cfg.DATABASE_URL, 4);
+  // The reset deletes decisions, which the app role may no longer do.
+  const pool = createPool(cfg.DATABASE_MIGRATOR_URL, 4);
   try {
     const { secrets } = await runSeed({
       db: createDb(pool),

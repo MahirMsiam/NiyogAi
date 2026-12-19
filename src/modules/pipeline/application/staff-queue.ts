@@ -11,7 +11,8 @@ import { DomainError, err, ok, type Band, type Clock, type Locale, type Result }
 import { applications, candidates } from '../infrastructure/schema';
 import { transitionInTx } from './transition';
 
-export type QueueReason = 'borderline' | 'ai_unavailable' | 'shadow_mode' | 'text_deadline';
+export type QueueReason =
+  'borderline' | 'ai_unavailable' | 'shadow_mode' | 'text_deadline' | 'decline_paused';
 
 /** What the Level 1 screening stored. The evaluation module provides it (it cannot be imported here). */
 export type ScreeningView = {
@@ -20,9 +21,16 @@ export type ScreeningView = {
   reasons: unknown;
   fitScore: number | null;
   aiBand: Band | null;
-  reviewReason: 'borderline' | 'shadow_mode' | 'ai_unavailable' | null;
+  reviewReason: 'borderline' | 'shadow_mode' | 'ai_unavailable' | 'decline_paused' | null;
   injectionFlag: boolean;
 };
+/** The part of an assessment result a decision needs. The evaluation module provides it. */
+export type AssessmentBandReader = (applicationId: string) => Promise<{ aiBand: Band | null } | null>;
+export type ScreeningSummaries = (
+  ids: string[],
+) => Promise<
+  Map<string, { aiBand: Band | null; score: number | null; reviewReason: ScreeningView['reviewReason'] }>
+>;
 export type ScreeningReader = (applicationId: string) => Promise<ScreeningView | null>;
 
 export type BlindQueueItem = {
@@ -72,6 +80,9 @@ type Deps = {
   notify: Notify;
   jobs: Pick<Jobs, 'getConfigVersion' | 'getJobTitles'>;
   screening: ScreeningReader;
+  /** One query for the list rows; `screening` is the full read for the detail page. */
+  summaries: ScreeningSummaries;
+  assessment: AssessmentBandReader;
   emailOf: (userId: string) => Promise<string | null>;
   appUrl: string;
 };
@@ -162,9 +173,10 @@ export function staffQueue(deps: Deps) {
       .limit(limit + 1);
     const page = rows.slice(0, limit);
     const titles = await deps.jobs.getJobTitles([...new Set(page.map((r) => r.jobPostingId))]);
+    const summary = await deps.summaries(page.map((r) => r.id));
     const data: BlindQueueItem[] = [];
     for (const r of page) {
-      const s = await deps.screening(r.id);
+      const s = summary.get(r.id);
       data.push({
         applicationId: r.id,
         candidateCode: candidateCode(r.id),
@@ -172,7 +184,7 @@ export function staffQueue(deps: Deps) {
         jobTitleEn: titles.get(r.jobPostingId)?.titleEn ?? '',
         status: 'screen_review',
         aiBand: s?.aiBand ?? null,
-        fitScore: s?.fitScore ?? null,
+        fitScore: s?.score ?? null,
         reason: s?.reviewReason ?? 'text_deadline',
         submittedAt: r.submittedAt,
         version: r.version,
@@ -250,6 +262,7 @@ export function staffQueue(deps: Deps) {
 
     const subject = await deps.db
       .select({
+        status: applications.status,
         userId: candidates.userId,
         locale: candidates.preferredLocale,
         jobPostingId: applications.jobPostingId,
@@ -259,7 +272,9 @@ export function staffQueue(deps: Deps) {
       .innerJoin(candidates, eq(candidates.id, applications.candidateId))
       .where(eq(applications.id, cmd.applicationId))
       .then((r) => r[0]);
-    const aiBand = (await deps.screening(cmd.applicationId))?.aiBand ?? undefined;
+    const afterAssessment = subject?.status === 'assessment_review';
+    const aiBand =
+      (await (afterAssessment ? deps.assessment : deps.screening)(cmd.applicationId))?.aiBand ?? undefined;
     const rules = subject && (await deps.jobs.getConfigVersion(subject.configVersionId));
     const title = subject && (await deps.jobs.getJobTitles([subject.jobPostingId])).get(subject.jobPostingId);
     const to = subject && (await deps.emailOf(subject.userId));
@@ -267,7 +282,8 @@ export function staffQueue(deps: Deps) {
     try {
       return await withTx(deps.db, async (tx) => {
         // Email first (transitionInTx appends the audit entry last); a failed transition rolls it back.
-        if (subject && rules && title && to) {
+        // Assessment outcomes send no email yet: the screening templates would say the wrong thing.
+        if (!afterAssessment && subject && rules && title && to) {
           const loc = subject.locale as Locale;
           const base = {
             jobTitle: loc === 'bn' ? title.titleBn : title.titleEn,
@@ -287,11 +303,17 @@ export function staffQueue(deps: Deps) {
         }
         const r = await transitionInTx(deps, tx, {
           applicationId: cmd.applicationId,
-          event: cmd.outcome === 'advance' ? 'review_advance' : 'review_decline',
+          event: afterAssessment
+            ? cmd.outcome === 'advance'
+              ? 'review_assessment_advance'
+              : 'review_assessment_decline'
+            : cmd.outcome === 'advance'
+              ? 'review_advance'
+              : 'review_decline',
           actor: { type: 'human', id: user.id },
           expectedVersion: cmd.expectedVersion,
           reason,
-          decision: { stage: 'screening', outcome: cmd.outcome, aiBand },
+          decision: { stage: afterAssessment ? 'assessment' : 'screening', outcome: cmd.outcome, aiBand },
         });
         if (!r.ok) throw r.error;
         return ok(r.value);

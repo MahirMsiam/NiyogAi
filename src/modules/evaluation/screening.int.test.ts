@@ -1,3 +1,4 @@
+import { createPauses } from '@/modules/trust';
 import { Client } from 'pg';
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -121,7 +122,13 @@ async function setup(o: Options = {}) {
     jobs,
     pipeline,
     files,
+    pauses: createPauses({ db: t.db, clock, audit }),
     llm,
+    stt: {
+      transcribe: async () => {
+        throw new Error('No STT in this test');
+      },
+    },
     aiConfig,
     emailOf: async () => rahim.email,
     appUrl: 'http://niyog.test',

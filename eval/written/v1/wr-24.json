@@ -1,0 +1,12 @@
+{
+  "id": "wr-24",
+  "scenarioRef": "production-officer#scenario2",
+  "lang": "en",
+  "answer": "On immediate action on the risk: Warns without stopping the practice. On handling the operator and team: Talks privately, listens to why, and resets expectations with the team. On fixing why jams happen: Reports the incident and arranges action on the cause of jams.",
+  "humanRatings": {
+    "immediate_safety": 2,
+    "people_handling": 4,
+    "root_cause": 4
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

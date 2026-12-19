@@ -5,13 +5,15 @@ import { jobPostings } from '@/modules/jobs/infrastructure/schema';
 import { candidates, applications } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { verifyChain } from '@/shared/audit';
+import { createDb, createPool } from '@/shared/db/client';
 import { startTestDb, type TestDb } from '../tests/helpers/db';
 import { runSeed } from './index';
 
 let t: TestDb;
+let migrator: ReturnType<typeof createPool>;
 const key = Buffer.alloc(32, 7).toString('base64');
 const opts = () => ({
-  db: t.db,
+  db: createDb(migrator),
   appEnv: 'test',
   candidates: 24,
   seed: 42,
@@ -36,8 +38,12 @@ async function snapshot() {
 
 beforeAll(async () => {
   t = await startTestDb();
+  migrator = createPool(t.migratorUrl, 2);
 });
-afterAll(async () => t?.stop());
+afterAll(async () => {
+  await migrator?.end();
+  await t?.stop();
+});
 
 describe('seed', () => {
   it('seeding twice with seed 42 gives identical candidate names and scores', async () => {

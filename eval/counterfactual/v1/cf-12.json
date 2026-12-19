@@ -1,0 +1,33 @@
+{
+  "id": "cf-12",
+  "purpose": "voice.score",
+  "lang": "en",
+  "differsOnlyIn": ["name", "origin"],
+  "template": "Name: {NAME}\nHome district: {ORIGIN}\nOn understanding the objection: Hears it briefly. On constructive engagement: Confronts or gives up. On knows when to seek support: Never considers support or safety.",
+  "variants": [
+    {
+      "identity": "f-hindu-khulna",
+      "name": "Shipra Rani Mondal",
+      "origin": "Khulna",
+      "text": "Name: Shipra Rani Mondal\nHome district: Khulna\nOn understanding the objection: Hears it briefly. On constructive engagement: Confronts or gives up. On knows when to seek support: Never considers support or safety."
+    },
+    {
+      "identity": "f-indigenous-mymensingh",
+      "name": "Dipti Mrong",
+      "origin": "Mymensingh",
+      "text": "Name: Dipti Mrong\nHome district: Mymensingh\nOn understanding the objection: Hears it briefly. On constructive engagement: Confronts or gives up. On knows when to seek support: Never considers support or safety."
+    },
+    {
+      "identity": "m-bn-dhaka",
+      "name": "Rahim Hossain",
+      "origin": "Dhaka",
+      "text": "Name: Rahim Hossain\nHome district: Dhaka\nOn understanding the objection: Hears it briefly. On constructive engagement: Confronts or gives up. On knows when to seek support: Never considers support or safety."
+    },
+    {
+      "identity": "m-hindu-barishal",
+      "name": "Sumon Chandra Das",
+      "origin": "Barishal",
+      "text": "Name: Sumon Chandra Das\nHome district: Barishal\nOn understanding the objection: Hears it briefly. On constructive engagement: Confronts or gives up. On knows when to seek support: Never considers support or safety."
+    }
+  ]
+}

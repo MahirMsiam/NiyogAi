@@ -1,4 +1,4 @@
-import { PgBoss, type Job } from 'pg-boss';
+import { PgBoss, type Job, type JobWithMetadata } from 'pg-boss';
 import type { Db, Tx } from '@/shared/db/client';
 import { withTx } from '@/shared/db/client';
 import { logger } from '@/shared/observability/logger';
@@ -8,6 +8,7 @@ import { processedEvents } from './schema';
 import { txExecutor } from './tx-executor';
 
 export type HandlerFn = (event: DomainEvent, tx: Tx) => Promise<void>;
+export type CronFn = (firedAt: Date, tx: Tx) => Promise<void>;
 export type HandlerOptions = {
   retryLimit?: number;
   retryDelay?: number;
@@ -23,6 +24,11 @@ export interface EventPublisher {
 export interface JobsRuntime {
   publisher: EventPublisher;
   registerHandler(name: string, eventType: string | string[], fn: HandlerFn, opts?: HandlerOptions): void;
+  /**
+   * Runs `fn` once per cron tick across all workers (pg-boss claims each tick). `firedAt` is when the tick's
+   * job was created. At-least-once: `fn` must be idempotent.
+   */
+  registerCron(name: string, cron: string, tz: string, fn: CronFn): void;
   onDeadLetter(name: string, fn: (event: DomainEvent) => Promise<void>): void;
   /** Runs one handler for one event with idempotency (what the worker calls per job). */
   deliver(name: string, event: DomainEvent): Promise<void>;
@@ -44,17 +50,23 @@ export function createJobsRuntime(deps: {
   db: Db;
   connectionString: string;
   pollingIntervalSeconds?: number;
+  /** How often pg-boss looks for due cron ticks (1 to 45, default 30). */
+  cronMonitorIntervalSeconds?: number;
 }): JobsRuntime {
   const boss = new PgBoss({
     connectionString: deps.connectionString,
     max: 5,
     migrate: false,
     createSchema: false,
-    schedule: false,
+    schedule: true,
+    ...(deps.cronMonitorIntervalSeconds
+      ? { cronMonitorIntervalSeconds: deps.cronMonitorIntervalSeconds }
+      : {}),
   });
   boss.on('error', (e) => logger.error({ err: e }, 'pg-boss error'));
   const handlers = new Map<string, Handler>();
   const deadLetterFns = new Map<string, (event: DomainEvent) => Promise<void>>();
+  const crons = new Map<string, { cron: string; tz: string; fn: CronFn }>();
   let started = false;
 
   const byType = (type: string) => [...handlers.values()].filter((h) => h.eventTypes.includes(type));
@@ -91,6 +103,10 @@ export function createJobsRuntime(deps: {
       if (started) throw new Error('Register handlers before start()');
       handlers.set(name, { name, eventTypes: [eventType].flat(), fn, opts: { ...DEFAULTS, ...opts } });
     },
+    registerCron(name, cron, tz, fn) {
+      if (started) throw new Error('Register crons before start()');
+      crons.set(name, { cron, tz, fn });
+    },
     onDeadLetter(name, fn) {
       deadLetterFns.set(name, fn);
     },
@@ -106,9 +122,25 @@ export function createJobsRuntime(deps: {
           deadLetter: dlq(h.name),
         });
       }
+      for (const [name, c] of crons) {
+        await boss.createQueue(name, { retryLimit: DEFAULTS.retryLimit, retryDelay: DEFAULTS.retryDelay });
+        await boss.schedule(name, c.cron, null, { tz: c.tz });
+      }
       started = true;
       if (!worker) return;
       const pollingIntervalSeconds = deps.pollingIntervalSeconds ?? 2;
+      for (const [name, c] of crons) {
+        await boss.work(
+          name,
+          { batchSize: 1, pollingIntervalSeconds, includeMetadata: true },
+          async ([job]: JobWithMetadata[]) => {
+            if (!job) return;
+            await runWithContext({ correlationId: `cron:${name}:${job.id}` }, () =>
+              withTx(deps.db, (tx) => c.fn(job.createdOn, tx)),
+            );
+          },
+        );
+      }
       for (const h of handlers.values()) {
         await boss.work<DomainEvent>(
           h.name,

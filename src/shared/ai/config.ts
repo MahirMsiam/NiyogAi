@@ -11,6 +11,7 @@ const providerSchema = z.object({
   approvedForRealData: z.boolean(),
   dailyRequestLimit: z.number().int().positive().max(2_147_483_647),
   dailyTokenLimit: z.number().int().positive(),
+  dailyAudioSecondsLimit: z.number().int().positive().optional(),
   resetTz: z.enum(['UTC', 'America/Los_Angeles']),
 });
 

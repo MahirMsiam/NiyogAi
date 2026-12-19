@@ -30,14 +30,15 @@ export interface AiStore {
     budgetClass: BudgetClass,
     estTokens: number,
     now: Date,
+    estAudioSeconds?: number,
   ): Promise<Reservation | null>;
-  commit(r: Reservation, usedTokens: number): Promise<void>;
+  commit(r: Reservation, usedTokens: number, usedAudioSeconds?: number): Promise<void>;
   log(call: AiCallRecord): Promise<string>;
 }
 
-const dbStore = (db: Db): AiStore => ({
-  reserve: (p, budgetClass, estTokens, now) => reserve(db, p, budgetClass, estTokens, now),
-  commit: (r, usedTokens) => commit(db, r, usedTokens),
+export const createDbStore = (db: Db): AiStore => ({
+  reserve: (p, budgetClass, estTokens, now, audio) => reserve(db, p, budgetClass, estTokens, now, audio),
+  commit: (r, usedTokens, usedAudio) => commit(db, r, usedTokens, usedAudio),
   async log(call) {
     const [row] = await db.insert(aiCalls).values(call).returning({ id: aiCalls.id });
     return row!.id;
@@ -174,7 +175,7 @@ export const createGateway = ({
   db: Db;
   keys?: Partial<Record<ApiKeyEnv, string | undefined>>;
   transport?: ChatTransport;
-}): LlmPort => createGatewayWithStore({ ...deps, transport, store: dbStore(db) });
+}): LlmPort => createGatewayWithStore({ ...deps, transport, store: createDbStore(db) });
 
 const failed = (kind: AiFailureKind) => err(new DomainError('conflict', `AI call failed: ${kind}`, { kind }));
 

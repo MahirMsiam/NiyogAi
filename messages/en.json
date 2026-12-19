@@ -21,13 +21,33 @@
       "subject": "Update on your application: {jobTitle}",
       "body": "Thank you for applying for {jobTitle}. Your application isn't moving forward this time.\nYou'll find the reasons and what to work on in your portal: {portalUrl}\nIf you think this automated decision is wrong, you can ask for a human review there within 7 days."
     },
+    "assessment_advance": {
+      "subject": "You're moving forward: {jobTitle}",
+      "body": "Good news: you have completed the online assessment for {jobTitle} and are moving forward to the interview stage.\nWe'll be in touch about the next step. Check your status any time: {portalUrl}"
+    },
+    "assessment_review": {
+      "subject": "Your assessment is under review: {jobTitle}",
+      "body": "A person on our HR team is reviewing your assessment for {jobTitle}.\nWe'll email you as soon as there's a decision. You can check your status any time: {portalUrl}"
+    },
+    "assessment_decline": {
+      "subject": "Update on your application: {jobTitle}",
+      "body": "Thank you for completing the assessment for {jobTitle}. Your application isn't moving forward this time.\nYou'll find the reasons and what to work on in your portal: {portalUrl}\nIf you think this automated decision is wrong, you can ask for a human review there within 7 days."
+    },
     "needs_text_cv": {
       "subject": "Please upload your CV again: {jobTitle}",
       "body": "We couldn't read the text in the CV you uploaded for {jobTitle}. It may be a scanned image.\nPlease upload a text-based PDF or Word file before {deadline}: {portalUrl}"
     },
+    "assessment_reminder": {
+      "subject": "Your assessment closes soon: {jobTitle}",
+      "body": "Your online assessment for {jobTitle} closes on {deadline}.\nSign in to finish it: {portalUrl}"
+    },
     "review_outcome": {
       "subject": "A person has reviewed your application: {jobTitle}",
       "body": "A member of our HR team has reviewed your application for {jobTitle}.\nOutcome: {outcome}\nDetails are in your portal: {portalUrl}"
+    },
+    "feedback_ready": {
+      "subject": "Your feedback is ready: {jobTitle}",
+      "body": "We could not take your application for {jobTitle} further this time.\nWe wrote feedback for you, with steps you can take to prepare for next time.\nRead it in your portal: {portalUrl}"
     }
   },
   "common": {
@@ -168,7 +188,16 @@
       "current": "current step",
       "upcoming": "upcoming",
       "blocked": "stopped here"
-    }
+    },
+    "review": {
+      "intro": "A person can look again at an automated decision within 7 days. Tell us why you think it should change.",
+      "label": "Your message",
+      "send": "Ask for a review",
+      "sent": "Your request was sent. A person will review it and email you the result.",
+      "closed": "A review can no longer be requested for this application.",
+      "error": "Something went wrong. Please try again."
+    },
+    "openAssessment": "Open the assessment"
   },
   "status": {
     "advance": "Moving forward",
@@ -215,7 +244,8 @@
         "borderline": "Borderline score",
         "ai_unavailable": "AI unavailable",
         "shadow_mode": "AI in trial mode",
-        "text_deadline": "CV text not provided in time"
+        "text_deadline": "CV text not provided in time",
+        "decline_paused": "Automatic declines are paused"
       },
       "more": "Next page",
       "filterJob": "Position",
@@ -263,10 +293,257 @@
       "errorForbidden": "You are not allowed to decide this application.",
       "errorGeneric": "The decision could not be saved. Try again.",
       "alreadyDecided": "This application is no longer waiting for review."
+    },
+    "requestsLink": "Review requests",
+    "requests": {
+      "title": "Review requests",
+      "intro": "Candidates who asked a person to look again at an automatic decline. Candidates are shown by code only.",
+      "empty": "No review requests are waiting.",
+      "caption": "Open review requests",
+      "forbidden": "You do not have access to this page.",
+      "col": {
+        "code": "Candidate",
+        "job": "Position",
+        "stage": "Stage",
+        "requested": "Requested",
+        "open": "Open"
+      },
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment"
+      },
+      "open": "Open {code}",
+      "back": "Back to review requests",
+      "detailTitle": "Review request {code}",
+      "message": "Candidate's message",
+      "overturn": "Overturn the decline",
+      "uphold": "Uphold the decline",
+      "dialogOverturn": "Overturn the decline for {code}? The candidate moves to the next step.",
+      "dialogUphold": "Uphold the decline for {code}? The decision stands and is final.",
+      "reason": "Reason for your decision",
+      "reasonHelp": "At least 10 characters. It is kept in the audit trail.",
+      "reasonShort": "Give a reason of at least 10 characters.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "saved": "Decision saved. The candidate will be emailed.",
+      "errorConflict": "This request was already decided or can no longer change.",
+      "errorGeneric": "Something went wrong. Please try again."
+    },
+    "tabs": {
+      "label": "Review lists",
+      "queue": "CV screening",
+      "assessment": "Assessment review",
+      "accommodations": "Written requests"
+    },
+    "assessment": {
+      "title": "Assessment review",
+      "caption": "Assessments waiting for a human decision",
+      "empty": "No assessments are waiting for review.",
+      "combined": "Combined score",
+      "reason": {
+        "borderline": "Borderline score",
+        "shadow_mode": "AI in trial mode",
+        "ai_unavailable": "AI unavailable",
+        "incomplete": "Assessment not completed",
+        "decline_paused": "Automatic declines are paused for this job"
+      },
+      "transcriptNote": "Voice answers are shown as text. Audio is not played in review.",
+      "stage": "Stage {n}",
+      "stageScore": "Score: {score}",
+      "scoreMissing": "No score",
+      "integrity": "Pastes: {pastes}. Tab switches: {tabSwitches}.",
+      "noAnswer": "No answer",
+      "summary": "Result",
+      "combinedScore": "Combined score: {score} out of 100"
+    },
+    "accommodations": {
+      "title": "Written alternative requests",
+      "intro": "Candidates who cannot use the voice stage can ask to type their answers. Your answer extends their window by at least 48 hours.",
+      "empty": "No requests are waiting.",
+      "caption": "Requests waiting for an answer",
+      "requested": "Requested",
+      "detailTitle": "Request from {code}",
+      "note": "Candidate note",
+      "approve": "Approve",
+      "reject": "Reject",
+      "dialogApprove": "Approve a written alternative for {code}?",
+      "dialogReject": "Reject the request from {code}? They will answer by voice.",
+      "saved": "Decision saved. The window now closes at least 48 hours from now.",
+      "status": {
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "auditLink": "Audit sample",
+    "pauseBanner": {
+      "title": "Automatic declines are paused for {count, plural, one {# job} other {# jobs}}. Those candidates go to a person instead.",
+      "open": "See {job}"
+    },
+    "audit": {
+      "title": "Daily audit sample",
+      "intro": "A few automatic decisions from yesterday, picked at random. Judge each one on the evidence only. Names and contact details are hidden.",
+      "empty": "No samples are waiting.",
+      "caption": "Automatic decisions waiting for an audit check",
+      "col": {
+        "code": "Candidate",
+        "stage": "Stage",
+        "decision": "Automatic decision",
+        "day": "Decided on",
+        "open": "Action"
+      },
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment"
+      },
+      "outcome": {
+        "advance": "Advance",
+        "decline": "Decline"
+      },
+      "open": "Check {code}",
+      "back": "Back to the samples",
+      "blindNote": "Blind review: identity is hidden",
+      "title1": "Check {code}",
+      "decision": "Automatic decision: {outcome}",
+      "score": "Fit score: {score} out of 100",
+      "noEvidence": "No CV text is shown for this stage. Judge by the AI band.",
+      "aiBand": "AI band",
+      "cv": "CV (identifying details removed)",
+      "agree": "I agree with this decision",
+      "disagree": "I disagree",
+      "reason": "Reason",
+      "reasonHelp": "Needed when you disagree, at least 10 characters. It is saved in the audit record.",
+      "reasonShort": "Write at least 10 characters.",
+      "reinstate": "Reverse this decline and invite the candidate to continue",
+      "submit": "Save check",
+      "saved": "Check saved.",
+      "errorConflict": "This sample was already checked or the application changed.",
+      "errorForbidden": "You are not allowed to check samples.",
+      "errorGeneric": "The check could not be saved. Try again."
+    },
+    "pauses": {
+      "title": "Automatic decline pauses: {job}",
+      "intro": "While a pause is active, candidates who would be declined automatically wait for a person to decide. Advances are not affected.",
+      "empty": "This job has never been paused.",
+      "caption": "Pause history",
+      "col": {
+        "stage": "Stage",
+        "reason": "Cause",
+        "started": "Started",
+        "status": "Status",
+        "action": "Action"
+      },
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment"
+      },
+      "cause": {
+        "audit_agreement": "Audit agreement too low",
+        "adverse_impact": "Fairness monitor"
+      },
+      "active": "Paused",
+      "lifted": "Lifted: {reason}",
+      "lift": "Lift pause",
+      "liftReason": "Reason for lifting",
+      "liftHelp": "At least 10 characters. Only an HR admin can lift a pause. It is saved in the audit record.",
+      "reasonShort": "Write at least 10 characters.",
+      "confirm": "Lift the pause",
+      "adminOnly": "Only an HR admin can lift a pause.",
+      "saved": "Pause lifted. Automatic declines resume.",
+      "errorForbidden": "You are not allowed to lift this pause.",
+      "errorGeneric": "The pause could not be lifted. Try again.",
+      "forbidden": "Your role cannot see pauses.",
+      "back": "Back to the queue"
     }
   },
   "ui": {
     "close": "Close",
     "dismiss": "Dismiss"
+  },
+  "assessment": {
+    "questionPosition": "Question {n} of {total}",
+    "answerLabel": "Your answer",
+    "wordCount": "{count} of {max} words",
+    "overLimit": "Over the {max}-word limit. Shorten your answer before you submit.",
+    "timeLeft": "Time left",
+    "timerWarning": "Less than 5 minutes left",
+    "timerCritical": "Less than 1 minute left",
+    "timerExpired": "Time is up",
+    "announceWarning": "5 minutes left in this stage.",
+    "announceCritical": "1 minute left in this stage.",
+    "integrityNotice": "For fairness we record when you paste text or switch away from this page. This is shown to the reviewer and does not decide your result on its own.",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "saveFailed": "Not saved yet. We will try again. Your answer is still on this page.",
+    "voice": {
+      "listen": "Listen to the question",
+      "needsPermission": "You will answer by speaking, so we need your microphone. Your recording is scored by AI, and you can ask for a human review.",
+      "allow": "Allow microphone",
+      "denied": "We cannot use your microphone. Allow microphone access in your browser settings and try again, or open this page in Chrome or Safari.",
+      "tryAgain": "Try again",
+      "requestWritten": "Ask for a written alternative",
+      "record": "Start recording",
+      "stop": "Stop recording",
+      "reRecord": "Record again",
+      "ready": "Press the button when you are ready. You have up to 2 minutes.",
+      "recording": "Recording…",
+      "elapsed": "{seconds, number} of {max, number} seconds",
+      "level": "Microphone level",
+      "recorded": "Recording finished. Listen to it, then submit it or record again.",
+      "playback": "Your recording",
+      "submit": "Submit answer",
+      "uploading": "Uploading your answer…",
+      "uploaded": "Your answer has been received.",
+      "failed": "The upload did not work. Your recording is kept. Check your internet connection and try again.",
+      "retry": "Try upload again",
+      "micError": "We could not start the microphone. Check that it is allowed and not in use, then try again.",
+      "notSaved": "This browser could not save a copy of your recording. Do not close this page until it is uploaded.",
+      "writtenNote": "I cannot use a microphone and ask to answer the voice interview in writing.",
+      "answerAll": "Record and submit an answer to every question to finish this stage.",
+      "accommodation": {
+        "pending": "Your request for a written alternative was sent. HR will reply, and your time will be extended. You can keep recording meanwhile.",
+        "approved": "Your request was approved. Reload to answer in writing.",
+        "rejected": "Your request was not approved. Please answer by voice.",
+        "check": "Check the answer"
+      }
+    },
+    "title": "Online assessment",
+    "intro": "Three short stages: a knowledge test, a written task and a voice interview. Each stage has its own timer that starts when you press start.",
+    "closesOn": "The whole assessment closes on {date}.",
+    "stageTitle": {
+      "1": "Knowledge test",
+      "2": "Written task",
+      "3": "Voice interview"
+    },
+    "stageInfo": "{minutes, number} minutes",
+    "state": {
+      "locked": "Not available yet",
+      "ready": "Ready to start",
+      "in_progress": "In progress",
+      "submitted": "Submitted"
+    },
+    "start": "Start this stage",
+    "startError": "We could not start this stage. Please try again.",
+    "startClosed": "This stage cannot be started now.",
+    "continue": "Continue",
+    "back": "Back to the overview",
+    "noWindow": "This assessment is not open for you.",
+    "stageIntro": "You cannot pause the timer. Your answers are saved automatically.",
+    "submit": "Submit this stage",
+    "submitting": "Submitting…",
+    "submitError": "We could not submit. Your answers are kept on this page. Please try again.",
+    "submitClosed": "This stage is already closed.",
+    "expired": "Time is up. Submitting your answers…",
+    "mcqPosition": "Question {n} of {total}"
+  },
+  "feedback": {
+    "title": "Your feedback",
+    "forJob": "For {title}",
+    "summary": "Summary",
+    "strengths": "What went well",
+    "improvements": "What to work on next",
+    "practice": "How to practise",
+    "practiceNote": "Practice mode is coming soon. Until then, use these ideas on your own.",
+    "back": "Back to my applications",
+    "notFound": "We could not find this feedback."
   }
 }

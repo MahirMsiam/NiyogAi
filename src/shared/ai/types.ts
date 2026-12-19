@@ -42,6 +42,8 @@ export type ProviderConfig = {
   approvedForRealData: boolean;
   dailyRequestLimit: number;
   dailyTokenLimit: number;
+  /** Speech-to-text providers only (ADR-007). */
+  dailyAudioSecondsLimit?: number;
   resetTz: 'UTC' | 'America/Los_Angeles';
 };
 
@@ -52,6 +54,9 @@ export type AiConfig = {
   routes: Record<Purpose, string[]>;
   shadow: Partial<Record<Purpose, boolean>>;
 };
+
+/** Not in PURPOSES: it has its own provider and no prompt (04 §6). Budget class `evaluation`. */
+export const STT_PURPOSE = 'voice.stt';
 
 export type Prompt = { id: string; version: number; purpose: Purpose; system: string };
 

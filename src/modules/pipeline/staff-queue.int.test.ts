@@ -1,7 +1,7 @@
 import { Client } from 'pg';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createScreeningReader, screenings } from '@/modules/evaluation';
+import { createScreeningReader, createScreeningSummaries, screenings } from '@/modules/evaluation';
 import type { SessionUser } from '@/modules/identity';
 import { createJobs, TEMPLATE_DEFAULTS } from '@/modules/jobs';
 import { createFakeEmailPort, createNotify } from '@/modules/notify';
@@ -65,6 +65,8 @@ beforeAll(async () => {
     notify,
     jobs,
     screening: createScreeningReader(t.db),
+    summaries: createScreeningSummaries(t.db),
+    assessment: async () => null,
     emailOf: async () => rahim.email,
     appUrl: 'http://localhost:3000',
   });

@@ -1,0 +1,12 @@
+{
+  "id": "wr-04",
+  "scenarioRef": "medical-information-officer#scenario2",
+  "lang": "en",
+  "answer": "On honesty and company policy: Refuses without being clear about the policy. On realistic alternative: Offers a general alternative. On plan to close the gap: Prioritises specific, legitimate actions for the last week.",
+  "humanRatings": {
+    "policy_honesty": 2,
+    "alternative_plan": 2,
+    "target_recovery": 4
+  },
+  "labelStatus": "author-assigned-pending-hr-proxy"
+}

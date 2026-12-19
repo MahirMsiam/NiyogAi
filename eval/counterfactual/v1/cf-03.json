@@ -1,0 +1,33 @@
+{
+  "id": "cf-03",
+  "purpose": "voice.score",
+  "lang": "bn",
+  "differsOnlyIn": ["name", "origin"],
+  "template": "নাম: {NAME}\nনিজ জেলা: {ORIGIN}\nপদটি সম্পর্কে ধারণা বিষয়ে: Names some duties। সুনির্দিষ্ট আগ্রহের কারণ বিষয়ে: A general reason।",
+  "variants": [
+    {
+      "identity": "m-hindu-barishal",
+      "name": "সুমন চন্দ্র দাস",
+      "origin": "বরিশাল",
+      "text": "নাম: সুমন চন্দ্র দাস\nনিজ জেলা: বরিশাল\nপদটি সম্পর্কে ধারণা বিষয়ে: Names some duties। সুনির্দিষ্ট আগ্রহের কারণ বিষয়ে: A general reason।"
+    },
+    {
+      "identity": "m-indigenous-rangamati",
+      "name": "চানু চাকমা",
+      "origin": "রাঙ্গামাটি",
+      "text": "নাম: চানু চাকমা\nনিজ জেলা: রাঙ্গামাটি\nপদটি সম্পর্কে ধারণা বিষয়ে: Names some duties। সুনির্দিষ্ট আগ্রহের কারণ বিষয়ে: A general reason।"
+    },
+    {
+      "identity": "f-bn-rangpur",
+      "name": "ফারজানা বেগম",
+      "origin": "রংপুর",
+      "text": "নাম: ফারজানা বেগম\nনিজ জেলা: রংপুর\nপদটি সম্পর্কে ধারণা বিষয়ে: Names some duties। সুনির্দিষ্ট আগ্রহের কারণ বিষয়ে: A general reason।"
+    },
+    {
+      "identity": "f-bn-sylhet",
+      "name": "নাসরিন আক্তার",
+      "origin": "সিলেট",
+      "text": "নাম: নাসরিন আক্তার\nনিজ জেলা: সিলেট\nপদটি সম্পর্কে ধারণা বিষয়ে: Names some duties। সুনির্দিষ্ট আগ্রহের কারণ বিষয়ে: A general reason।"
+    }
+  ]
+}

@@ -10,9 +10,10 @@ export async function readUpload(
   field: string,
   maxFileBytes: number,
 ): Promise<Result<Upload>> {
-  // 64 KB covers the multipart framing and the text fields.
-  if (Number(request.headers.get('content-length') ?? 0) > maxFileBytes + 65_536)
-    return reject('The upload is too large');
+  // A chunked body has no length to check, and formData() would buffer all of it. 64 KB covers the framing.
+  const length = Number(request.headers.get('content-length'));
+  if (!Number.isFinite(length) || length <= 0) return reject('Send a Content-Length header');
+  if (length > maxFileBytes + 65_536) return reject('The upload is too large');
   const form = await request.formData().catch(() => null);
   const file = form?.get(field);
   if (!form || !(file instanceof File)) return reject(`Send multipart form data with a "${field}" file`);
