@@ -17,7 +17,7 @@ export default async function FeedbackPage({ params }: PageProps<'/[locale]/me/f
   if (isStaff(user.role)) redirect(`/${locale}/staff/queue`);
   const c = getContainer();
   const found = await c.feedback.getForUser(user.id, applicationId);
-  if (!found.ok) notFound();
+  if (!found.ok || found.value.kind !== 'declined') notFound();
   const app = await c.pipeline.getApplicationForUser(user.id, applicationId);
   const t = await getTranslations('feedback');
   const { report } = found.value;

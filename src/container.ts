@@ -39,6 +39,7 @@ import {
 } from '@/modules/evaluation';
 import { createPauses, type Pauses } from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
+import { composeFeedback } from './container-feedback';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -57,7 +58,7 @@ export type Container = {
   jobs: Jobs;
   pipeline: Pipeline;
   assessment: Evaluation['assessment'];
-  feedback: Evaluation['feedback'];
+  feedback: ReturnType<typeof composeFeedback>;
   accommodations: Evaluation['accommodations'];
   assessmentQueue: ReturnType<typeof assessmentQueue>;
   pauses: Pauses;
@@ -227,7 +228,7 @@ function build(): Container {
     jobs,
     pipeline,
     assessment: evaluation.assessment,
-    feedback: evaluation.feedback,
+    feedback: composeFeedback(evaluation.feedback, scheduling.vivaFeedback),
     accommodations: evaluation.accommodations,
     assessmentQueue: assessmentQueue({
       db,
