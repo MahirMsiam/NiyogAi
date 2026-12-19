@@ -68,17 +68,17 @@ The spec does not settle these. They are **my proposals**, in the style of Plan 
 | # | Question | Proposed decision |
 |---|---|---|
 | D1 | `viva_invited → lapsed` has no deadline | 7 days from the invitation (`vivaBookingWindowDays`, default 7). A one-shot delayed job fires `lapse_viva_booking` as `system`. If the application has moved on by then, the job changes nothing. |
-| D2 | A candidate withdraws while a booking is active (no transition leaves a viva state for `declined`, so there is no overturn case) | The booking becomes `cancelled` in the same transaction and the slot is free again. |
+| D2 | A candidate withdraws while a booking is active (no transition leaves a viva state for `declined`, so there is no overturn case) | The booking becomes `cancelled` and the slot is free again. **As built:** a handler on `ApplicationTransitioned` does this a moment after the withdrawal (own transaction, audited), because `pipeline` cannot import `scheduling`. Until it runs the slot stays taken. |
 | D3 | When do staff first see identity? | Only panel members of the slot and HR, and only from `viva_scheduled`. Enforced in the query layer, not the UI. A panel member sees only applications for slots they are on. |
 | D4 | Candidate reschedule | Once, at least 24 h before the slot, as one atomic swap to another free slot (`POST /bookings/{id}/reschedule`). This replaces the DELETE-then-rebook shape in `03 §E`, so there is never a moment with no booking. Needs an architecture-doc amendment. |
 | D5 | No-show reschedule | The panel (or HR) records the no-show (`lapsed`, booking `no_show`). Only HR can then `reschedule_viva` (`lapsed → viva_invited`), at most once per application; the booking window restarts. |
-| D6 | What is rated | Ratings of 1–5 on a fixed 4-criterion viva rubric stored in `seed/` (marked as not HR-reviewed). No per-job rubric yet. |
+| D6 | What is rated | Ratings of 1–5 on a fixed 4-criterion viva rubric (`knowledge`, `communication`, `problem_solving`, `role_fit`) in `scheduling/domain/rubric.ts` (synthetic; not HR-reviewed). No per-job rubric yet. |
 | D7 | Chair decides against the panel | Allowed, because people decide. The reason is mandatory and the audit entry records the panel's average and the outcome so the gap is visible. |
 | D8 | A panel member never submits | HR may remove a member who has **not** submitted from the slot before an outcome (audited). If that member is the chair, HR names another panel member as chair in the same action. Without this, G2 would deadlock a candidate. |
 | D9 | Scores after the outcome | Locked. No sheet can be submitted once an outcome exists. |
 | D11 | Who is "HR" and "panel" | HR = `hr_recruiter` and `hr_admin`; `sys_admin` has no viva powers. Every `panel_user_ids` entry must hold role `panel`. |
 | D12 | Lock order | Always the application row first (as `transitionInTx` already does), then the booking row. Score submission takes them in the same order. |
-| D10 | Slot deletion | Refused while an active booking exists. |
+| D10 | Slot deletion | Refused while any booking row exists for the slot (closed bookings are history and are referenced by foreign keys). |
 
 ## Test plan (what "proved" means)
 
