@@ -8,6 +8,7 @@ import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/asse
 import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { redact } from '@/modules/evaluation/screening/domain/redact';
+import { bookings, panelScores, vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import { config } from '@/shared/config/config';
 import { createDb, createPool, withTx, type Db } from '@/shared/db/client';
@@ -21,6 +22,7 @@ import { generateCandidates } from './candidates';
 import { renderCv } from './cv-render';
 import { seedJobs } from './jobs';
 import { SEED_STAFF, upsertStaff } from './staff';
+import { seedViva } from './viva';
 
 const ALLOWED_ENVS = ['dev', 'test', 'demo'];
 const SEED_EMAILS = 'seed.%@candidate.test';
@@ -74,6 +76,15 @@ async function wipe(db: Db) {
     ];
     const appIds = [...new Set(apps.map((a) => a.id))];
     const fileIds = [...new Set(apps.flatMap((a) => (a.cv ? [a.cv] : [])))];
+    if (appIds.length) {
+      const bks = tx
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(inArray(bookings.applicationId, appIds));
+      await tx.delete(panelScores).where(inArray(panelScores.bookingId, bks));
+      await tx.delete(bookings).where(inArray(bookings.applicationId, appIds));
+    }
+    if (jobIds.length) await tx.delete(vivaSlots).where(inArray(vivaSlots.jobPostingId, jobIds));
     if (appIds.length) {
       await tx.delete(decisions).where(inArray(decisions.applicationId, appIds));
       await tx.delete(screenings).where(inArray(screenings.applicationId, appIds));
@@ -257,6 +268,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
     .update(jobPostings)
     .set({ rulesLockedAt: o.now })
     .where(and(inArray(jobPostings.slug, JOB_SLUGS)));
+  await seedViva(o.db, jobs, o.now);
   return { secrets };
 }
 
