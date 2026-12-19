@@ -7,8 +7,9 @@ import { applications, candidates } from '@/modules/pipeline/infrastructure/sche
 import { createScheduling } from '@/modules/scheduling';
 import { vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
-import type { Db } from '@/shared/db/client';
-import { fixedClock } from '@/shared/kernel';
+import { withTx, type Db } from '@/shared/db/client';
+import { makeEvent } from '@/shared/jobs';
+import { fixedClock, SYSTEM } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
 import type { SeededJob } from './jobs';
 
@@ -150,5 +151,81 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
       if (!s.ok) throw new Error(`Seeding a score sheet failed: ${s.error.message}`);
       booked = true;
     }
+  }
+
+  // Four FBK-05 reports, each on its own application and slot: a not_selected draft and a released one, a lapsed
+  // (assessment) notice released at once, and a lapsed (no-show) draft that waits for HR (D12).
+  const spare = await db
+    .select({ id: applications.id, uid: candidates.userId, job: applications.jobPostingId })
+    .from(applications)
+    .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+    .where(eq(applications.status, 'assessment_invited'))
+    .orderBy(applications.id);
+  const nextSlot = new Map<string, number>();
+  let past = 0;
+  const bookInPast = async (a: (typeof spare)[number]) => {
+    const [u] = await db.select().from(user).where(eq(user.id, a.uid));
+    const cand = { ...staffUser(u!), role: 'candidate', accessLevel: 1, locale: 'en' } as SessionUser;
+    await db
+      .update(applications)
+      .set({ status: 'viva_invited', statusChangedAt: now })
+      .where(eq(applications.id, a.id));
+    const i = nextSlot.get(a.job) ?? 1;
+    nextSlot.set(a.job, i + 1);
+    const b = await scheduling.bookings.book(cand, { applicationId: a.id, slotId: slotIds.get(a.job)![i]! });
+    if (!b.ok) throw new Error(`Seeding a viva booking failed: ${b.error.message}`);
+    await db
+      .update(vivaSlots)
+      // Its own past hour, so the seeded slots never overlap.
+      .set({
+        startsAt: new Date(now.getTime() - (4 + 2 * past) * HOUR),
+        endsAt: new Date(now.getTime() - (3 + 2 * past++) * HOUR),
+      })
+      .where(eq(vivaSlots.id, b.value.slotId));
+    return b.value.id;
+  };
+  const handle = (applicationId: string, to: string, event: string) =>
+    withTx(db, (tx) =>
+      scheduling.vivaFeedback.onTransitioned(
+        makeEvent('ApplicationTransitioned', SYSTEM, { applicationId, from: 'x', to, event }, clock),
+        tx,
+      ),
+    );
+  const need = (r: { ok: boolean; error?: Error }) => {
+    if (!r.ok) throw new Error(`Seeding viva feedback failed: ${r.error?.message}`);
+  };
+  const [d1, d2, d3, d4] = spare;
+  if (d1 && d2 && d3 && d4) {
+    for (const [a, releaseIt] of [
+      [d1, false],
+      [d2, true],
+    ] as const) {
+      const bookingId = await bookInPast(a);
+      for (const member of [p1, p2])
+        need(
+          await scheduling.scoring.submit(member, {
+            bookingId,
+            ratings: { knowledge: 4, communication: 3, problem_solving: 2, role_fit: 4 },
+            comment: 'Seeded sheet: not selected.',
+            recommendation: 'not_advance',
+          }),
+        );
+      need(
+        await scheduling.outcome.record(p1, {
+          bookingId,
+          outcome: 'not_selected',
+          reason: 'Seeded: not selected after the viva.',
+        }),
+      );
+      await handle(a.id, 'not_selected', 'reject_candidate');
+      if (releaseIt) need(await scheduling.vivaFeedback.release(hr, a.id));
+    }
+    await db
+      .update(applications)
+      .set({ status: 'lapsed', statusChangedAt: now })
+      .where(eq(applications.id, d3.id));
+    await handle(d3.id, 'lapsed', 'lapse_assessment');
+    need(await scheduling.outcome.recordNoShow(p1, await bookInPast(d4)));
+    await handle(d4.id, 'lapsed', 'record_no_show');
   }
 }
