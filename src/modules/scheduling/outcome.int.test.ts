@@ -26,7 +26,16 @@ const clock: Clock = { now: () => now };
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const JOB = U(900);
 const user = (id: string, role: string): SessionUser =>
-  ({ id, sessionId: 's', email: 'x@shapla.test', role, accessLevel: 3, locale: 'en', mfaEnrolled: true, mfaVerified: true }) as SessionUser;
+  ({
+    id,
+    sessionId: 's',
+    email: 'x@shapla.test',
+    role,
+    accessLevel: 3,
+    locale: 'en',
+    mfaEnrolled: true,
+    mfaVerified: true,
+  }) as SessionUser;
 const CHAIR = user(U(1), 'panel');
 const B = user(U(2), 'panel');
 const C = user(U(3), 'panel');
@@ -36,7 +45,9 @@ const ADMIN = user(U(6), 'hr_admin');
 const SYS = user(U(7), 'sys_admin');
 const CAND = user(U(8), 'candidate');
 const roles = new Map([CHAIR, B, C, OUTSIDER, HR, ADMIN, SYS, CAND].map((u) => [u.id, u.role]));
-const identity = { getRoles: async (ids: string[]) => new Map(ids.filter((i) => roles.has(i)).map((i) => [i, roles.get(i)!])) } as never;
+const identity = {
+  getRoles: async (ids: string[]) => new Map(ids.filter((i) => roles.has(i)).map((i) => [i, roles.get(i)!])),
+} as never;
 const R = (n: number) => ({ knowledge: n, communication: n, problem_solving: n, role_fit: n });
 const REASON = 'Chair judged the candidate on the day';
 const code = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? 'ok' : r.error!.code);
@@ -85,11 +96,15 @@ async function seed(startsAt = '2026-12-20T10:00:00Z') {
       createdBy: HR.id,
     })
     .returning({ id: vivaSlots.id });
-  const [b] = await t.db.insert(bookings).values({ slotId: s!.id, applicationId }).returning({ id: bookings.id });
+  const [b] = await t.db
+    .insert(bookings)
+    .values({ slotId: s!.id, applicationId })
+    .returning({ id: bookings.id });
   bookingId = b!.id;
 }
 const allSheets = async (n = 3) => {
-  for (const [i, m] of [CHAIR, B, C].slice(0, n).entries()) await t.db.insert(panelScores).values(sheetRow(m.id, i + 1));
+  for (const [i, m] of [CHAIR, B, C].slice(0, n).entries())
+    await t.db.insert(panelScores).values(sheetRow(m.id, i + 1));
 };
 
 function build(audit: AuditWriter, guards: boolean) {
@@ -119,7 +134,9 @@ afterAll(async () => {
 async function reset() {
   const c = new Client({ connectionString: t.migratorUrl });
   await c.connect();
-  await c.query('TRUNCATE scheduling.panel_scores, scheduling.bookings, scheduling.viva_slots, pipeline.decisions, pipeline.applications CASCADE');
+  await c.query(
+    'TRUNCATE scheduling.panel_scores, scheduling.bookings, scheduling.viva_slots, pipeline.decisions, pipeline.applications CASCADE',
+  );
   await c.end();
   await seed();
   baseSeq = Number((await q(`SELECT coalesce(max(seq),0) AS m FROM trust.audit_log`))[0]!.m);
@@ -136,7 +153,11 @@ const untouched = async () => {
   expect(await status()).toBe('viva_scheduled');
   expect(await q(`SELECT 1 FROM pipeline.decisions`)).toHaveLength(0);
   expect(await q(`SELECT status FROM scheduling.bookings`)).toEqual([{ status: 'active' }]);
-  expect(await q(`SELECT 1 FROM trust.audit_log WHERE seq > ${baseSeq} AND action IN ('viva.outcome_recorded','application.transitioned')`)).toHaveLength(0);
+  expect(
+    await q(
+      `SELECT 1 FROM trust.audit_log WHERE seq > ${baseSeq} AND action IN ('viva.outcome_recorded','application.transitioned')`,
+    ),
+  ).toHaveLength(0);
 };
 
 describe('G1: only the chair or HR decides', () => {
@@ -154,7 +175,11 @@ describe('G1: only the chair or HR decides', () => {
   it('refuses a non-chair even if the service role check is bypassed (guard alone)', async () => {
     await allSheets();
     const res = await t.db.transaction((tx) =>
-      pipeline.transitionInTx(tx, { applicationId, event: 'complete_viva', actor: { type: 'human', id: B.id } }),
+      pipeline.transitionInTx(tx, {
+        applicationId,
+        event: 'complete_viva',
+        actor: { type: 'human', id: B.id },
+      }),
     );
     expect(res).toMatchObject({ ok: false, error: { code: 'forbidden' } });
     await untouched();
@@ -162,8 +187,14 @@ describe('G1: only the chair or HR decides', () => {
 
   it('refuses system and ai actors, and a human with no id', async () => {
     await allSheets();
-    for (const actor of [{ type: 'system', id: null }, { type: 'ai', id: null }, { type: 'human', id: null }] as const) {
-      const res = await t.db.transaction((tx) => pipeline.transitionInTx(tx, { applicationId, event: 'complete_viva', actor }));
+    for (const actor of [
+      { type: 'system', id: null },
+      { type: 'ai', id: null },
+      { type: 'human', id: null },
+    ] as const) {
+      const res = await t.db.transaction((tx) =>
+        pipeline.transitionInTx(tx, { applicationId, event: 'complete_viva', actor }),
+      );
       expect(res.ok).toBe(false);
     }
     await untouched();
@@ -192,8 +223,12 @@ describe('G1: only the chair or HR decides', () => {
 
   it('refuses when the booking named does not belong to the active one', async () => {
     await allSheets();
-    expect(code(await outcome.record(HR, { bookingId: U(12345), outcome: 'selected', reason: REASON }))).toBe('not_found');
-    expect(code(await outcome.record(HR, { bookingId: 'nope', outcome: 'selected', reason: REASON }))).toBe('not_found');
+    expect(code(await outcome.record(HR, { bookingId: U(12345), outcome: 'selected', reason: REASON }))).toBe(
+      'not_found',
+    );
+    expect(code(await outcome.record(HR, { bookingId: 'nope', outcome: 'selected', reason: REASON }))).toBe(
+      'not_found',
+    );
     await untouched();
   });
 });
@@ -202,7 +237,10 @@ describe('G2: every sheet is in first', () => {
   it('names the count and changes nothing when a sheet is missing', async () => {
     await allSheets(2);
     const r = await record(HR);
-    expect(r).toMatchObject({ ok: false, error: { code: 'conflict', message: '2 of 3 panel members have submitted' } });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { code: 'conflict', message: '2 of 3 panel members have submitted' },
+    });
     await untouched();
   });
 
@@ -233,7 +271,9 @@ describe('G2: every sheet is in first', () => {
       if (rec.ok) {
         expect(sub.ok).toBe(true);
         expect(stored[0]!.n).toBe(3);
-        const [a] = await q(`SELECT data FROM trust.audit_log WHERE action='viva.outcome_recorded' AND seq > ${baseSeq}`);
+        const [a] = await q(
+          `SELECT data FROM trust.audit_log WHERE action='viva.outcome_recorded' AND seq > ${baseSeq}`,
+        );
         expect((a!.data as { panelAverage: { knowledge: number } }).panelAverage.knowledge).toBe(2.7); // (1+2+5)/3
       } else {
         expect(rec.error.code).toBe('conflict');
@@ -262,7 +302,10 @@ describe('G5: all or nothing', () => {
     await allSheets();
     const { o } = build(createAuditWriter(clock), false);
     const r = await o.record(HR, { bookingId, outcome: 'selected', reason: REASON });
-    expect(r).toMatchObject({ ok: false, error: { code: 'forbidden', details: { reason: 'guard_missing' } } });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { code: 'forbidden', details: { reason: 'guard_missing' } },
+    });
     await untouched();
   });
 });
@@ -271,10 +314,19 @@ describe('D7: the chair may decide against the panel, visibly', () => {
   it('allows it with a reason and audits average and outcome, never the comments', async () => {
     for (const m of [CHAIR, B, C]) await t.db.insert(panelScores).values(sheetRow(m.id, 1, 'not_advance'));
     expect(code(await record(CHAIR, 'selected'))).toBe('ok');
-    const [a] = await q(`SELECT data FROM trust.audit_log WHERE action='viva.outcome_recorded' AND seq > ${baseSeq}`);
-    expect(a!.data).toMatchObject({ outcome: 'selected', panelAverage: { knowledge: 1, communication: 1, problem_solving: 1, role_fit: 1 } });
+    const [a] = await q(
+      `SELECT data FROM trust.audit_log WHERE action='viva.outcome_recorded' AND seq > ${baseSeq}`,
+    );
+    expect(a!.data).toMatchObject({
+      outcome: 'selected',
+      panelAverage: { knowledge: 1, communication: 1, problem_solving: 1, role_fit: 1 },
+    });
     expect(JSON.stringify(a!.data)).not.toContain('private comment');
-    expect(await q(`SELECT action FROM trust.audit_log WHERE action='application.transitioned' AND seq > ${baseSeq}`)).toHaveLength(2);
+    expect(
+      await q(
+        `SELECT action FROM trust.audit_log WHERE action='application.transitioned' AND seq > ${baseSeq}`,
+      ),
+    ).toHaveLength(2);
   });
 
   it('refuses a reason of 9 characters', async () => {
@@ -286,10 +338,14 @@ describe('D7: the chair may decide against the panel, visibly', () => {
 
 describe('no-show and reopen (D5)', () => {
   it('refuses before the slot starts and records after it', async () => {
-    await t.db.execute(sql`UPDATE scheduling.viva_slots SET starts_at='2026-12-20T15:00:00Z', ends_at='2026-12-20T16:00:00Z'`);
+    await t.db.execute(
+      sql`UPDATE scheduling.viva_slots SET starts_at='2026-12-20T15:00:00Z', ends_at='2026-12-20T16:00:00Z'`,
+    );
     expect(code(await outcome.recordNoShow(B, bookingId))).toBe('conflict');
     await untouched();
-    await t.db.execute(sql`UPDATE scheduling.viva_slots SET starts_at='2026-12-20T11:00:00Z', ends_at='2026-12-20T13:00:00Z'`);
+    await t.db.execute(
+      sql`UPDATE scheduling.viva_slots SET starts_at='2026-12-20T11:00:00Z', ends_at='2026-12-20T13:00:00Z'`,
+    );
     expect(code(await outcome.recordNoShow(B, bookingId))).toBe('ok');
     expect(await status()).toBe('lapsed');
     expect(await q(`SELECT status FROM scheduling.bookings`)).toEqual([{ status: 'no_show' }]);
@@ -303,7 +359,8 @@ describe('no-show and reopen (D5)', () => {
   });
 
   it('refuses non-panel, outsider, candidate and sys_admin', async () => {
-    for (const u of [OUTSIDER, CAND, SYS]) expect(code(await outcome.recordNoShow(u, bookingId))).toBe('forbidden');
+    for (const u of [OUTSIDER, CAND, SYS])
+      expect(code(await outcome.recordNoShow(u, bookingId))).toBe('forbidden');
     expect(await status()).toBe('viva_scheduled');
   });
 
@@ -317,10 +374,15 @@ describe('no-show and reopen (D5)', () => {
     expect(code(await outcome.reopen(HR, { applicationId, reason: REASON }))).toBe('ok');
     expect(await status()).toBe('viva_invited');
     // The window restarts: statusChangedAt is the reopen time, which the timer matches against.
-    expect((await q(`SELECT status_changed_at FROM pipeline.applications`))[0]!.status_changed_at).toEqual(now.toISOString().replace('T',' ').replace('.000Z','+00'));
+    expect((await q(`SELECT status_changed_at FROM pipeline.applications`))[0]!.status_changed_at).toEqual(
+      now.toISOString().replace('T', ' ').replace('.000Z', '+00'),
+    );
     expect(code(await outcome.reopen(HR, { applicationId, reason: REASON }))).toBe('conflict');
     // Booked again, no-show again: now final.
-    const [b2] = await t.db.insert(bookings).values({ slotId: (await q(`SELECT id FROM scheduling.viva_slots`))[0]!.id as string, applicationId }).returning({ id: bookings.id });
+    const [b2] = await t.db
+      .insert(bookings)
+      .values({ slotId: (await q(`SELECT id FROM scheduling.viva_slots`))[0]!.id as string, applicationId })
+      .returning({ id: bookings.id });
     await t.db.execute(sql`UPDATE pipeline.applications SET status='viva_scheduled'`);
     expect(code(await outcome.recordNoShow(HR, b2!.id))).toBe('ok');
     expect(code(await outcome.reopen(ADMIN, { applicationId, reason: REASON }))).toBe('conflict');

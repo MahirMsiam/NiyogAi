@@ -14,7 +14,14 @@ const HUMAN: Actor = { type: 'human', id: 'h1' };
 describe('G4: the viva-stage transition table', () => {
   it('covers the expected events', () => {
     expect(rows.map((r) => r.event).sort()).toEqual(
-      ['book_viva', 'complete_viva', 'lapse_viva_booking', 'record_no_show', 'reject_candidate', 'select_candidate'].sort(),
+      [
+        'book_viva',
+        'complete_viva',
+        'lapse_viva_booking',
+        'record_no_show',
+        'reject_candidate',
+        'select_candidate',
+      ].sort(),
     );
   });
 
@@ -26,7 +33,13 @@ describe('G4: the viva-stage transition table', () => {
   });
 
   it('every human-only outcome event is guarded', () => {
-    for (const r of rows.filter((x) => x.actors.every((a) => a === 'human'))) expect(GUARDED_EVENTS).toContain(r.event);
-    expect([...GUARDED_EVENTS].sort()).toEqual(['complete_viva', 'record_no_show', 'reject_candidate', 'select_candidate']);
+    for (const r of rows.filter((x) => x.actors.every((a) => a === 'human')))
+      expect(GUARDED_EVENTS).toContain(r.event);
+    expect([...GUARDED_EVENTS].sort()).toEqual([
+      'complete_viva',
+      'record_no_show',
+      'reject_candidate',
+      'select_candidate',
+    ]);
   });
 });

@@ -34,7 +34,15 @@ beforeAll(async () => {
     getJobSchedule: async () => ({ titleBn: 'x', titleEn: 'Officer', closesAt: INVITED }),
     getJobTitles: async () => new Map([[JOB, { titleBn: 'x', titleEn: 'x' }]]),
   } as never;
-  pipeline = createPipeline({ db: t.db, clock, audit, publisher: rt.publisher, jobs, notify: {}, files: {} } as never);
+  pipeline = createPipeline({
+    db: t.db,
+    clock,
+    audit,
+    publisher: rt.publisher,
+    jobs,
+    notify: {},
+    files: {},
+  } as never);
   const notify = createNotify({ db: t.db, publisher: rt.publisher, email: port, clock });
   notify.register(rt);
   const emailOf = async (id: string) => `${id.slice(-4)}@x.test`;
@@ -50,12 +58,21 @@ beforeEach(async () => {
   port.sent.length = 0;
   const c = new Client({ connectionString: t.migratorUrl });
   await c.connect();
-  await c.query('TRUNCATE scheduling.bookings, scheduling.viva_slots, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE');
+  await c.query(
+    'TRUNCATE scheduling.bookings, scheduling.viva_slots, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE',
+  );
   await c.query('DELETE FROM pgboss.job');
   await c.end();
   const [cand] = await t.db
     .insert(candidates)
-    .values({ userId: USER, fullName: 'Rahim', phone: '01700000000', district: 'Dhaka', university: 'DU', preferredLocale: 'en' })
+    .values({
+      userId: USER,
+      fullName: 'Rahim',
+      phone: '01700000000',
+      district: 'Dhaka',
+      university: 'DU',
+      preferredLocale: 'en',
+    })
     .returning({ id: candidates.id });
   const [a] = await t.db
     .insert(applications)
@@ -87,7 +104,12 @@ const status = async () => (await t.db.select().from(applications).where(eq(appl
 const invite = () =>
   rt.deliver(
     'scheduling.timers',
-    makeEvent('ApplicationTransitioned', SYSTEM, { applicationId: id, from: 'assessment_scoring', to: 'viva_invited', event: 'assessment_advance' }, clock),
+    makeEvent(
+      'ApplicationTransitioned',
+      SYSTEM,
+      { applicationId: id, from: 'assessment_scoring', to: 'viva_invited', event: 'assessment_advance' },
+      clock,
+    ),
   );
 const fire = async () => rt.deliver('scheduling.timers', (await queued('VivaBookingWindowClosed'))[0]!.data);
 
@@ -166,7 +188,9 @@ describe('viva reminder', () => {
     return makeEvent('VivaReminderDue', SYSTEM, { bookingId: b!.id, slotId: slot!.id }, clock);
   };
   const deliverMail = async () => {
-    const [{ rows }] = [await t.db.execute(sql`SELECT count(*)::int AS n FROM notify.emails WHERE template = 'viva_reminder'`)];
+    const [{ rows }] = [
+      await t.db.execute(sql`SELECT count(*)::int AS n FROM notify.emails WHERE template = 'viva_reminder'`),
+    ];
     return rows[0]!.n as number;
   };
 
@@ -187,7 +211,10 @@ describe('viva reminder', () => {
     const stale = makeEvent(
       'VivaReminderDue',
       SYSTEM,
-      { bookingId: (ev.payload as { bookingId: string }).bookingId, slotId: '00000000-0000-4000-8000-0000000000ee' },
+      {
+        bookingId: (ev.payload as { bookingId: string }).bookingId,
+        slotId: '00000000-0000-4000-8000-0000000000ee',
+      },
       clock,
     );
     await rt.deliver('scheduling.timers', stale);

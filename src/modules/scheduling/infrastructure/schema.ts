@@ -42,8 +42,12 @@ export const bookings = scheduling.table(
     reopenedAt: ts('reopened_at'),
   },
   (t) => [
-    uniqueIndex('bookings_slot_active_uq').on(t.slotId).where(sql`${t.status} = 'active'`),
-    uniqueIndex('bookings_application_active_uq').on(t.applicationId).where(sql`${t.status} = 'active'`),
+    uniqueIndex('bookings_slot_active_uq')
+      .on(t.slotId)
+      .where(sql`${t.status} = 'active'`),
+    uniqueIndex('bookings_application_active_uq')
+      .on(t.applicationId)
+      .where(sql`${t.status} = 'active'`),
     check('bookings_status', sql`${t.status} IN ('active', 'cancelled', 'no_show', 'completed')`),
   ],
 );

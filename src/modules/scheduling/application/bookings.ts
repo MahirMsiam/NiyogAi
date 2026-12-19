@@ -63,7 +63,8 @@ export function createBookings(deps: Deps) {
       if (e instanceof Undo) return err(e.error);
       // The slot was deleted after we read it; the rollback already undid every write.
       const pg = e as { code?: string; cause?: { code?: string } };
-      if ((pg.code ?? pg.cause?.code) === '23503') return err(new DomainError('conflict', 'That slot is no longer available'));
+      if ((pg.code ?? pg.cause?.code) === '23503')
+        return err(new DomainError('conflict', 'That slot is no longer available'));
       throw e;
     }
   };
@@ -167,7 +168,12 @@ export function createBookings(deps: Deps) {
       await notifyBooked(tx, user, app, slot, row.id, 'viva_booked');
       await deps.publisher.publish(
         tx,
-        makeEvent('VivaBooked', { type: 'candidate', id: user.id }, { applicationId: app.id, bookingId: row.id }, deps.clock),
+        makeEvent(
+          'VivaBooked',
+          { type: 'candidate', id: user.id },
+          { applicationId: app.id, bookingId: row.id },
+          deps.clock,
+        ),
       );
       await deps.audit.append(tx, {
         actor: { type: 'candidate', id: user.id },
@@ -212,7 +218,12 @@ export function createBookings(deps: Deps) {
       await tx.update(bookings).set({ status: 'cancelled', closedAt: now }).where(eq(bookings.id, old.id));
       const [row] = await tx
         .insert(bookings)
-        .values({ slotId: slot.id, applicationId: app.id, rescheduleCount: old.rescheduleCount + 1, bookedAt: now })
+        .values({
+          slotId: slot.id,
+          applicationId: app.id,
+          rescheduleCount: old.rescheduleCount + 1,
+          bookedAt: now,
+        })
         .onConflictDoNothing()
         .returning();
       // The swap is one unit: a taken slot keeps the old booking.
@@ -255,5 +266,9 @@ export function createBookings(deps: Deps) {
 export type Bookings = ReturnType<typeof createBookings>;
 
 export function registerBookingHandlers(runtime: JobsRuntime, deps: Deps): void {
-  runtime.registerHandler('scheduling.bookings', ['ApplicationTransitioned'], createBookings(deps).onTransitioned);
+  runtime.registerHandler(
+    'scheduling.bookings',
+    ['ApplicationTransitioned'],
+    createBookings(deps).onTransitioned,
+  );
 }

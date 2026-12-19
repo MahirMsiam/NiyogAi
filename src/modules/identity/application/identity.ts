@@ -58,7 +58,10 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
     /** Roles of the given users; unknown ids are absent from the map. */
     async getRoles(ids: string[]): Promise<Map<string, Role>> {
       if (ids.length === 0) return new Map();
-      const rows = await deps.db.select({ id: user.id, role: user.role }).from(user).where(inArray(user.id, ids));
+      const rows = await deps.db
+        .select({ id: user.id, role: user.role })
+        .from(user)
+        .where(inArray(user.id, ids));
       return new Map(rows.map((r) => [r.id, r.role as Role]));
     },
     /** Records activity for idle tracking (getSessionUser already does this). */

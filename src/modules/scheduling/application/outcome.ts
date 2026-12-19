@@ -99,7 +99,13 @@ export function createOutcome(deps: Deps) {
       withTx(deps.db, async (tx) => {
         const [peek] = await tx.select().from(bookings).where(eq(bookings.id, bookingId));
         if (!peek) return notFound();
-        must(await deps.pipeline.transitionInTx(tx, { applicationId: peek.applicationId, event: 'record_no_show', actor }));
+        must(
+          await deps.pipeline.transitionInTx(tx, {
+            applicationId: peek.applicationId,
+            event: 'record_no_show',
+            actor,
+          }),
+        );
         const closed = await tx
           .update(bookings)
           .set({ status: 'no_show', closedAt: deps.clock.now() })
@@ -119,12 +125,16 @@ export function createOutcome(deps: Deps) {
   }
 
   /** HR gives a no-show candidate one more invitation (D5). The pipeline restarts the booking window. */
-  async function reopen(user: SessionUser, input: { applicationId: string; reason: string }): Promise<Result<void>> {
+  async function reopen(
+    user: SessionUser,
+    input: { applicationId: string; reason: string },
+  ): Promise<Result<void>> {
     const staff = requireStaff(user);
     if (!staff.ok) return staff;
     const role = requireRole(user, HR);
     if (!role.ok) return role;
-    if (!uuid.safeParse(input.applicationId).success) return err(new DomainError('not_found', 'Application not found'));
+    if (!uuid.safeParse(input.applicationId).success)
+      return err(new DomainError('not_found', 'Application not found'));
     const actor = { type: 'human' as const, id: user.id };
     return run(() =>
       withTx(deps.db, async (tx) => {
@@ -135,7 +145,12 @@ export function createOutcome(deps: Deps) {
           .where(and(eq(bookings.applicationId, input.applicationId), eq(bookings.status, 'no_show')));
         const [show] = shows;
         if (shows.length !== 1 || !show || show.reopenedAt)
-          return err(new DomainError('conflict', shows.length === 0 ? 'No no-show to reopen' : 'This viva was already reopened once'));
+          return err(
+            new DomainError(
+              'conflict',
+              shows.length === 0 ? 'No no-show to reopen' : 'This viva was already reopened once',
+            ),
+          );
         must(
           await deps.pipeline.transitionInTx(tx, {
             applicationId: input.applicationId,

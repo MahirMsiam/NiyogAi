@@ -22,7 +22,12 @@ export type Sheet = {
   recommendation: Recommendation;
   submittedAt: Date;
 };
-export type ScoreRead = { own: Sheet | null; others: Sheet[] | null; submittedCount: number; panelSize: number };
+export type ScoreRead = {
+  own: Sheet | null;
+  others: Sheet[] | null;
+  submittedCount: number;
+  panelSize: number;
+};
 
 const rating = z.number().int().min(1).max(5);
 const submitInput = z.object({
@@ -107,7 +112,9 @@ export function createScoring(deps: Deps) {
     if (!slot) return notFound();
     const isPanel = user.role === 'panel';
     if (isPanel && !slot.panelUserIds.includes(user.id)) return notFound();
-    const sheets = (await deps.db.select().from(panelScores).where(eq(panelScores.bookingId, b.id))).map(toSheet);
+    const sheets = (await deps.db.select().from(panelScores).where(eq(panelScores.bookingId, b.id))).map(
+      toSheet,
+    );
     const own = sheets.find((s) => s.memberId === user.id) ?? null;
     const panelSize = slot.panelUserIds.length;
     const others = sheets.filter((s) => s.memberId !== user.id);

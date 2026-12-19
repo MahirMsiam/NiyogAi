@@ -30,30 +30,46 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
   const base = async (
     tx: Tx,
     ctx: Parameters<TransitionGuard>[1],
-  ): Promise<Result<{ slot: typeof vivaSlots.$inferSelect; isHr: boolean; actorId: string; bookingId: string }>> => {
+  ): Promise<
+    Result<{ slot: typeof vivaSlots.$inferSelect; isHr: boolean; actorId: string; bookingId: string }>
+  > => {
     // Defence in depth: the transition table already limits these events to humans.
     if (ctx.actor.type !== 'human' || !ctx.actor.id)
       return err(new DomainError('human_decision_required', 'Only a person can decide this'));
     const found = await lockedBooking(tx, ctx.applicationId);
-    if (!found) return err(new DomainError('conflict', 'There is no active viva booking for this application'));
+    if (!found)
+      return err(new DomainError('conflict', 'There is no active viva booking for this application'));
     const role = (await deps.identity.getRoles([ctx.actor.id])).get(ctx.actor.id);
-    return ok({ slot: found.slot, isHr: !!role && HR.includes(role), actorId: ctx.actor.id, bookingId: found.booking.id });
+    return ok({
+      slot: found.slot,
+      isHr: !!role && HR.includes(role),
+      actorId: ctx.actor.id,
+      bookingId: found.booking.id,
+    });
   };
 
   const decide: TransitionGuard = async (tx, ctx) => {
     const b = await base(tx, ctx);
     if (!b.ok) return b;
     const { slot, isHr, actorId, bookingId } = b.value;
-    if (!isHr && actorId !== slot.chairUserId) return refuse('Only the chair or HR records the outcome', 'not_chair_or_hr');
-    const sheets = await tx.select({ memberId: panelScores.memberId }).from(panelScores).where(eq(panelScores.bookingId, bookingId));
+    if (!isHr && actorId !== slot.chairUserId)
+      return refuse('Only the chair or HR records the outcome', 'not_chair_or_hr');
+    const sheets = await tx
+      .select({ memberId: panelScores.memberId })
+      .from(panelScores)
+      .where(eq(panelScores.bookingId, bookingId));
     // Membership, not a count: a sheet from a member since removed must not stand in for a missing one.
     const done = new Set(sheets.map((s) => s.memberId));
     const submitted = slot.panelUserIds.filter((id) => done.has(id)).length;
     if (submitted !== slot.panelUserIds.length)
       return err(
-        new DomainError('conflict', `${submitted} of ${slot.panelUserIds.length} panel members have submitted`, {
-          reason: 'sheets_missing',
-        }),
+        new DomainError(
+          'conflict',
+          `${submitted} of ${slot.panelUserIds.length} panel members have submitted`,
+          {
+            reason: 'sheets_missing',
+          },
+        ),
       );
     return ok(undefined);
   };
@@ -62,10 +78,18 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
     const b = await base(tx, ctx);
     if (!b.ok) return b;
     const { slot, isHr, actorId, bookingId } = b.value;
-    if (!isHr && !slot.panelUserIds.includes(actorId)) return refuse('Only the panel or HR records a no-show', 'not_panel_or_hr');
+    if (!isHr && !slot.panelUserIds.includes(actorId))
+      return refuse('Only the panel or HR records a no-show', 'not_panel_or_hr');
     // A sheet means the viva took place; from then on the chair decides.
-    const [sheet] = await tx.select({ id: panelScores.id }).from(panelScores).where(eq(panelScores.bookingId, bookingId)).limit(1);
-    if (sheet) return err(new DomainError('conflict', 'The viva took place; a score sheet exists', { reason: 'sheets_exist' }));
+    const [sheet] = await tx
+      .select({ id: panelScores.id })
+      .from(panelScores)
+      .where(eq(panelScores.bookingId, bookingId))
+      .limit(1);
+    if (sheet)
+      return err(
+        new DomainError('conflict', 'The viva took place; a score sheet exists', { reason: 'sheets_exist' }),
+      );
     if (deps.clock.now() < slot.startsAt)
       return err(new DomainError('conflict', 'The viva has not started yet', { reason: 'before_start' }));
     return ok(undefined);

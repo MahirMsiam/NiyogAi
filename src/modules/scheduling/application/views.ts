@@ -91,7 +91,8 @@ export function createViews(deps: Deps) {
       .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
       .orderBy(desc(vivaSlots.startsAt));
     const mine = rows.filter(
-      (r) => user.role !== 'panel' || (r.s.panelUserIds.includes(user.id) && PANEL_VISIBLE.includes(r.b.status)),
+      (r) =>
+        user.role !== 'panel' || (r.s.panelUserIds.includes(user.id) && PANEL_VISIBLE.includes(r.b.status)),
     );
     const items: VivaListItem[] = [];
     for (const r of mine)
@@ -115,7 +116,10 @@ export function createViews(deps: Deps) {
       .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
       .where(eq(bookings.id, bookingId));
     if (!row) return notFound();
-    if (user.role === 'panel' && !(row.s.panelUserIds.includes(user.id) && PANEL_VISIBLE.includes(row.b.status)))
+    if (
+      user.role === 'panel' &&
+      !(row.s.panelUserIds.includes(user.id) && PANEL_VISIBLE.includes(row.b.status))
+    )
       return notFound();
     const app = await deps.pipeline.getForAssessment(row.b.applicationId);
     if (!app || !IDENTITY_STATUSES.includes(app.status)) return notFound();

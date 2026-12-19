@@ -92,7 +92,8 @@ export function registerTimers(runtime: JobsRuntime, deps: TimerDeps): void {
     }
     // A timer from an earlier invitation must not lapse a restarted window, so match the invitation time.
     const app = await current(tx, p.applicationId);
-    if (app?.status !== 'viva_invited' || app.changedAt.getTime() !== new Date(p.invitedAt!).getTime()) return;
+    if (app?.status !== 'viva_invited' || app.changedAt.getTime() !== new Date(p.invitedAt!).getTime())
+      return;
     const done = await pipeline.transitionInTx(tx, {
       applicationId: p.applicationId,
       event: 'lapse_viva_booking',
@@ -101,5 +102,9 @@ export function registerTimers(runtime: JobsRuntime, deps: TimerDeps): void {
     if (!done.ok) throw done.error;
   }
 
-  runtime.registerHandler('scheduling.timers', ['ApplicationTransitioned', 'VivaBookingWindowClosed', 'VivaReminderDue'], onEvent);
+  runtime.registerHandler(
+    'scheduling.timers',
+    ['ApplicationTransitioned', 'VivaBookingWindowClosed', 'VivaReminderDue'],
+    onEvent,
+  );
 }

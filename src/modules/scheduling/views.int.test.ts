@@ -15,7 +15,16 @@ const clock = fixedClock('2026-12-20T12:00:00.000Z');
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const JOB = U(900);
 const user = (id: string, role: string): SessionUser =>
-  ({ id, sessionId: 's', email: 'x@shapla.test', role, accessLevel: 3, locale: 'en', mfaEnrolled: true, mfaVerified: true }) as SessionUser;
+  ({
+    id,
+    sessionId: 's',
+    email: 'x@shapla.test',
+    role,
+    accessLevel: 3,
+    locale: 'en',
+    mfaEnrolled: true,
+    mfaVerified: true,
+  }) as SessionUser;
 const A = user(U(1), 'panel');
 const OTHER = user(U(2), 'panel');
 const HR = user(U(5), 'hr_recruiter');
@@ -28,7 +37,14 @@ let applicationId: string;
 async function seed(status: string) {
   const [c] = await t.db
     .insert(candidates)
-    .values({ userId: U(100), fullName: NAME, phone: '+8801700000000', district: 'Dhaka', university: 'DU', preferredLocale: 'en' })
+    .values({
+      userId: U(100),
+      fullName: NAME,
+      phone: '+8801700000000',
+      district: 'Dhaka',
+      university: 'DU',
+      preferredLocale: 'en',
+    })
     .returning({ id: candidates.id });
   const [a] = await t.db
     .insert(applications)
@@ -61,7 +77,10 @@ async function seed(status: string) {
       createdBy: HR.id,
     })
     .returning({ id: vivaSlots.id });
-  const [b] = await t.db.insert(bookings).values({ slotId: s!.id, applicationId }).returning({ id: bookings.id });
+  const [b] = await t.db
+    .insert(bookings)
+    .values({ slotId: s!.id, applicationId })
+    .returning({ id: bookings.id });
   bookingId = b!.id;
 }
 
@@ -73,7 +92,9 @@ beforeAll(async () => {
     clock,
     pipeline,
     assessmentSummaries: createAssessmentSummaries(t.db),
-    scoring: { read: async () => ({ ok: true, value: { own: null, others: null, submittedCount: 0, panelSize: 1 } }) },
+    scoring: {
+      read: async () => ({ ok: true, value: { own: null, others: null, submittedCount: 0, panelSize: 1 } }),
+    },
   });
 }, 120_000);
 afterAll(async () => {
@@ -82,7 +103,9 @@ afterAll(async () => {
 beforeEach(async () => {
   const c = new Client({ connectionString: t.migratorUrl });
   await c.connect();
-  await c.query('TRUNCATE scheduling.panel_scores, scheduling.bookings, scheduling.viva_slots, pipeline.applications, pipeline.candidates CASCADE');
+  await c.query(
+    'TRUNCATE scheduling.panel_scores, scheduling.bookings, scheduling.viva_slots, pipeline.applications, pipeline.candidates CASCADE',
+  );
   await c.end();
 });
 
@@ -91,7 +114,13 @@ describe('INT-VIVA-VIEWS', () => {
     await seed('viva_scheduled');
     for (const u of [A, HR]) {
       const r = await views.brief(u, bookingId);
-      expect(r).toMatchObject({ ok: true, value: { candidate: { fullName: NAME, district: 'Dhaka' }, candidateCode: candidateCode(applicationId) } });
+      expect(r).toMatchObject({
+        ok: true,
+        value: {
+          candidate: { fullName: NAME, district: 'Dhaka' },
+          candidateCode: candidateCode(applicationId),
+        },
+      });
     }
   });
 
@@ -108,7 +137,16 @@ describe('INT-VIVA-VIEWS', () => {
     await t.db.update(bookings).set({ status: 'cancelled', closedAt: clock.now() });
     const [s2] = await t.db
       .insert(vivaSlots)
-      .values({ jobPostingId: JOB, startsAt: new Date('2026-12-22T10:00:00Z'), endsAt: new Date('2026-12-22T11:00:00Z'), location: 'HQ', room: 'R2', panelUserIds: [OTHER.id], chairUserId: OTHER.id, createdBy: HR.id })
+      .values({
+        jobPostingId: JOB,
+        startsAt: new Date('2026-12-22T10:00:00Z'),
+        endsAt: new Date('2026-12-22T11:00:00Z'),
+        location: 'HQ',
+        room: 'R2',
+        panelUserIds: [OTHER.id],
+        chairUserId: OTHER.id,
+        createdBy: HR.id,
+      })
       .returning({ id: vivaSlots.id });
     await t.db.insert(bookings).values({ slotId: s2!.id, applicationId });
     expect(await views.brief(A, oldId)).toMatchObject({ ok: false, error: { code: 'not_found' } });
@@ -137,7 +175,12 @@ describe('INT-VIVA-VIEWS', () => {
   it('keeps the staff queue and assessment queue free of identity (regression)', async () => {
     await seed('assessment_review');
     const jobs = { getJobTitles: async () => new Map([[JOB, { titleBn: 'b', titleEn: 'e' }]]) };
-    const aq = assessmentQueue({ db: t.db, jobs, assessment: {} as never, summaries: createAssessmentSummaries(t.db) as never });
+    const aq = assessmentQueue({
+      db: t.db,
+      jobs,
+      assessment: {} as never,
+      summaries: createAssessmentSummaries(t.db) as never,
+    });
     const a = await aq.listReviewQueue(HR);
     expect(a.ok && a.value).toHaveLength(1);
     await t.db.update(applications).set({ status: 'screen_review' });
@@ -145,7 +188,8 @@ describe('INT-VIVA-VIEWS', () => {
     const s = await sq.listReviewQueue(HR, {});
     expect(s.ok && s.value.data).toHaveLength(1);
     for (const out of [JSON.stringify(a), JSON.stringify(s)]) {
-      for (const secret of [NAME, '+8801700000000', 'Dhaka', 'fullName', 'phone']) expect(out).not.toContain(secret);
+      for (const secret of [NAME, '+8801700000000', 'Dhaka', 'fullName', 'phone'])
+        expect(out).not.toContain(secret);
     }
   });
 });

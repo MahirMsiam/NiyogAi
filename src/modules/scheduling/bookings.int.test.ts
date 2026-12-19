@@ -21,7 +21,16 @@ const clock = { now: () => now };
 const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const JOB = U(900);
 const cand = (n: number): SessionUser =>
-  ({ id: U(n), sessionId: 's', email: `c${n}@c.test`, role: 'candidate', accessLevel: 1, locale: 'en', mfaEnrolled: false, mfaVerified: false }) as SessionUser;
+  ({
+    id: U(n),
+    sessionId: 's',
+    email: `c${n}@c.test`,
+    role: 'candidate',
+    accessLevel: 1,
+    locale: 'en',
+    mfaEnrolled: false,
+    mfaVerified: false,
+  }) as SessionUser;
 const RAHIM = cand(11);
 const KARIM = cand(12);
 const code = (r: { ok: boolean; error?: { code: string } }) => (r.ok ? 'ok' : r.error!.code);
@@ -31,10 +40,24 @@ const days = (d: number, h = 0) => new Date(now.getTime() + d * 86_400_000 + h *
 async function app(user: SessionUser, status = 'viva_invited', job = JOB) {
   const [c] = await t.db
     .insert(candidates)
-    .values({ userId: user.id, fullName: 'N', phone: '0', district: 'D', university: 'U', preferredLocale: 'en' })
+    .values({
+      userId: user.id,
+      fullName: 'N',
+      phone: '0',
+      district: 'D',
+      university: 'U',
+      preferredLocale: 'en',
+    })
     .onConflictDoNothing()
     .returning({ id: candidates.id });
-  const cid = c?.id ?? (await t.db.select({ id: candidates.id }).from(candidates).where(sql`user_id = ${user.id}`))[0]!.id;
+  const cid =
+    c?.id ??
+    (
+      await t.db
+        .select({ id: candidates.id })
+        .from(candidates)
+        .where(sql`user_id = ${user.id}`)
+    )[0]!.id;
   const [a] = await t.db
     .insert(applications)
     .values({
@@ -70,7 +93,8 @@ async function slot(startsAt: Date, job = JOB) {
     .returning({ id: vivaSlots.id });
   return s!.id;
 }
-const status = async (id: string) => (await q(`SELECT status FROM pipeline.applications WHERE id = '${id}'`))[0]!.status;
+const status = async (id: string) =>
+  (await q(`SELECT status FROM pipeline.applications WHERE id = '${id}'`))[0]!.status;
 const rows = async () => await t.db.select().from(bookings).orderBy(bookings.bookedAt);
 
 beforeAll(async () => {
@@ -177,7 +201,9 @@ describe('book', () => {
     const a = await app(RAHIM);
     const s = await slot(days(3));
     expect(code(await svc.book(KARIM, { applicationId: a, slotId: s }))).toBe('not_found');
-    expect(code(await svc.book(RAHIM, { applicationId: a, slotId: await slot(days(3), U(901)) }))).toBe('not_found');
+    expect(code(await svc.book(RAHIM, { applicationId: a, slotId: await slot(days(3), U(901)) }))).toBe(
+      'not_found',
+    );
     expect(code(await svc.book(RAHIM, { applicationId: a, slotId: await slot(days(-1)) }))).toBe('conflict');
     expect(await rows()).toHaveLength(0);
   });
@@ -200,11 +226,11 @@ describe('book', () => {
     const hold = new Client({ connectionString: t.migratorUrl });
     await hold.connect();
     await hold.query('BEGIN');
-    await hold.query(`SELECT 1 FROM scheduling.viva_slots WHERE id = '${s}' FOR UPDATE`);
+    await hold.query('SELECT 1 FROM scheduling.viva_slots WHERE id = $1 FOR UPDATE', [s]);
     // The booking reads the slot, then its insert waits on our row lock; deleting the slot makes the FK fail.
     const pending = svc.book(RAHIM, { applicationId: a, slotId: s });
     await new Promise((r) => setTimeout(r, 1500));
-    await hold.query(`DELETE FROM scheduling.viva_slots WHERE id = '${s}'`);
+    await hold.query('DELETE FROM scheduling.viva_slots WHERE id = $1', [s]);
     await hold.query('COMMIT');
     await hold.end();
     expect(code(await pending)).toBe('conflict');
@@ -240,10 +266,9 @@ describe('reschedule', () => {
     expect(await status(a)).toBe('viva_scheduled');
     const again = await svc.reschedule(RAHIM, { bookingId: all[1]!.id, slotId: await slot(days(5)) });
     expect(code(again)).toBe('conflict');
-    expect((await q(`SELECT template FROM notify.emails ORDER BY created_at`)).map((x) => x.template)).toEqual([
-      'viva_booked',
-      'viva_rescheduled',
-    ]);
+    expect(
+      (await q(`SELECT template FROM notify.emails ORDER BY created_at`)).map((x) => x.template),
+    ).toEqual(['viva_booked', 'viva_rescheduled']);
   });
   it('refuses the move into a taken slot without cancelling the old booking', async () => {
     const { bookingId } = await booked();
@@ -275,7 +300,12 @@ describe('reschedule', () => {
 
 describe('withdrawal handler', () => {
   const withdrawn = (applicationId: string, to = 'withdrawn') =>
-    makeEvent('ApplicationTransitioned', SYSTEM, { applicationId, from: 'viva_scheduled', to, event: 'withdraw' }, clock);
+    makeEvent(
+      'ApplicationTransitioned',
+      SYSTEM,
+      { applicationId, from: 'viva_scheduled', to, event: 'withdraw' },
+      clock,
+    );
   it('cancels the active booking so the slot can be booked again', async () => {
     const a = await app(RAHIM);
     const s = await slot(days(3));
@@ -296,9 +326,13 @@ describe('withdrawal handler', () => {
 
 describe('calendar file and reminder', () => {
   const mail = async (template: string) =>
-    (await q(`SELECT data FROM notify.emails WHERE template = '${template}'`)) as { data: Record<string, string> }[];
+    (await q(`SELECT data FROM notify.emails WHERE template = '${template}'`)) as {
+      data: Record<string, string>;
+    }[];
   const timers = async () =>
-    (await q(`SELECT start_after FROM pgboss.job WHERE data->>'type' = 'VivaReminderDue'`)) as { start_after: string }[];
+    (await q(`SELECT start_after FROM pgboss.job WHERE data->>'type' = 'VivaReminderDue'`)) as {
+      start_after: string;
+    }[];
 
   it('attaches an .ics to the booking email and schedules a reminder 24 hours before', async () => {
     await q(`DELETE FROM pgboss.job`);
