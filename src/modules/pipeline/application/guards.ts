@@ -17,7 +17,10 @@ export type GuardRegistry = {
 export function createGuardRegistry(): GuardRegistry {
   const guards = new Map<TransitionEvent, TransitionGuard>();
   return {
-    register: (event, guard) => void guards.set(event, guard),
+    register: (event, guard) => {
+      if (guards.has(event)) throw new Error(`A guard is already registered for ${event}`);
+      guards.set(event, guard);
+    },
     get: (event) => guards.get(event),
   };
 }

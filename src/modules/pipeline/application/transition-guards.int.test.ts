@@ -26,6 +26,7 @@ const rahim = {
 };
 const CLOSES = '2026-12-31T18:00:00.000Z'; // 00:00 on 1 January in Dhaka
 
+let mkPipeline: () => Pipeline;
 beforeAll(async () => {
   t = await startTestDb();
   rt = createJobsRuntime({ db: t.db, connectionString: t.appUrl });
@@ -36,21 +37,24 @@ beforeAll(async () => {
   rt.registerHandler('test.submitted', 'ApplicationSubmitted', async () => {});
   await rt.start({ worker: false });
   jobs = createJobs({ db: t.db, clock, audit, publisher: rt.publisher });
-  pipeline = createPipeline({
-    db: t.db,
-    clock,
-    audit,
-    publisher: rt.publisher,
-    notify,
-    jobs,
-    files: createFileStore(t.db),
-  });
+  mkPipeline = () =>
+    createPipeline({
+      db: t.db,
+      clock,
+      audit,
+      publisher: rt.publisher,
+      notify,
+      jobs,
+      files: createFileStore(t.db),
+    });
+  pipeline = mkPipeline();
 });
 afterAll(async () => {
   await rt?.stop();
   await t?.stop();
 });
 beforeEach(async () => {
+  pipeline = mkPipeline(); // a guard registers once per pipeline
   const c = new Client({ connectionString: t.migratorUrl });
   await c.connect();
   await c.query(
@@ -125,6 +129,11 @@ const vivaApp = async () => {
 };
 
 describe('transition guards', () => {
+  it('refuses to register a second guard for the same event', () => {
+    pipeline.guards.register('complete_viva', async () => ok(undefined));
+    expect(() => pipeline.guards.register('complete_viva', async () => ok(undefined))).toThrow(/already/);
+  });
+
   it('refuses a guarded event when no guard is registered', async () => {
     const id = await vivaApp();
     const r = await pipeline.transition({ applicationId: id, event: 'complete_viva', actor: hr });
