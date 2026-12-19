@@ -9,7 +9,7 @@ import { screening, type ScreenDeps } from './screening/application/screen';
 export function createEvaluation(deps: ScreenDeps & AssessmentDeps & FeedbackDeps & Pick<AudioDeps, 'stt'>) {
   const { screen, giveUp } = screening(deps);
   const scoring = assessmentScoring(deps);
-  const { onEvent, ...assessment } = assessmentAttemptsService(deps);
+  const { onEvent, retryTimer, ...assessment } = assessmentAttemptsService(deps);
   const { onDeclined, giveUp: feedbackGiveUp, getForUser } = feedbackService(deps);
   const { putAudio, transcribe } = assessmentAudioService(deps);
   return {
@@ -30,6 +30,7 @@ export function createEvaluation(deps: ScreenDeps & AssessmentDeps & FeedbackDep
         onEvent,
         opts,
       );
+      runtime.onDeadLetter('evaluation.assessment', retryTimer);
       runtime.registerHandler(
         'evaluation.score-assessment',
         ['AssessmentSubmitted', 'AudioTranscribed', 'AssessmentScoringDeferred'],
@@ -46,6 +47,8 @@ export function createEvaluation(deps: ScreenDeps & AssessmentDeps & FeedbackDep
         transcribe,
         { concurrency: 1, ...opts },
       );
+      // A recording that never transcribes sends the application to a person, never a decline (04 §A1).
+      runtime.onDeadLetter('evaluation.transcribe', scoring.giveUp);
     },
   };
 }
@@ -56,6 +59,8 @@ export { screenings, type ReviewReason } from './screening/infrastructure/schema
 export type { RedactedText } from './screening/domain/redact';
 export { createAssessmentReader } from './assessment/application/reader';
 export type { AccommodationItem, AccommodationStatus } from './assessment/application/accommodations';
+export { createAssessmentSummaries } from './assessment/application/summaries';
+export { createScreeningSummaries } from './screening/application/summaries';
 export { createScreeningReader } from './screening/application/reader';
 export {
   MAX_WRITTEN_WORDS,

@@ -33,7 +33,19 @@ export type BlindAssessmentReview = AssessmentView & {
   version: number;
 };
 
-type Deps = { db: Db; jobs: Pick<Jobs, 'getJobTitles'>; assessment: AssessmentReader };
+export type AssessmentSummaries = (
+  ids: string[],
+) => Promise<
+  Map<string, { aiBand: Band | null; score: number | null; reviewReason: AssessmentReviewReason | null }>
+>;
+
+type Deps = {
+  db: Db;
+  jobs: Pick<Jobs, 'getJobTitles'>;
+  assessment: AssessmentReader;
+  /** One query for the list rows; `assessment` is the full read for the detail page. */
+  summaries: AssessmentSummaries;
+};
 
 const REVIEWERS = ['hr_recruiter', 'hr_admin'] as const;
 const notFound = () => err(new DomainError('not_found', 'Application not found'));
@@ -64,9 +76,10 @@ export function assessmentQueue(deps: Deps) {
       .orderBy(asc(applications.statusChangedAt), asc(applications.id))
       .limit(Math.min(Math.max(Math.trunc(asked), 1), 100));
     const titles = await deps.jobs.getJobTitles([...new Set(rows.map((r) => r.jobPostingId))]);
+    const summary = await deps.summaries(rows.map((r) => r.id));
     const data: BlindAssessmentItem[] = [];
     for (const r of rows) {
-      const a = await deps.assessment(r.id);
+      const a = summary.get(r.id);
       data.push({
         applicationId: r.id,
         candidateCode: candidateCode(r.id),
@@ -74,7 +87,7 @@ export function assessmentQueue(deps: Deps) {
         jobTitleEn: titles.get(r.jobPostingId)?.titleEn ?? '',
         status: 'assessment_review',
         aiBand: a?.aiBand ?? null,
-        fitScore: a?.combined ?? null,
+        fitScore: a?.score ?? null,
         reason: a?.reviewReason ?? 'shadow_mode',
         submittedAt: r.submittedAt,
         version: r.version,

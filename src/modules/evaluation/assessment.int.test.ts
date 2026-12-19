@@ -20,6 +20,8 @@ import type { SessionUser } from '@/modules/identity';
 import { assessmentQueue, staffQueue } from '@/modules/pipeline';
 import {
   createAssessmentReader,
+  createAssessmentSummaries,
+  createScreeningSummaries,
   createEvaluation,
   createScreeningReader,
   type Assessment,
@@ -561,7 +563,8 @@ describe('voice answers (Task 5)', () => {
   const webm = (n = 100) => Uint8Array.from({ length: n }, (_, i) => [0x1a, 0x45, 0xdf, 0xa3][i] ?? 0);
   const ogg = () => new TextEncoder().encode('OggS\0\u0002 voice');
   const mp4 = () => new TextEncoder().encode('\0\0\0 ftypisom voice');
-  const fileCount = async () => (await t.db.execute(sql`SELECT 1 FROM storage.files`)).rows.length;
+  const fileCount = async () =>
+    (await t.db.execute(sql`SELECT 1 FROM storage.files WHERE mime LIKE 'audio/%'`)).rows.length;
   const say = (text: string, durationSec = 30) => {
     sttScript = async () =>
       ({
@@ -772,7 +775,12 @@ describe('written accommodation (ASM-06, D3)', () => {
     take(await assessment.save(rahim, id, 3, { answers: [] }));
     await submit(3);
     take(await pipeline.transition({ applicationId: id, event: 'assessment_to_review', actor: SYSTEM }));
-    const queue = assessmentQueue({ db: t.db, jobs, assessment: reader });
+    const queue = assessmentQueue({
+      db: t.db,
+      jobs,
+      assessment: reader,
+      summaries: createAssessmentSummaries(t.db),
+    });
     const review = take(await queue.getBlindReview(staff('hr_recruiter'), id));
     const json = JSON.stringify(review);
     expect(review.stages[1]!.integrity.pastes).toBe(3);
@@ -789,6 +797,7 @@ describe('written accommodation (ASM-06, D3)', () => {
       notify: createNotify({ db: t.db, publisher: rt!.publisher, email: createFakeEmailPort(), clock }),
       jobs,
       screening: createScreeningReader(t.db),
+      summaries: createScreeningSummaries(t.db),
       assessment: reader,
       emailOf: async () => rahim.email,
       appUrl: 'http://niyog.test',

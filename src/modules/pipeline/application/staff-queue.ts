@@ -26,6 +26,11 @@ export type ScreeningView = {
 };
 /** The part of an assessment result a decision needs. The evaluation module provides it. */
 export type AssessmentBandReader = (applicationId: string) => Promise<{ aiBand: Band | null } | null>;
+export type ScreeningSummaries = (
+  ids: string[],
+) => Promise<
+  Map<string, { aiBand: Band | null; score: number | null; reviewReason: ScreeningView['reviewReason'] }>
+>;
 export type ScreeningReader = (applicationId: string) => Promise<ScreeningView | null>;
 
 export type BlindQueueItem = {
@@ -75,6 +80,8 @@ type Deps = {
   notify: Notify;
   jobs: Pick<Jobs, 'getConfigVersion' | 'getJobTitles'>;
   screening: ScreeningReader;
+  /** One query for the list rows; `screening` is the full read for the detail page. */
+  summaries: ScreeningSummaries;
   assessment: AssessmentBandReader;
   emailOf: (userId: string) => Promise<string | null>;
   appUrl: string;
@@ -166,9 +173,10 @@ export function staffQueue(deps: Deps) {
       .limit(limit + 1);
     const page = rows.slice(0, limit);
     const titles = await deps.jobs.getJobTitles([...new Set(page.map((r) => r.jobPostingId))]);
+    const summary = await deps.summaries(page.map((r) => r.id));
     const data: BlindQueueItem[] = [];
     for (const r of page) {
-      const s = await deps.screening(r.id);
+      const s = summary.get(r.id);
       data.push({
         applicationId: r.id,
         candidateCode: candidateCode(r.id),
@@ -176,7 +184,7 @@ export function staffQueue(deps: Deps) {
         jobTitleEn: titles.get(r.jobPostingId)?.titleEn ?? '',
         status: 'screen_review',
         aiBand: s?.aiBand ?? null,
-        fitScore: s?.fitScore ?? null,
+        fitScore: s?.score ?? null,
         reason: s?.reviewReason ?? 'text_deadline',
         submittedAt: r.submittedAt,
         version: r.version,

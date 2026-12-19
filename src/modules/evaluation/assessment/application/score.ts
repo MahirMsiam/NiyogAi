@@ -35,6 +35,31 @@ const OUTCOMES: Record<
 
 type Scored = { id: string; criteria: { id: string; rating: 0 | 2 | 4; evidence: string[] }[] };
 const MAX_TOKENS = 1500;
+type Meta = {
+  provider: string;
+  model: string;
+  promptVersion: unknown;
+  aiCallId: unknown;
+  inputHash: string;
+  injection: boolean;
+  /** Each criterion's average rating over the stage's answers, for the feedback report (FBK-02). */
+  criteria: { labelBn: string; labelEn: string; rating: number }[];
+};
+
+type Asked = { id: string; rubric: Rubric };
+function* criterionRatings(asked: Asked[], answers: Scored[]) {
+  const sums = new Map<string, { labelBn: string; labelEn: string; total: number; n: number }>();
+  for (const q of asked) {
+    const given = answers.find((a) => a.id === q.id)?.criteria ?? [];
+    for (const c of q.rubric.criteria) {
+      const r = given.find((x) => x.id === c.id);
+      if (!r) continue;
+      const e = sums.get(c.id) ?? { labelBn: c.labelBn, labelEn: c.labelEn, total: 0, n: 0 };
+      sums.set(c.id, { ...e, total: e.total + r.rating, n: e.n + 1 });
+    }
+  }
+  for (const e of sums.values()) yield { labelBn: e.labelBn, labelEn: e.labelEn, rating: e.total / e.n };
+}
 
 export function assessmentScoring(deps: ScoreDeps) {
   const idOf = (e: DomainEvent) => (e.payload as { applicationId: string }).applicationId;
@@ -96,6 +121,8 @@ export function assessmentScoring(deps: ScoreDeps) {
     async function rate(stage: 2 | 3) {
       const a = attemptOf(stage);
       if (!a) return { score: 0, scored: [] as Scored[], meta: null };
+      // Scored by an earlier try that failed on a later stage: do not pay for the model twice.
+      if (a.scoreMeta) return { score: a.score ?? 0, scored: [] as Scored[], meta: a.scoreMeta as Meta };
       const qs = (await deps.jobs.getQuestionsByIds(a.questionIds)).flatMap((q) =>
         q.kind === 'mcq' ? [] : [q],
       );
@@ -136,18 +163,27 @@ export function assessmentScoring(deps: ScoreDeps) {
       });
       if (!result.ok) throw result.error;
       const { value, provider, model, promptVersion, aiCallId } = result.value;
-      return {
-        score: stageScore(expected, value.answers),
-        scored: value.answers as Scored[],
-        meta: {
-          provider,
-          model,
-          promptVersion,
-          aiCallId,
-          inputHash: createHash('sha256').update(input).digest('hex'),
-          injection: value.instructionLikeContentDetected,
-        },
+      const meta: Meta = {
+        provider,
+        model,
+        promptVersion,
+        aiCallId,
+        inputHash: createHash('sha256').update(input).digest('hex'),
+        injection: value.instructionLikeContentDetected,
+        criteria: [...criterionRatings(asked, value.answers as Scored[])],
       };
+      const score = stageScore(expected, value.answers);
+      // Saved now, outside the job's transaction, which a later failure rolls back.
+      await deps.db
+        .update(assessmentAttempts)
+        .set({ score, scoreMeta: meta })
+        .where(eq(assessmentAttempts.id, a.id));
+      for (const s of value.answers as Scored[])
+        await deps.db
+          .update(responses)
+          .set({ evidence: s.criteria })
+          .where(and(eq(responses.attemptId, a.id), eq(responses.questionId, s.id)));
+      return { score, scored: value.answers as Scored[], meta };
     }
 
     let written, voice;

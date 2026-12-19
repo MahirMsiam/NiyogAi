@@ -14,6 +14,7 @@ import { VOICE_GRACE_MS } from './attempts';
 export const MAX_AUDIO_BYTES = 5_242_880;
 /** A shorter transcript is treated as silence. */
 const MIN_WORDS = 3;
+const MAX_UPLOADS_PER_QUESTION = 3;
 
 export type AudioDeps = {
   db: Db;
@@ -74,13 +75,20 @@ export function assessmentAudioService(deps: AudioDeps) {
             throw new DomainError('conflict', 'This stage is closed');
           // D2: after the stage timer, the upload is accepted but flagged.
           const late = !isOpen(a.deadlineAt, now);
-          if (late) {
-            const lateUploads = Number(a.integrity.lateUploads ?? 0) + 1;
-            await tx
-              .update(assessmentAttempts)
-              .set({ integrity: { ...a.integrity, lateUploads } })
-              .where(eq(assessmentAttempts.id, a.id));
-          }
+          // Each upload reserves speech-to-text budget shared by everyone, so a question takes only a few.
+          const counts = (a.integrity.audioUploads ?? {}) as Record<string, number>;
+          if ((counts[questionId] ?? 0) >= MAX_UPLOADS_PER_QUESTION)
+            throw new DomainError('rate_limited', 'Too many recordings for this question');
+          await tx
+            .update(assessmentAttempts)
+            .set({
+              integrity: {
+                ...a.integrity,
+                audioUploads: { ...counts, [questionId]: (counts[questionId] ?? 0) + 1 },
+                ...(late && { lateUploads: Number(a.integrity.lateUploads ?? 0) + 1 }),
+              },
+            })
+            .where(eq(assessmentAttempts.id, a.id));
 
           const [old] = await tx
             .select({ audioFileId: responses.audioFileId })

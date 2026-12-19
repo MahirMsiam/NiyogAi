@@ -31,6 +31,8 @@ import {
 } from '@/modules/pipeline';
 import {
   createAssessmentReader,
+  createAssessmentSummaries,
+  createScreeningSummaries,
   createEvaluation,
   createScreeningReader,
   type Evaluation,
@@ -67,7 +69,7 @@ export type Container = {
 function build(): Container {
   const cfg = config();
   logger.level = cfg.LOG_LEVEL;
-  const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 5 : 10);
+  const pool = createPool(cfg.DATABASE_URL, cfg.ROLE === 'worker' ? 30 : 10);
   const db = createDb(pool);
   const clock = systemClock;
   const base = buildAiConfig({
@@ -170,6 +172,7 @@ function build(): Container {
     notify,
     jobs,
     screening: createScreeningReader(db),
+    summaries: createScreeningSummaries(db),
     assessment: assessmentReader,
     emailOf: identity.getEmail,
     appUrl: cfg.APP_URL,
@@ -211,7 +214,12 @@ function build(): Container {
     assessment: evaluation.assessment,
     feedback: evaluation.feedback,
     accommodations: evaluation.accommodations,
-    assessmentQueue: assessmentQueue({ db, jobs, assessment: assessmentReader }),
+    assessmentQueue: assessmentQueue({
+      db,
+      jobs,
+      assessment: assessmentReader,
+      summaries: createAssessmentSummaries(db),
+    }),
     pauses,
     auditSampling,
     staffQueue: staff,

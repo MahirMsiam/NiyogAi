@@ -61,6 +61,7 @@ const MAX_ANSWER_CHARS = 10_000;
 export const MAX_WRITTEN_WORDS = 300;
 const MAX_COUNT = 1_000_000;
 const CLOCK_SKEW_MS = 60_000;
+const RETRY_TIMER_MS = 10 * 60_000;
 
 const notFound = () => new DomainError('not_found', 'Assessment not found');
 const conflict = (message: string) => new DomainError('conflict', message);
@@ -461,7 +462,19 @@ export function assessmentAttemptsService(deps: AssessmentDeps) {
     if (stage === 3) await complete(tx, applicationId, SYSTEM, cutShort(a));
   }
 
-  return { overview, start, get, save, submit, onEvent };
+  /** Dead-letter handler: a timer that failed every retry (a database timeout, say) is queued again, never lost. */
+  async function retryTimer(event: DomainEvent): Promise<void> {
+    // ApplicationTransitioned also reaches other handlers; re-sending it would run them twice.
+    if (!['AssessmentReminderDue', 'AssessmentWindowClosed', 'StageDeadlinePassed'].includes(event.type))
+      return;
+    await withTx(deps.db, (tx) =>
+      deps.publisher.publish(tx, makeEvent(event.type, SYSTEM, event.payload, deps.clock), {
+        startAfter: new Date(deps.clock.now().getTime() + RETRY_TIMER_MS),
+      }),
+    );
+  }
+
+  return { overview, start, get, save, submit, onEvent, retryTimer };
 }
 
-export type Assessment = Omit<ReturnType<typeof assessmentAttemptsService>, 'onEvent'>;
+export type Assessment = Omit<ReturnType<typeof assessmentAttemptsService>, 'onEvent' | 'retryTimer'>;
