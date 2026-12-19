@@ -9,21 +9,18 @@ import { withTx, type Db, type Tx } from '@/shared/db/client';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, SYSTEM, type Clock, type Result } from '@/shared/kernel';
 import { expiresAt as expiryOf, salaryInBand, type OfferStatus } from '../domain/offer';
-import { LETTER_VERSION, letterSha256 } from '../domain/letter';
+import { LETTER_VERSION, letterSha256, type LetterInput } from '../domain/letter';
 import { offers } from '../infrastructure/schema';
 
-export type DraftingDeps = {
+export type OnboardingDeps = {
   db: Db;
   clock: Clock;
   audit: AuditWriter;
   publisher: EventPublisher;
   notify: Notify;
   jobs: Pick<Jobs, 'getPositionForJob' | 'getConfigVersion' | 'getJobTitles'>;
-  identity: Pick<Identity, 'getEmail'>;
-  pipeline: Pick<
-    Pipeline,
-    'transitionInTx' | 'lockStatus' | 'getForAssessment' | 'identifiedSubject' | 'applicationsWithStatus'
-  >;
+  identity: Pick<Identity, 'getEmail' | 'getRoles'>;
+  pipeline: Pipeline;
   appUrl: string;
 };
 
@@ -75,11 +72,34 @@ export async function run<T>(db: Db, fn: (tx: Tx) => Promise<Result<T>>): Promis
     return await withTx(db, fn);
   } catch (e) {
     if (e instanceof Undo) return err(e.error);
-    const pg = e as { code?: string; cause?: { code?: string } };
-    if ((pg.code ?? pg.cause?.code) === '23505') return conflict('This application already has an offer');
+    const pg = e as { code?: string; constraint?: string; cause?: { code?: string; constraint?: string } };
+    if ((pg.code ?? pg.cause?.code) === '23505')
+      return (pg.constraint ?? pg.cause?.constraint) === 'employees_user_uq'
+        ? conflict('This person is already an employee', 'already_employee')
+        : conflict('This application already has an offer');
     throw e;
   }
 }
+
+/** What the letter shows, from the stored offer and the candidate's and position's current details. */
+export const letterInput = (
+  o: Pick<
+    Row,
+    'salary' | 'joiningDate' | 'location' | 'reportingManagerName' | 'reportingManagerEmail' | 'expiresAt'
+  >,
+  candidateName: string,
+  position: { titleBn: string; titleEn: string },
+): LetterInput => ({
+  candidateName,
+  positionTitleBn: position.titleBn,
+  positionTitleEn: position.titleEn,
+  salary: o.salary,
+  joiningDate: o.joiningDate,
+  location: o.location,
+  reportingManagerName: o.reportingManagerName,
+  reportingManagerEmail: o.reportingManagerEmail,
+  expiresAt: o.expiresAt!,
+});
 
 /** Asia/Dhaka is UTC+6 with no DST; no Intl, so the date never depends on ICU data. */
 export const dhakaDate = (d: Date) => new Date(d.getTime() + 6 * 3_600_000).toISOString().slice(0, 10);
@@ -102,7 +122,7 @@ const draftInput = z.object({
 const uuid = z.uuid();
 const auditActor = (user: SessionUser) => ({ type: 'human' as const, id: user.id });
 
-export function createDrafting(deps: DraftingDeps) {
+export function createDrafting(deps: OnboardingDeps) {
   const { pipeline } = deps;
 
   /** The application's subject and position, or the refusal. */
@@ -208,17 +228,7 @@ export function createDrafting(deps: DraftingDeps) {
           approvedAt: now,
           expiresAt,
           letterVersion: LETTER_VERSION,
-          letterSha256: letterSha256({
-            candidateName: subject.known.fullName,
-            positionTitleBn: position.titleBn,
-            positionTitleEn: position.titleEn,
-            salary: o.salary,
-            joiningDate: o.joiningDate,
-            location: o.location,
-            reportingManagerName: o.reportingManagerName,
-            reportingManagerEmail: o.reportingManagerEmail,
-            expiresAt,
-          }),
+          letterSha256: letterSha256(letterInput({ ...o, expiresAt }, subject.known.fullName, position)),
           version: o.version + 1,
         })
         .where(eq(offers.id, o.id))

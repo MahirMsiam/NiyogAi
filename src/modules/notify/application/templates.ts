@@ -20,6 +20,8 @@ export const TEMPLATE_PLACEHOLDERS = {
   viva_reminder: ['jobTitle', 'startsAt', 'location', 'room'],
   offer_ready: ['jobTitle', 'expiresAt', 'portalUrl'],
   offer_withdrawn: ['jobTitle', 'portalUrl'],
+  offer_expired: ['jobTitle', 'portalUrl'],
+  onboarding_welcome: ['jobTitle', 'joiningDate', 'location', 'managerName', 'managerEmail'],
 } as const;
 
 export type TemplateId = keyof typeof TEMPLATE_PLACEHOLDERS;

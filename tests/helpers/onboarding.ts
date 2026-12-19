@@ -62,7 +62,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     },
   };
   const jobs = {
-    getPositionForJob: async (id: string) => (id === JOB ? { ...w.position } : null),
+    getPositionForJob: async () => ({ ...w.position }),
     getConfigVersion: async () => ({ offerExpiryDays: w.expiryDays }),
     getJobTitles: async (ids: string[]) =>
       new Map(ids.map((i) => [i, { titleBn: 'পদ', titleEn: 'Officer' }])),
@@ -95,8 +95,39 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     appUrl: 'http://app.test',
   });
 
+  onboarding.register(rt);
+
+  /** A selected application for the candidate, an offer drafted by HR and approved by a second admin. */
+  async function approvedOffer(
+    userId: string = CAND.id,
+    fullName = 'Rahim Uddin',
+    jobPostingId: string = JOB,
+  ) {
+    const applicationId = await seedApp('selected', userId, fullName, jobPostingId);
+    const d = await onboarding.offers.draft(HR, {
+      applicationId,
+      salary: 30000,
+      joiningDate: '2027-01-15',
+      location: 'Dhaka',
+      reportingManagerName: 'Karim Hasan',
+      reportingManagerEmail: 'karim@example.test',
+    });
+    if (!d.ok) throw d.error;
+    const a = await onboarding.offers.approve(ADMIN, {
+      offerId: d.value.id,
+      expectedVersion: d.value.version,
+    });
+    if (!a.ok) throw a.error;
+    return { applicationId, offerId: a.value.id };
+  }
+
   /** A candidate and one application in the given status. */
-  async function seedApp(status: string, userId: string = CAND.id, fullName = 'Rahim Uddin') {
+  async function seedApp(
+    status: string,
+    userId: string = CAND.id,
+    fullName = 'Rahim Uddin',
+    jobPostingId: string = JOB,
+  ) {
     const [c] = await t.db
       .insert(candidates)
       .values({
@@ -113,7 +144,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
       .insert(applications)
       .values({
         candidateId: c!.id,
-        jobPostingId: JOB,
+        jobPostingId,
         jobConfigVersionId: CONFIG,
         status: status as never,
         educationLevel: 'bachelor',
@@ -170,6 +201,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     pipeline,
     onboarding,
     seedApp,
+    approvedOffer,
     reset,
     rows,
     auditRows,

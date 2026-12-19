@@ -68,6 +68,14 @@
     "offer_withdrawn": {
       "subject": "Your job offer was withdrawn: {jobTitle}",
       "body": "The offer for {jobTitle} has been withdrawn while HR revises it. You do not need to do anything now.\nWe will tell you if a revised offer is made.\nYour portal: {portalUrl}"
+    },
+    "offer_expired": {
+      "subject": "Your job offer has expired: {jobTitle}",
+      "body": "The offer for {jobTitle} was not accepted in time and has expired.\nIf you are still interested, please contact HR.\nYour portal: {portalUrl}"
+    },
+    "onboarding_welcome": {
+      "subject": "Welcome aboard: {jobTitle}",
+      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nA link to upload your documents will follow soon."
     }
   },
   "common": {
