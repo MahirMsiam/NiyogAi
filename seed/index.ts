@@ -269,7 +269,8 @@ function arg(name: string, fallback: number): number {
 
 async function main() {
   const cfg = config();
-  const pool = createPool(cfg.DATABASE_URL, 4);
+  // The reset deletes decisions, which the app role may no longer do.
+  const pool = createPool(cfg.DATABASE_MIGRATOR_URL, 4);
   try {
     const { secrets } = await runSeed({
       db: createDb(pool),

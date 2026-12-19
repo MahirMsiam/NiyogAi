@@ -5,13 +5,14 @@ import { jobPostings } from '@/modules/jobs/infrastructure/schema';
 import { candidates, applications } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { verifyChain } from '@/shared/audit';
+import { createDb, createPool } from '@/shared/db/client';
 import { startTestDb, type TestDb } from '../tests/helpers/db';
 import { runSeed } from './index';
 
 let t: TestDb;
 const key = Buffer.alloc(32, 7).toString('base64');
 const opts = () => ({
-  db: t.db,
+  db: createDb(createPool(t.migratorUrl, 2)),
   appEnv: 'test',
   candidates: 24,
   seed: 42,
