@@ -8,6 +8,7 @@ import type { AuditWriter } from '@/shared/audit';
 import { withTx, type Db, type Tx } from '@/shared/db/client';
 import { makeEvent, type DomainEvent, type EventPublisher, type JobsRuntime } from '@/shared/jobs';
 import { DomainError, err, ok, SYSTEM, type Clock, type Result } from '@/shared/kernel';
+import { buildIcs } from '../domain/ics';
 import { canReschedule } from '../domain/slot';
 import { bookings, vivaSlots } from '../infrastructure/schema';
 import type { Slot } from './slots';
@@ -47,7 +48,7 @@ class Undo extends Error {
   }
 }
 
-const when = (d: Date, locale: string) =>
+export const when = (d: Date, locale: string) =>
   new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
     timeZone: 'Asia/Dhaka',
     dateStyle: 'long',
@@ -74,18 +75,41 @@ export function createBookings(deps: Deps) {
   ) {
     const job = await deps.jobs.getJobSchedule(app.jobPostingId);
     if (!job) return;
+    const title = user.locale === 'bn' ? job.titleBn : job.titleEn;
     await deps.notify.enqueueEmail(tx, {
       to: user.email,
       template,
       locale: user.locale,
       data: {
-        jobTitle: user.locale === 'bn' ? job.titleBn : job.titleEn,
+        jobTitle: title,
         startsAt: when(slot.startsAt, user.locale),
         location: slot.location,
         room: slot.room,
       },
       idempotencyKey: `${template}:${bookingId}`,
+      attachments: [
+        {
+          filename: 'viva.ics',
+          contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
+          content: buildIcs({
+            uid: bookingId,
+            startsAt: slot.startsAt,
+            endsAt: slot.endsAt,
+            summary: `Viva: ${title}`,
+            location: `${slot.location}, room ${slot.room}`,
+            now: deps.clock.now(),
+          }),
+        },
+      ],
     });
+    // The 24-hour reminder; a slot closer than that has no reminder to send.
+    const remindAt = new Date(slot.startsAt.getTime() - 86_400_000);
+    if (remindAt > deps.clock.now())
+      await deps.publisher.publish(
+        tx,
+        makeEvent('VivaReminderDue', SYSTEM, { bookingId, slotId: slot.id }, deps.clock),
+        { startAfter: remindAt },
+      );
   }
 
   const freeSlot = async (tx: Tx, slotId: string, jobPostingId: string) => {
@@ -98,7 +122,8 @@ export function createBookings(deps: Deps) {
     return run(async (tx) => {
       const app = await deps.ownedApplication(tx, user.id, applicationId);
       if (!app) return notFound('Application');
-      if (app.status !== 'viva_invited') return ok([]);
+      // viva_scheduled too: the one reschedule picks from the same free slots.
+      if (app.status !== 'viva_invited' && app.status !== 'viva_scheduled') return ok([]);
       const rows = await tx
         .select()
         .from(vivaSlots)

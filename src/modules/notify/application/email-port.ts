@@ -1,4 +1,11 @@
-export type OutgoingEmail = { to: string; subject: string; text: string; html: string };
+export type EmailAttachment = { filename: string; contentType: string; content: string };
+export type OutgoingEmail = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  attachments?: EmailAttachment[];
+};
 
 export interface EmailPort {
   send(msg: OutgoingEmail): Promise<void>;

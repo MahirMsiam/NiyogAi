@@ -112,6 +112,8 @@ beforeAll(async () => {
     pipeline,
     ownedApplication,
   });
+  // The reminder is only published to a registered handler; the timers module is not under test here.
+  rt.registerHandler('scheduling.timers', 'VivaReminderDue', async () => {});
   await rt.start({ worker: false });
 }, 120_000);
 afterAll(async () => {
@@ -266,5 +268,31 @@ describe('withdrawal handler', () => {
     await svc.book(RAHIM, { applicationId: a, slotId: await slot(days(3)) });
     await rt.deliver('scheduling.bookings', withdrawn(a, 'lapsed'));
     expect((await rows()).map((b) => b.status)).toEqual(['active']);
+  });
+});
+
+describe('calendar file and reminder', () => {
+  const mail = async (template: string) =>
+    (await q(`SELECT data FROM notify.emails WHERE template = '${template}'`)) as { data: Record<string, string> }[];
+  const timers = async () =>
+    (await q(`SELECT start_after FROM pgboss.job WHERE data->>'type' = 'VivaReminderDue'`)) as { start_after: string }[];
+
+  it('attaches an .ics to the booking email and schedules a reminder 24 hours before', async () => {
+    await q(`DELETE FROM pgboss.job`);
+    const a = await app(RAHIM);
+    const start = days(3);
+    const s = await slot(start);
+    expect(code(await svc.book(RAHIM, { applicationId: a, slotId: s }))).toBe('ok');
+    const [row] = await mail('viva_booked');
+    expect(JSON.parse(row!.data.__attachments!)[0].content).toContain('BEGIN:VCALENDAR');
+    const [timer] = await timers();
+    expect(new Date(timer!.start_after)).toEqual(new Date(start.getTime() - 86_400_000));
+  });
+
+  it('schedules no reminder when the slot is less than 24 hours away', async () => {
+    await q(`DELETE FROM pgboss.job`);
+    const a = await app(RAHIM);
+    expect(code(await svc.book(RAHIM, { applicationId: a, slotId: await slot(days(0, 5)) }))).toBe('ok');
+    expect(await timers()).toHaveLength(0);
   });
 });

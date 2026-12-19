@@ -17,6 +17,7 @@ export const TEMPLATE_PLACEHOLDERS = {
   feedback_ready: ['jobTitle', 'portalUrl'],
   viva_booked: ['jobTitle', 'startsAt', 'location', 'room'],
   viva_rescheduled: ['jobTitle', 'startsAt', 'location', 'room'],
+  viva_reminder: ['jobTitle', 'startsAt', 'location', 'room'],
 } as const;
 
 export type TemplateId = keyof typeof TEMPLATE_PLACEHOLDERS;

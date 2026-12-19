@@ -22,7 +22,7 @@ type Deps = {
   publisher: EventPublisher;
   notify: Notify;
   jobs: Pick<Jobs, 'getJobSchedule' | 'getConfigVersion'>;
-  identity: Pick<Identity, 'getRoles'>;
+  identity: Pick<Identity, 'getRoles' | 'getEmail'>;
   pipeline: Pipeline;
   assessmentSummaries: ReturnType<typeof createAssessmentSummaries>;
 };
@@ -44,7 +44,15 @@ export function createScheduling(deps: Deps) {
     views: createViews({ db, pipeline, assessmentSummaries: deps.assessmentSummaries, scoring }),
     register(runtime: JobsRuntime): void {
       registerBookingHandlers(runtime, bookingDeps);
-      registerTimers(runtime, { db, clock, audit, pipeline, jobs: deps.jobs });
+      registerTimers(runtime, {
+        db,
+        clock,
+        audit,
+        pipeline,
+        jobs: deps.jobs,
+        notify: deps.notify,
+        emailOf: identity.getEmail,
+      });
     },
   };
 }
