@@ -1,0 +1,184 @@
+import { Client } from 'pg';
+import { sql } from 'drizzle-orm';
+import type { SessionUser } from '@/modules/identity';
+import { createOnboarding } from '@/modules/onboarding';
+import { createFakeEmailPort, createNotify } from '@/modules/notify';
+import { createPipeline } from '@/modules/pipeline';
+import { applications, candidates } from '@/modules/pipeline/infrastructure/schema';
+import { createAuditWriter, type AuditWriter } from '@/shared/audit';
+import type { JobsRuntime, EventPublisher } from '@/shared/jobs';
+import type { Clock } from '@/shared/kernel';
+import type { TestDb } from './db';
+
+export const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+export const JOB = U(900);
+export const CONFIG = U(901);
+
+export const sessionUser = (id: string, role: string, locale: 'bn' | 'en' = 'en'): SessionUser =>
+  ({
+    id,
+    sessionId: 's',
+    email: `${id.slice(-6)}@shapla.test`,
+    role,
+    accessLevel: 1,
+    locale,
+    mfaEnrolled: true,
+    mfaVerified: true,
+  }) as SessionUser;
+
+export const HR = sessionUser(U(1), 'hr_recruiter');
+export const HR2 = sessionUser(U(2), 'hr_recruiter');
+export const ADMIN = sessionUser(U(3), 'hr_admin');
+export const ADMIN2 = sessionUser(U(4), 'hr_admin');
+export const PANEL = sessionUser(U(5), 'panel');
+export const SYS = sessionUser(U(6), 'sys_admin');
+export const CAND = sessionUser(U(7), 'candidate');
+export const CAND2 = sessionUser(U(8), 'candidate');
+export const ALL_USERS = [HR, HR2, ADMIN, ADMIN2, PANEL, SYS, CAND, CAND2];
+
+/** Everything a test needs around the onboarding module: fake jobs, roles, email, clock and a failing publisher. */
+export function createWorld(t: TestDb, rt: JobsRuntime) {
+  const w = {
+    now: new Date('2026-12-20T12:00:00.000Z'),
+    expiryDays: 7,
+    position: {
+      positionId: U(950),
+      titleBn: 'মেডিক্যাল অফিসার',
+      titleEn: 'Medical Officer',
+      accessLevel: 3,
+      salaryMin: 28000,
+      salaryMax: 35000,
+    },
+    roles: new Map<string, string>(ALL_USERS.map((u) => [u.id, u.role])),
+    failOn: null as string | null,
+    port: createFakeEmailPort(),
+  };
+  const clock: Clock = { now: () => w.now };
+  const audit: AuditWriter = createAuditWriter(clock);
+  const publisher: EventPublisher = {
+    publish: async (tx, event, o) => {
+      if (w.failOn === event.type) throw new Error(`publisher down: ${event.type}`);
+      return rt.publisher.publish(tx, event, o);
+    },
+  };
+  const jobs = {
+    getPositionForJob: async (id: string) => (id === JOB ? { ...w.position } : null),
+    getConfigVersion: async () => ({ offerExpiryDays: w.expiryDays }),
+    getJobTitles: async (ids: string[]) =>
+      new Map(ids.map((i) => [i, { titleBn: 'পদ', titleEn: 'Officer' }])),
+  } as never;
+  const identity = {
+    getRoles: async (ids: string[]) =>
+      new Map(ids.filter((i) => w.roles.has(i)).map((i) => [i, w.roles.get(i)!])),
+    getEmail: async (id: string) => `${id.slice(-6)}@shapla.test`,
+  } as never;
+  const notify = createNotify({ db: t.db, publisher, email: w.port, clock });
+  notify.register(rt);
+  const pipeline = createPipeline({
+    db: t.db,
+    clock,
+    audit,
+    publisher,
+    jobs,
+    notify: {},
+    files: {},
+  } as never);
+  const onboarding = createOnboarding({
+    db: t.db,
+    clock,
+    audit,
+    publisher,
+    notify,
+    jobs,
+    identity,
+    pipeline,
+    appUrl: 'http://app.test',
+  });
+
+  /** A candidate and one application in the given status. */
+  async function seedApp(status: string, userId: string = CAND.id, fullName = 'Rahim Uddin') {
+    const [c] = await t.db
+      .insert(candidates)
+      .values({
+        userId,
+        fullName,
+        phone: '01700000000',
+        district: 'Dhaka',
+        university: 'DU',
+        preferredLocale: 'en',
+      })
+      .onConflictDoUpdate({ target: candidates.userId, set: { fullName } })
+      .returning({ id: candidates.id });
+    const [a] = await t.db
+      .insert(applications)
+      .values({
+        candidateId: c!.id,
+        jobPostingId: JOB,
+        jobConfigVersionId: CONFIG,
+        status: status as never,
+        educationLevel: 'bachelor',
+        subject: 'x',
+        passingYear: 2020,
+        experienceYears: 1,
+        consentVersion: 'v1',
+        consentedAt: w.now,
+        submittedAt: w.now,
+        statusChangedAt: new Date('2026-12-01T00:00:00Z'),
+      })
+      .returning({ id: applications.id });
+    return a!.id;
+  }
+
+  let baseSeq = 0;
+  async function reset() {
+    w.now = new Date('2026-12-20T12:00:00.000Z');
+    w.expiryDays = 7;
+    w.position.salaryMin = 28000;
+    w.position.salaryMax = 35000;
+    w.position.titleEn = 'Medical Officer';
+    w.failOn = null;
+    w.port.sent.length = 0;
+    const c = new Client({ connectionString: t.migratorUrl });
+    await c.connect();
+    await c.query(
+      'TRUNCATE onboarding.employees, onboarding.offers, scheduling.bookings, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE',
+    );
+    await c.query('DELETE FROM pgboss.job');
+    await c.end();
+    baseSeq = Number((await rows(sql`SELECT coalesce(max(seq), 0) AS m FROM trust.audit_log`))[0]!.m);
+  }
+
+  const rows = async (query: ReturnType<typeof sql>) => (await t.db.execute(query)).rows;
+  const auditRows = (action: string) =>
+    rows(
+      sql`SELECT actor_id, entity_id, data FROM trust.audit_log WHERE action = ${action} AND seq > ${baseSeq} ORDER BY seq`,
+    );
+  const statusOf = async (id: string) =>
+    String(
+      (await rows(sql`SELECT status FROM pipeline.applications WHERE id = ${id}`))[0]?.status ?? 'missing',
+    );
+  const offerRows = () => rows(sql`SELECT * FROM onboarding.offers ORDER BY created_at`);
+  const queued = (type: string) =>
+    rows(sql`SELECT data, start_after FROM pgboss.job WHERE data->>'type' = ${type}`);
+  const emails = (template: string) =>
+    rows(sql`SELECT idempotency_key, "to" FROM notify.emails WHERE template = ${template}`);
+
+  return {
+    w,
+    clock,
+    audit,
+    pipeline,
+    onboarding,
+    seedApp,
+    reset,
+    rows,
+    auditRows,
+    statusOf,
+    offerRows,
+    queued,
+    emails,
+    decisions: () => rows(sql`SELECT 1 FROM pipeline.decisions`),
+  };
+}
+
+export type World = ReturnType<typeof createWorld>;

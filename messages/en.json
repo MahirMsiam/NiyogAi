@@ -60,6 +60,14 @@
     "viva_reminder": {
       "subject": "Your viva is tomorrow: {jobTitle}",
       "body": "A reminder: your viva for {jobTitle} is in about 24 hours.\nWhen: {startsAt}\nWhere: {location}, room {room}"
+    },
+    "offer_ready": {
+      "subject": "Your job offer is ready: {jobTitle}",
+      "body": "We are pleased to offer you the {jobTitle} position.\nPlease read the offer letter and reply before {expiresAt}.\nOpen it in your portal: {portalUrl}"
+    },
+    "offer_withdrawn": {
+      "subject": "Your job offer was withdrawn: {jobTitle}",
+      "body": "The offer for {jobTitle} has been withdrawn while HR revises it. You do not need to do anything now.\nWe will tell you if a revised offer is made.\nYour portal: {portalUrl}"
     }
   },
   "common": {
