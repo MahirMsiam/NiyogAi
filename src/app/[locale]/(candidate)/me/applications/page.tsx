@@ -12,7 +12,7 @@ import { Stepper, type StepState } from '@/ui/Stepper';
 import { currentUser } from '../../../_session';
 import { RequestReview } from './RequestReview';
 import { ReuploadCv } from './ReuploadCv';
-import { ASSESSMENT_OPEN, STATUS_VIEW, STOPPED } from './status-view';
+import { ASSESSMENT_OPEN, STATUS_VIEW, STOPPED, VIVA_OPEN } from './status-view';
 
 const STEPS = ['applied', 'screening', 'assessment', 'viva', 'offer', 'onboarding'] as const;
 
@@ -67,6 +67,11 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
                 {ASSESSMENT_OPEN.includes(a.status) ? (
                   <div className="mt-3">
                     <ButtonLink href={`/${locale}/me/assessment/${a.id}`}>{t('openAssessment')}</ButtonLink>
+                  </div>
+                ) : null}
+                {VIVA_OPEN.includes(a.status) ? (
+                  <div className="mt-3">
+                    <ButtonLink href={`/${locale}/me/viva/${a.id}`}>{t('openViva')}</ButtonLink>
                   </div>
                 ) : null}
                 <ReuploadCv

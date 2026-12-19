@@ -56,6 +56,10 @@
     "viva_rescheduled": {
       "subject": "Your viva has moved: {jobTitle}",
       "body": "Your viva for {jobTitle} has a new time.\nWhen: {startsAt}\nWhere: {location}, room {room}\nThis was your one change."
+    },
+    "viva_reminder": {
+      "subject": "Your viva is tomorrow: {jobTitle}",
+      "body": "A reminder: your viva for {jobTitle} is in about 24 hours.\nWhen: {startsAt}\nWhere: {location}, room {room}"
     }
   },
   "common": {
@@ -205,7 +209,8 @@
       "closed": "A review can no longer be requested for this application.",
       "error": "Something went wrong. Please try again."
     },
-    "openAssessment": "Open the assessment"
+    "openAssessment": "Open the assessment",
+    "openViva": "Choose your viva time"
   },
   "status": {
     "advance": "Moving forward",
@@ -341,7 +346,109 @@
       "label": "Review lists",
       "queue": "CV screening",
       "assessment": "Assessment review",
-      "accommodations": "Written requests"
+      "accommodations": "Written requests",
+      "viva": "Viva"
+    },
+    "viva": {
+      "title": "Viva panel",
+      "intro": "Your viva sessions. HR opens the time slots; the panel scores each candidate independently, and a person records the result.",
+      "forbidden": "You cannot open this page.",
+      "notFound": "This viva was not found.",
+      "back": "Back to the viva list",
+      "mineTitle": "Booked vivas",
+      "caption": "Booked vivas, newest first",
+      "empty": "No vivas are booked yet.",
+      "open": "Open {code}",
+      "col": {
+        "code": "Candidate",
+        "when": "When",
+        "where": "Where",
+        "status": "Booking",
+        "open": "Action",
+        "booked": "Booked"
+      },
+      "status": {
+        "active": "Booked",
+        "completed": "Completed",
+        "no_show": "No-show",
+        "cancelled": "Cancelled"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "location": "{location}, room {room}",
+      "slotsTitle": "Time slots",
+      "jobFilter": "Job posting ID",
+      "jobHelp": "Paste the job posting ID to list and open its slots.",
+      "filter": "Show slots",
+      "slotsCaption": "Slots for this job",
+      "slotsEmpty": "No slots for this job yet.",
+      "createTitle": "Open a new slot",
+      "startsAt": "Starts (Dhaka time)",
+      "endsAt": "Ends (Dhaka time)",
+      "locationLabel": "Location",
+      "roomLabel": "Room",
+      "panelIds": "Panel member user IDs",
+      "panelHelp": "Separate the IDs with commas. Every member must have the panel role.",
+      "chairId": "Chair user ID",
+      "chairHelp": "The chair must be one of the panel members.",
+      "create": "Open slot",
+      "created": "Slot opened.",
+      "errorValidation": "Check the fields: the IDs, the times and the panel are not valid.",
+      "errorConflict": "A panel member already has a slot at this time.",
+      "errorForbidden": "Only HR can open slots.",
+      "errorGeneric": "Something went wrong. Please try again.",
+      "briefTitle": "Viva for {code}",
+      "blindNote": "Identity is shown only to this slot's panel and HR.",
+      "candidateTitle": "Candidate",
+      "name": "Name",
+      "phone": "Phone",
+      "district": "District",
+      "slotTitle": "Session",
+      "assessmentTitle": "Online assessment",
+      "assessmentNone": "No assessment result.",
+      "assessmentBand": "AI band (advisory)",
+      "assessmentScore": "Fit score",
+      "progress": "{done} of {total} score sheets are in.",
+      "sheetTitle": "Your score sheet",
+      "sheetIntro": "Rate each criterion from 1 (weak) to 5 (strong). Your sheet cannot be changed after you submit it.",
+      "criteria": {
+        "knowledge": "Knowledge",
+        "communication": "Communication",
+        "problem_solving": "Problem solving",
+        "role_fit": "Role fit"
+      },
+      "comment": "Comment",
+      "commentHelp": "Optional. Up to 2000 characters. Describe what you saw, not who the person is.",
+      "recommendation": "Your recommendation (advisory)",
+      "recommendationHelp": "A recommendation never decides the outcome. A person does.",
+      "rec": {
+        "advance": "Advance",
+        "hold": "Hold",
+        "not_advance": "Do not advance"
+      },
+      "pickAll": "Give a rating from 1 to 5 for every criterion.",
+      "submit": "Submit score sheet",
+      "submitted": "Score sheet submitted.",
+      "errorSubmit": "The score sheet was not saved. Check it and try again.",
+      "ownTitle": "Your submitted sheet",
+      "othersTitle": "Other members' sheets",
+      "othersHidden": "Other members' scores appear after you submit yours.",
+      "othersHiddenHr": "Members' scores appear when every sheet is in.",
+      "member": "Member {n}",
+      "outcomeTitle": "Record the outcome",
+      "outcomeIntro": "This is a human decision. It is recorded with your reason and cannot be undone here.",
+      "outcomeWaiting": "The outcome can be recorded when every panel member has submitted a score sheet.",
+      "outcomeChoice": "Outcome",
+      "selected": "Selected",
+      "not_selected": "Not selected",
+      "reason": "Reason for the outcome",
+      "reasonHelp": "At least 10 characters. It is kept in the audit trail.",
+      "reasonShort": "Give a reason of at least 10 characters.",
+      "record": "Record outcome",
+      "recorded": "Outcome recorded. The candidate will be emailed.",
+      "noShow": "Mark as no-show",
+      "noShowDone": "Marked as no-show.",
+      "errorOutcome": "The outcome was not recorded. It may already be decided, or a score sheet is missing."
     },
     "assessment": {
       "title": "Assessment review",
@@ -462,6 +569,28 @@
       "forbidden": "Your role cannot see pauses.",
       "back": "Back to the queue"
     }
+  },
+  "viva": {
+    "title": "Your viva",
+    "intro": "A panel will meet you in person. People decide the result; AI does not.",
+    "back": "Back to my applications",
+    "noAccess": "There is no viva to book for this application.",
+    "chooseTitle": "Choose a time",
+    "slotsLegend": "Available times (Dhaka time)",
+    "noSlots": "No times are open right now. HR will open more, so please check again soon.",
+    "location": "{location}, room {room}",
+    "book": "Book this time",
+    "current": "Your booking",
+    "when": "When",
+    "where": "Where",
+    "rescheduleTitle": "Need another time?",
+    "rescheduleNote": "You can move your booking once, at least 24 hours before it starts.",
+    "rescheduleLocked": "This booking can no longer be moved. Contact HR if you need help.",
+    "reschedule": "Move to this time",
+    "pickSlot": "Choose a time first.",
+    "saved": "Saved. We emailed you the details.",
+    "errorTaken": "That time was just taken. Please choose another.",
+    "errorGeneric": "Something went wrong. Please try again."
   },
   "ui": {
     "close": "Close",

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
-const TABS = ['queue', 'assessment', 'accommodations'] as const;
+const TABS = ['queue', 'assessment', 'accommodations', 'viva'] as const;
 
-/** Links between the three review lists. */
+/** Links between the staff review lists. */
 export async function StaffTabs({ locale, current }: { locale: string; current: (typeof TABS)[number] }) {
   const t = await getTranslations('staff.tabs');
   return (

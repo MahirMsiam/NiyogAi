@@ -1,10 +1,16 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { createAssessmentSummaries } from '@/modules/evaluation';
 import { requireRole, requireStaff, type SessionUser } from '@/modules/identity';
-import { candidateCode, type ApplicationStatus, type IdentifiedSubject, type Pipeline } from '@/modules/pipeline';
+import {
+  candidateCode,
+  type ApplicationStatus,
+  type IdentifiedSubject,
+  type Pipeline,
+} from '@/modules/pipeline';
 import type { Db } from '@/shared/db/client';
 import { DomainError, err, ok, type Result } from '@/shared/kernel';
+import { canReschedule } from '../domain/slot';
 import { bookings, vivaSlots } from '../infrastructure/schema';
 import type { ScoreRead, Scoring } from './scoring';
 import type { Slot } from './slots';
@@ -15,7 +21,7 @@ export type AssessmentSummary = NonNullable<
 
 type Deps = {
   db: Db;
-  pipeline: Pick<Pipeline, 'getForAssessment' | 'identifiedSubject'>;
+  pipeline: Pick<Pipeline, 'getForAssessment' | 'identifiedSubject' | 'getApplicationForUser'>;
   assessmentSummaries: ReturnType<typeof createAssessmentSummaries>;
   scoring: Pick<Scoring, 'read'>;
 };
@@ -29,8 +35,15 @@ export type VivaListItem = {
   slot: Slot;
 };
 
+export type CandidateBooking = {
+  status: ApplicationStatus;
+  booking: { id: string; slot: Slot; canReschedule: boolean } | null;
+};
+
 export type VivaBrief = {
   candidateCode: string;
+  applicationStatus: ApplicationStatus;
+  bookingStatus: string;
   candidate: Pick<IdentifiedSubject, 'fullName' | 'phone' | 'district'>;
   slot: Slot;
   assessment: AssessmentSummary | null;
@@ -107,6 +120,8 @@ export function createViews(deps: Deps) {
     const summary = (await deps.assessmentSummaries([row.b.applicationId])).get(row.b.applicationId) ?? null;
     return ok({
       candidateCode: who.candidateCode,
+      applicationStatus: app.status,
+      bookingStatus: row.b.status,
       candidate: { fullName: who.fullName, phone: who.phone, district: who.district },
       slot: toSlot(row.s),
       assessment: summary,
@@ -114,6 +129,31 @@ export function createViews(deps: Deps) {
     });
   }
 
-  return { myVivas, brief };
+  /** The candidate's own active booking. The panel is never shown to them. */
+  async function candidateBooking(
+    user: SessionUser,
+    applicationId: string,
+  ): Promise<Result<CandidateBooking>> {
+    if (!z.string().uuid().safeParse(applicationId).success) return notFound();
+    const app = await deps.pipeline.getApplicationForUser(user.id, applicationId);
+    if (!app) return notFound();
+    const [row] = await deps.db
+      .select({ b: bookings, s: vivaSlots })
+      .from(bookings)
+      .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
+      .where(and(eq(bookings.applicationId, applicationId), eq(bookings.status, 'active')));
+    return ok({
+      status: app.status,
+      booking: row
+        ? {
+            id: row.b.id,
+            slot: { ...toSlot(row.s), panelUserIds: [], chairUserId: '' },
+            canReschedule: canReschedule(new Date(), row.s.startsAt, row.b.rescheduleCount),
+          }
+        : null,
+    });
+  }
+
+  return { myVivas, brief, candidateBooking };
 }
 export type Views = ReturnType<typeof createViews>;
