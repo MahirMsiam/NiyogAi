@@ -26,7 +26,7 @@ test('candidate sits the knowledge test and the written task, and a reload keeps
     headers: { ...headers, 'idempotency-key': `assess-${Date.now()}` },
     multipart: {
       jobSlug: 'shapla-field-counsellor',
-      form: JSON.stringify({ ...FORM, preferredLocale: 'en' }),
+      form: JSON.stringify({ ...FORM, experienceYears: 1, preferredLocale: 'en' }),
       cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer: pdf([CV_LINES]) },
     },
   });
@@ -51,7 +51,9 @@ test('candidate sits the knowledge test and the written task, and a reload keeps
   await expect(groups).toHaveCount(15);
   for (let i = 0; i < 15; i++) await groups.nth(i).getByRole('radio').first().check();
   await expectNoAxeViolations(page);
-  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 15_000 });
+  // Each click saves on its own; "Saved" shows between saves, so let the last one finish.
+  await page.waitForLoadState('networkidle');
   await page.reload();
   for (let i = 0; i < 15; i++) await expect(groups.nth(i).getByRole('radio').first()).toBeChecked();
   await page.getByRole('button', { name: 'Submit this stage' }).click();
@@ -68,7 +70,7 @@ test('candidate sits the knowledge test and the written task, and a reload keeps
   await expectNoAxeViolations(page);
   await boxes.nth(1).fill('I would follow up politely and record the visit.');
   await boxes.nth(1).blur();
-  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 15_000 });
   await page.reload();
   await expect(boxes.nth(0)).toHaveValue(/listen first/);
   await page.getByRole('button', { name: 'Submit this stage' }).click();

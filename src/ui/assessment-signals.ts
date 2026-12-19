@@ -13,8 +13,13 @@ export function createAutosave(opts: {
   intervalMs?: number;
 }) {
   let saving = false;
-  const run = async () => {
-    if (saving || !opts.isDirty()) return; // one save at a time; nothing to send when unchanged
+  let again = false;
+  const run = async (): Promise<void> => {
+    if (saving) {
+      again = true; // asked while a save is out: send what changed meanwhile as soon as it ends
+      return;
+    }
+    if (!opts.isDirty()) return; // nothing to send when unchanged
     saving = true;
     try {
       await opts.save();
@@ -22,6 +27,10 @@ export function createAutosave(opts: {
       // stays dirty, so the next tick or blur retries
     } finally {
       saving = false;
+      if (again) {
+        again = false;
+        void run();
+      }
     }
   };
   const id = setInterval(() => void run(), opts.intervalMs ?? AUTOSAVE_MS);

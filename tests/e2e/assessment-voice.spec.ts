@@ -20,7 +20,7 @@ async function reachVoiceStage(page: Page, baseURL: string) {
     headers: { ...headers, 'idempotency-key': `voice-${Date.now()}-${Math.random()}` },
     multipart: {
       jobSlug: 'shapla-field-counsellor',
-      form: JSON.stringify({ ...FORM, preferredLocale: 'en' }),
+      form: JSON.stringify({ ...FORM, experienceYears: 1, preferredLocale: 'en' }),
       cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer: pdf([CV_LINES]) },
     },
   });
@@ -38,7 +38,7 @@ async function reachVoiceStage(page: Page, baseURL: string) {
   const groups = page.getByRole('group');
   await expect(groups).toHaveCount(15);
   for (let i = 0; i < 15; i++) await groups.nth(i).getByRole('radio').first().check();
-  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Submit this stage' }).click();
 
   await page.getByRole('button', { name: 'Start this stage' }).click();
@@ -47,7 +47,7 @@ async function reachVoiceStage(page: Page, baseURL: string) {
   await boxes.nth(0).fill('I would listen first, then explain the product to the doctor.');
   await boxes.nth(1).fill('I would follow up politely and record the visit.');
   await boxes.nth(1).blur();
-  await expect(page.getByText('Saved')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Submit this stage' }).click();
 
   await expect(page.getByRole('heading', { name: 'Online assessment' })).toBeVisible();

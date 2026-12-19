@@ -29,13 +29,32 @@ describe('createAutosave', () => {
       .mockResolvedValue(undefined);
     const a = createAutosave({ save, isDirty: () => true });
     const first = a.flush();
-    await a.flush(); // ignored: a save is in flight
+    await a.flush(); // no overlap: queued until the save in flight ends
     expect(save).toHaveBeenCalledTimes(1);
     release();
     await first;
-    await a.flush(); // rejects internally, swallowed
+    await vi.advanceTimersByTimeAsync(0); // the queued save runs, rejects, and is swallowed
+    expect(save).toHaveBeenCalledTimes(2);
     await a.flush();
     expect(save).toHaveBeenCalledTimes(3);
+    a.stop();
+  });
+  it('a flush asked during a save is sent right after it, not on the next tick', async () => {
+    let dirty = true;
+    let release!: () => void;
+    const save = vi
+      .fn<() => Promise<void>>()
+      .mockImplementationOnce(() => new Promise<void>((r) => (release = r)))
+      .mockImplementation(async () => {
+        dirty = false;
+      });
+    const a = createAutosave({ save, isDirty: () => dirty });
+    const first = a.flush();
+    await a.flush();
+    release();
+    await first;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(save).toHaveBeenCalledTimes(2);
     a.stop();
   });
   it('stops ticking after stop()', async () => {
