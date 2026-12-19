@@ -205,6 +205,7 @@ function build(): Container {
     audit,
     publisher: runtime.publisher,
     notify,
+    appUrl: cfg.APP_URL,
     jobs,
     identity,
     pipeline,

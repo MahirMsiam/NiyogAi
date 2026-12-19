@@ -77,6 +77,8 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
     audit,
     publisher: noop,
     notify,
+    // No handler runs in the seed, so no link is ever sent.
+    appUrl: process.env.APP_URL ?? 'http://localhost:3000',
     jobs: jobsPort,
     identity,
     pipeline,
