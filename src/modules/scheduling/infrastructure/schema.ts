@@ -38,6 +38,8 @@ export const bookings = scheduling.table(
     rescheduleCount: integer('reschedule_count').notNull().default(0),
     bookedAt: ts('booked_at').notNull().defaultNow(),
     closedAt: ts('closed_at'),
+    /** Set on the no-show booking when HR reopens it; a booking reopens at most once. */
+    reopenedAt: ts('reopened_at'),
   },
   (t) => [
     uniqueIndex('bookings_slot_active_uq').on(t.slotId).where(sql`${t.status} = 'active'`),

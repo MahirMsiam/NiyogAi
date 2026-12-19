@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireRole, requireStaff, type SessionUser } from '@/modules/identity';
 import type { Pipeline } from '@/modules/pipeline';
@@ -128,14 +128,14 @@ export function createOutcome(deps: Deps) {
     const actor = { type: 'human' as const, id: user.id };
     return run(() =>
       withTx(deps.db, async (tx) => {
-        // One no-show earns one more invitation; a second no-show is final.
-        const n = await tx
-          .select({ n: sql<number>`count(*)::int` })
+        // One no-show earns one more invitation; a second no-show is final, and so is a reopened one that lapsed.
+        const shows = await tx
+          .select({ id: bookings.id, reopenedAt: bookings.reopenedAt })
           .from(bookings)
           .where(and(eq(bookings.applicationId, input.applicationId), eq(bookings.status, 'no_show')));
-        const noShows = n[0]?.n ?? 0;
-        if (noShows !== 1)
-          return err(new DomainError('conflict', noShows === 0 ? 'No no-show to reopen' : 'This viva was already reopened once'));
+        const [show] = shows;
+        if (shows.length !== 1 || !show || show.reopenedAt)
+          return err(new DomainError('conflict', shows.length === 0 ? 'No no-show to reopen' : 'This viva was already reopened once'));
         must(
           await deps.pipeline.transitionInTx(tx, {
             applicationId: input.applicationId,
@@ -144,6 +144,7 @@ export function createOutcome(deps: Deps) {
             reason: input.reason,
           }),
         );
+        await tx.update(bookings).set({ reopenedAt: deps.clock.now() }).where(eq(bookings.id, show.id));
         await deps.audit.append(tx, {
           actor,
           action: 'viva.reopened',
