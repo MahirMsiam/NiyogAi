@@ -52,7 +52,7 @@ Status values: **Planned** (designed, not built), **Implemented**, **Verified**.
 | S07 | Open redirect | Yes | Post-login redirect allow-list (relative paths only) | SEC-REDIR test | Planned |
 | S08 | Path traversal | Yes | Files addressed by UUID from the DB, never by path | Review; test | Planned |
 | S09 | Command injection | Yes | No shell calls; the text extractor runs as a library in a child process with no shell | Semgrep | Planned |
-| S10 | IDOR / BOLA | Yes | Policy function per use case; IDs of the actor from the session; staff queries scoped by role and assignment | SEC-IDOR suite: every candidate-owned resource accessed by another candidate → 404 | Planned |
+| S10 | IDOR / BOLA | Yes | Policy function per use case; IDs of the actor from the session; staff queries scoped by role (hr_recruiter and hr_admin see every application; per-job reviewer assignment is not built). Candidate free text (review-request message, accommodation note) is shown to staff unredacted, so blind review can be broken by what a candidate writes | SEC-IDOR suite: every candidate-owned resource accessed by another candidate → 404 | Planned |
 | S11 | Broken function-level authorization | Yes | RBAC per route; human-only transitions | SEC-AUTHZ-MATRIX (endpoint × role) | Planned |
 | S12 | Authentication | Yes | Better Auth email OTP; staff TOTP mandatory; no default/shared accounts | SEC-AUTH tests | Planned |
 | S13 | Brute force / enumeration | Yes | 5 attempts per code; 5 sends/hour/email; per-IP limits; identical responses | SEC-AUTH-BRUTE test | Planned |

@@ -106,32 +106,37 @@ export function reviewRequestService(deps: Deps) {
     });
   }
 
+  const itemsOf = async (rows: { r: typeof reviewRequests.$inferSelect; jobPostingId: string }[]) => {
+    const titles = await deps.jobs.getJobTitles([...new Set(rows.map((x) => x.jobPostingId))]);
+    return rows.map(({ r, jobPostingId }) => ({
+      ...toView(r),
+      candidateCode: candidateCode(r.applicationId),
+      jobTitleBn: titles.get(jobPostingId)?.titleBn ?? '',
+      jobTitleEn: titles.get(jobPostingId)?.titleEn ?? '',
+      message: r.message,
+    }));
+  };
+  const requestRows = () =>
+    deps.db
+      .select({ r: reviewRequests, jobPostingId: applications.jobPostingId })
+      .from(reviewRequests)
+      .innerJoin(applications, eq(applications.id, reviewRequests.applicationId));
+
   async function list(user: SessionUser): Promise<Result<ReviewRequestItem[]>> {
     const allowed = reviewer(user);
     if (!allowed.ok) return allowed;
-    const rows = await deps.db
-      .select({ r: reviewRequests, jobPostingId: applications.jobPostingId })
-      .from(reviewRequests)
-      .innerJoin(applications, eq(applications.id, reviewRequests.applicationId))
+    const rows = await requestRows()
       .where(eq(reviewRequests.status, 'open'))
       .orderBy(asc(reviewRequests.requestedAt), asc(reviewRequests.id))
       .limit(100);
-    const titles = await deps.jobs.getJobTitles([...new Set(rows.map((x) => x.jobPostingId))]);
-    return ok(
-      rows.map(({ r, jobPostingId }) => ({
-        ...toView(r),
-        candidateCode: candidateCode(r.applicationId),
-        jobTitleBn: titles.get(jobPostingId)?.titleBn ?? '',
-        jobTitleEn: titles.get(jobPostingId)?.titleEn ?? '',
-        message: r.message,
-      })),
-    );
+    return ok(await itemsOf(rows));
   }
 
   async function get(user: SessionUser, requestId: string): Promise<Result<ReviewRequestItem>> {
-    const found = await list(user);
-    if (!found.ok) return found;
-    const item = isUuid(requestId) ? found.value.find((i) => i.id === requestId) : undefined;
+    const allowed = reviewer(user);
+    if (!allowed.ok) return allowed;
+    const rows = isUuid(requestId) ? await requestRows().where(eq(reviewRequests.id, requestId)) : [];
+    const [item] = await itemsOf(rows.slice(0, 1));
     return item ? ok(item) : err(new DomainError('not_found', 'Review request not found'));
   }
 
@@ -157,7 +162,7 @@ export function reviewRequestService(deps: Deps) {
           .where(eq(reviewRequests.id, requestId));
         if (!peek) return notFound;
         // Same lock order as create (application, then request) so the two cannot deadlock.
-        await lockStatus(tx, peek.applicationId);
+        const appStatus = await lockStatus(tx, peek.applicationId);
         const [req] = await tx
           .select()
           .from(reviewRequests)
@@ -175,11 +180,14 @@ export function reviewRequestService(deps: Deps) {
           .innerJoin(candidates, eq(candidates.id, applications.candidateId))
           .where(eq(applications.id, req.applicationId));
         const [latest] = await tx
-          .select({ aiBand: decisions.aiBand })
+          .select({ aiBand: decisions.aiBand, stage: decisions.stage })
           .from(decisions)
-          .where(and(eq(decisions.applicationId, req.applicationId), eq(decisions.stage, req.stage)))
+          .where(eq(decisions.applicationId, req.applicationId))
           .orderBy(desc(decisions.decidedAt), desc(decisions.id))
           .limit(1);
+        // The candidate may have moved on (reinstated, or declined again at a later stage).
+        if (appStatus !== 'declined' || latest?.stage !== req.stage)
+          return err(new DomainError('conflict', 'The application has moved on since this request'));
 
         await tx
           .update(reviewRequests)

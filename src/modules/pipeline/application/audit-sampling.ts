@@ -1,12 +1,13 @@
-import { and, asc, eq, gte, isNotNull, isNull, lt, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, isNull, lt, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireRole, requireStaff, type SessionUser } from '@/modules/identity';
 import type { AuditWriter } from '@/shared/audit';
 import { withTx, type Db, type Tx } from '@/shared/db/client';
 import type { EventPublisher, JobsRuntime } from '@/shared/jobs';
-import { DomainError, err, ok, SYSTEM, type Clock, type Result } from '@/shared/kernel';
+import { DomainError, err, ok, SYSTEM, type Band, type Clock, type Result } from '@/shared/kernel';
 import { dhakaDayRange, pickSample, previousDhakaDay } from '../domain/audit-sample';
 import { applications, auditSamples, decisions } from '../infrastructure/schema';
+import { lockStatus } from './queries';
 import { candidateCode, isUuid, type ScreeningReader } from './staff-queue';
 import { transitionInTx } from './transition';
 
@@ -195,24 +196,44 @@ export function createAuditSampling(deps: Deps) {
 
     try {
       return await withTx(deps.db, async (tx) => {
-        const [s] = await tx
-          .select({
-            id: auditSamples.id,
-            reviewedAt: auditSamples.reviewedAt,
-            jobPostingId: auditSamples.jobPostingId,
-            stage: auditSamples.stage,
-            decisionId: auditSamples.decisionId,
-            applicationId: decisions.applicationId,
-            outcome: decisions.outcome,
-          })
+        // Lock the application first, like every other path, so two overlapping actions cannot deadlock.
+        const [peek] = await tx
+          .select({ applicationId: decisions.applicationId })
           .from(auditSamples)
           .innerJoin(decisions, eq(decisions.id, auditSamples.decisionId))
+          .where(eq(auditSamples.id, sampleId));
+        if (!peek) return notFound();
+        const status = await lockStatus(tx, peek.applicationId);
+        const [sample] = await tx
+          .select()
+          .from(auditSamples)
           .where(eq(auditSamples.id, sampleId))
-          .for('update', { of: auditSamples });
-        if (!s) return notFound();
+          .for('update');
+        if (!sample) return notFound();
+        const [d] = await tx
+          .select({ outcome: decisions.outcome, aiBand: decisions.aiBand })
+          .from(decisions)
+          .where(eq(decisions.id, sample.decisionId));
+        const s = { ...sample, applicationId: peek.applicationId, outcome: d!.outcome, aiBand: d!.aiBand };
         if (s.reviewedAt) return err(new DomainError('conflict', 'This sample was already reviewed'));
         // Reinstating only makes sense for a decline; for an advance the flag is ignored and no status changes.
         const reinstated = !agree && reinstate === true && s.outcome === 'decline';
+        if (reinstated) {
+          // Only the application's latest decision can be overturned, and only while it is still declined.
+          const [latest] = await tx
+            .select({ id: decisions.id })
+            .from(decisions)
+            .where(eq(decisions.applicationId, s.applicationId))
+            .orderBy(desc(decisions.decidedAt), desc(decisions.id))
+            .limit(1);
+          if (status !== 'declined' || latest?.id !== s.decisionId)
+            return err(
+              new DomainError(
+                'conflict',
+                'This decision was superseded; review it again without reinstating',
+              ),
+            );
+        }
         const now = deps.clock.now();
         await tx
           .update(auditSamples)
@@ -246,6 +267,11 @@ export function createAuditSampling(deps: Deps) {
             event: s.stage === 'screening' ? 'overturn_screening_decline' : 'overturn_assessment_decline',
             actor,
             reason,
+            decision: {
+              stage: s.stage as AuditStage,
+              outcome: 'advance',
+              aiBand: (s.aiBand as Band | null) ?? undefined,
+            },
           });
           if (!r.ok) throw r.error;
         }

@@ -161,7 +161,7 @@ describe('INT-REVIEW-REQUESTS', () => {
     await decline('screening');
     at = new Date(start.getTime() + 7 * DAY - 1);
     expect((await svc.create(me, appId, MSG)).ok).toBe(true);
-    await rows('TRUNCATE pipeline.review_requests');
+    await rows('DELETE FROM pipeline.review_requests');
     at = new Date(start.getTime() + 7 * DAY);
     const late = await svc.create(me, appId, MSG);
     expect(!late.ok && late.error.code).toBe('conflict');
