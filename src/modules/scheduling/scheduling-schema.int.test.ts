@@ -56,6 +56,7 @@ describe('scheduling schema', () => {
     await expect(app.query(`DELETE FROM scheduling.panel_scores WHERE id=$1`, [U(50)])).rejects.toMatchObject({
       code: '42501',
     });
+    await expect(app.query('TRUNCATE scheduling.panel_scores')).rejects.toMatchObject({ code: '42501' });
     await expect(
       app.query(
         `INSERT INTO scheduling.panel_scores (booking_id, member_id, ratings, recommendation) VALUES ($1,$2,'{}','advance')`,
