@@ -8,7 +8,7 @@ import { createFakeEmailPort, createNotify } from '@/modules/notify';
 import { createPipeline, type Pipeline } from '@/modules/pipeline';
 import { createFakeTransport, createGateway, fakeScript, type AiConfig, type Purpose } from '@/shared/ai';
 import { createAuditWriter } from '@/shared/audit';
-import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
+import { createJobsRuntime, makeEvent, type JobsRuntime } from '@/shared/jobs';
 import { fixedClock, type Result } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
 import { buildAiConfig } from '../../../ai.config';
@@ -251,6 +251,31 @@ describe('assessment scoring', () => {
     expect(await result(id)).toMatchObject({ combined: 100, aiBand: 'advance', band: 'advance' });
     expect(await templates()).toEqual(['assessment_advance']);
     expect(await decisions()).toEqual([{ stage: 'assessment', outcome: 'advance', ai_band: 'advance' }]);
+  });
+
+  it('a second scoring event arriving mid-score does not make either job fail', async () => {
+    let id = '';
+    let sent = false;
+    await setup({
+      // While the first job waits on the model, a second event runs to the end and advances the application.
+      during: async () => {
+        if (sent) return;
+        sent = true;
+        await rt!.deliver(
+          'evaluation.score-assessment',
+          makeEvent('AudioTranscribed', { type: 'system', id: null }, { applicationId: id }, clock),
+        );
+      },
+    });
+    id = await runAssessment();
+    await becomes(id, 'viva_invited');
+    await new Promise((r) => setTimeout(r, 3000));
+    const retries = await t.db.execute(
+      sql`SELECT count(*)::int AS n FROM pgboss.job WHERE name = 'evaluation.score-assessment' AND retry_count > 0`,
+    );
+    expect(retries.rows[0]!.n).toBe(0);
+    expect(await decisions()).toHaveLength(1);
+    expect(await templates()).toEqual(['assessment_advance']);
   });
 
   it('a low combined score declines', async () => {

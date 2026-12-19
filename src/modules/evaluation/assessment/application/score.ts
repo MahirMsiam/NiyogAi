@@ -211,6 +211,9 @@ export function assessmentScoring(deps: ScoreDeps) {
       incomplete,
       shadow,
     });
+    // Slow work is done. Two events for one application (several recordings finish together) can both get
+    // here; the first to take the lock decides, and the other finds it no longer waiting and stops.
+    if ((await deps.pipeline.lockStatus(tx, applicationId)) !== 'assessment_scoring') return;
     // Slow work is done: from here on, everything is written on `tx`.
     // While declines are paused, an automatic decline goes to a person instead (DEC-07).
     const gated = await deps.pauses.gateBand(tx, app.jobPostingId, 'assessment', outcome.band);
