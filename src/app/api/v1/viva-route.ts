@@ -5,7 +5,7 @@ import { guard, route } from '@/shared/http/handler';
 import { scopedKey } from '@/shared/http/idempotency';
 import { toProblem } from '@/shared/http/problem';
 import { createRateLimiter } from '@/shared/http/rate-limit';
-import { DomainError, type Result } from '@/shared/kernel';
+import { DomainError, ok, type Result } from '@/shared/kernel';
 
 const limiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
 
@@ -33,7 +33,11 @@ export function vivaRoute<I = undefined, O = unknown>(opts: {
       const handle = route({
         input: opts.input,
         status: opts.status ?? 200,
-        handler: (input) => opts.run({ c, user: user.value, params, input, request }),
+        // Response.json(undefined) throws, so a service that returns nothing answers with {}.
+        handler: async (input) => {
+          const r = await opts.run({ c, user: user.value, params, input, request });
+          return r.ok ? ok(r.value ?? {}) : r;
+        },
       });
       return opts.post
         ? c.idempotent(scopedKey(request), user.value.id, () => handle(request))
