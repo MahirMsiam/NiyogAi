@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { LETTER_VERSION, letterSha256, renderLetter, type LetterInput } from './letter';
+
+const FIXTURE: LetterInput = {
+  candidateName: 'Rahim Uddin',
+  positionTitleBn: 'মেডিক্যাল ইনফরমেশন অফিসার',
+  positionTitleEn: 'Medical Information Officer',
+  salary: 30000,
+  joiningDate: '2027-01-15',
+  location: 'Dhaka',
+  reportingManagerName: 'Karim Hasan',
+  reportingManagerEmail: 'karim@example.test',
+  expiresAt: new Date('2026-12-27T10:00:00.000Z'),
+};
+
+describe('offer-letter-v1', () => {
+  it('has the pinned version', () => expect(LETTER_VERSION).toBe('offer-letter-v1'));
+
+  it.each(['bn', 'en'] as const)('shows the terms in %s', (locale) => {
+    const html = renderLetter(FIXTURE, locale);
+    for (const v of ['30000', '2027-01-15', 'Karim Hasan', 'Rahim Uddin', 'Dhaka', 'BDT'])
+      expect(html).toContain(v);
+  });
+
+  it('escapes every value', () => {
+    const html = renderLetter({ ...FIXTURE, candidateName: '<script>x</script>' }, 'en');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+  });
+
+  it('is stable for equal input', () => {
+    expect(letterSha256({ ...FIXTURE })).toBe(letterSha256({ ...FIXTURE }));
+  });
+
+  const CHANGED: LetterInput = {
+    candidateName: 'Rahim Uddin2',
+    positionTitleBn: 'অফিসার',
+    positionTitleEn: 'Officer',
+    salary: 30001,
+    joiningDate: '2027-01-16',
+    location: 'Chattogram',
+    reportingManagerName: 'Karim Hasan2',
+    reportingManagerEmail: 'karim2@example.test',
+    expiresAt: new Date('2026-12-28T10:00:00.000Z'),
+  };
+  it.each(Object.keys(CHANGED) as (keyof LetterInput)[])('the hash changes when %s changes', (k) => {
+    expect(letterSha256({ ...FIXTURE, [k]: CHANGED[k] })).not.toBe(letterSha256(FIXTURE));
+  });
+
+  // Immutable once used: any edit to the letter text means a new offer-letter-v2, never an edit of v1.
+  it('golden hash', () => {
+    expect(letterSha256(FIXTURE)).toBe('7b437ec0ca1b8bd9d602f7361d42a59f2023d55ebaa0084a07a516f89c81964d');
+  });
+});
