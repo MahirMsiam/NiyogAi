@@ -30,10 +30,11 @@ const scheduling = {
   outcome: { record: svc(), recordNoShow: svc(), reopen: svc() },
   views: { myVivas: svc(), brief: svc() },
 };
+const idempotent = vi.fn((_k: unknown, _u: unknown, fn: () => Promise<Response>) => fn());
 (globalThis as unknown as { __niyogContainer: Partial<Container> }).__niyogContainer = {
   identity: { getSessionUser: async () => session } as unknown as Container['identity'],
   scheduling: scheduling as unknown as Container['scheduling'],
-  idempotent: ((_k: unknown, _u: unknown, fn: () => Promise<Response>) => fn()) as Container['idempotent'],
+  idempotent: idempotent as unknown as Container['idempotent'],
 };
 afterAll(() => {
   delete (globalThis as { __niyogContainer?: unknown }).__niyogContainer;
@@ -203,6 +204,12 @@ describe('viva routes', () => {
       expect.anything(),
       expect.objectContaining({ startsAt: new Date(slot.startsAt) }),
     );
+  });
+
+  it('both DELETE routes replay by Idempotency-Key like the POSTs', async () => {
+    await removeSlot(new Request(`${base}/x`, json('DELETE')), ctx);
+    await removeMember(new Request(`${base}/x`, json('DELETE')), ctx);
+    expect(idempotent).toHaveBeenCalledTimes(2);
   });
 
   it('remove member passes the optional new chair, and works without a body', async () => {

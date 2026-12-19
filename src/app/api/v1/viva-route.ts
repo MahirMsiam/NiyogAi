@@ -14,7 +14,7 @@ type Args<I> = { c: Container; user: SessionUser; params: Params; input: I; requ
 
 /**
  * Session, rate limit, Zod shape, one service call. Roles, ownership and every business rule live in the
- * service, which answers 403/404/409; POSTs replay by Idempotency-Key. `post: false` is for GET and DELETE.
+ * service, which answers 403/404/409. `post: true` (POST and DELETE) replays by Idempotency-Key; GET leaves it off.
  */
 export function vivaRoute<I = undefined, O = unknown>(opts: {
   input?: z.ZodType<I>;
