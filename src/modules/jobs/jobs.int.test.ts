@@ -167,4 +167,18 @@ describe('jobs', () => {
     });
     expect(r.ok || r.error.code).toBe('validation_failed');
   });
+
+  it('getPositionForJob returns the position terms, and null for an unknown or malformed id', async () => {
+    const id = await draftJob();
+    const r = await jobs.getPositionForJob(id);
+    expect(r).toMatchObject({
+      titleBn: 'মেডিক্যাল ইনফরমেশন অফিসার',
+      titleEn: 'Medical Information Officer',
+      accessLevel: 2,
+      salaryMin: 28000,
+      salaryMax: 35000,
+    });
+    expect(await jobs.getPositionForJob('00000000-0000-4000-8000-00000000ffff')).toBeNull();
+    expect(await jobs.getPositionForJob('not-a-uuid')).toBeNull();
+  });
 });

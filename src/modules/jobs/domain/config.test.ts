@@ -81,4 +81,13 @@ describe('job config', () => {
     expect(validateJobConfig(valid({ vivaBookingWindowDays: 31 })).ok).toBe(false);
     expect(validateJobConfig(valid({ vivaBookingWindowDays: 30 })).ok).toBe(true);
   });
+
+  it('defaults the offer expiry to 7 days and bounds it 1-30', () => {
+    const r = validateJobConfig(valid());
+    expect(r.ok && r.value.offerExpiryDays).toBe(7);
+    expect(validateJobConfig(valid({ offerExpiryDays: 0 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ offerExpiryDays: 31 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ offerExpiryDays: 1 })).ok).toBe(true);
+    expect(validateJobConfig(valid({ offerExpiryDays: 30 })).ok).toBe(true);
+  });
 });

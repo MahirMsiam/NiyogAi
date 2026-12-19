@@ -1,4 +1,11 @@
-export { createJobs, type Jobs, type JobSummary, type JobDetail, type StaffActor } from './application/jobs';
+export {
+  createJobs,
+  type Jobs,
+  type JobSummary,
+  type JobDetail,
+  type PositionTerms,
+  type StaffActor,
+} from './application/jobs';
 export {
   EDUCATION_LEVELS,
   educationRank,
