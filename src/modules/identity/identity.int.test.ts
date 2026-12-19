@@ -207,6 +207,15 @@ describe('identity', () => {
       await expect(identity.mfa.enrol(u.id)).rejects.toMatchObject({ code: 'conflict' });
     });
 
+    it('a provisioned but unconfirmed secret cannot be replaced from the web', async () => {
+      const h = await staffSession('hr_admin');
+      const u = (await identity.getSessionUser(h))!;
+      await identity.mfa.enrol(u.id);
+      await expect(identity.mfa.enrol(u.id, undefined, { fromWeb: true })).rejects.toMatchObject({
+        code: 'conflict',
+      });
+    });
+
     it('an admin reset also signs the user out everywhere', async () => {
       const h = await staffSession('hr_admin');
       const u = (await identity.getSessionUser(h))!;
