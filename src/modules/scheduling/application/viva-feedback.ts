@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireRole, requireStaff, type Identity, type SessionUser } from '@/modules/identity';
 import type { Jobs } from '@/modules/jobs';
@@ -36,6 +36,7 @@ export type VivaFeedbackRead = { kind: VivaReport['kind']; report: VivaReport; c
 
 const HR = ['hr_recruiter', 'hr_admin'] as const;
 const OPEN = ['not_selected', 'lapsed'] as const;
+const lapsedKey = (createdAt: Date) => `lapsed:${createdAt.getTime()}`;
 const notFound = () => err(new DomainError('not_found', 'Feedback not found'));
 
 export function createVivaFeedback(deps: Deps) {
@@ -110,18 +111,23 @@ export function createVivaFeedback(deps: Deps) {
 
     const step = lapseStepOf(p.event ?? '');
     if (!step) return;
+    // shortcut: late event after reopen can write a stale draft, upgrade if events can reorder
     // A no-show notice waits for HR (D12); the other lapses are released at once (D8).
     const draft = step === 'viva_attendance';
+    const report = buildLapsed({ language: app.locale, step });
+    const state = draft
+      ? { status: 'draft', releasedAt: null }
+      : { status: 'released', releasedAt: deps.clock.now() };
     const [row] = await tx
       .insert(vivaFeedback)
-      .values({
-        applicationId: p.applicationId,
-        kind: 'lapsed',
-        report: buildLapsed({ language: app.locale, step }),
-        ...(draft ? {} : { status: 'released', releasedAt: deps.clock.now() }),
+      .values({ applicationId: p.applicationId, kind: 'lapsed', report, ...state })
+      .onConflictDoUpdate({
+        target: [vivaFeedback.applicationId, vivaFeedback.kind],
+        // A later lapse after a reopen replaces the old notice; a redelivered event (same step) changes nothing.
+        set: { report, ...state, releasedBy: null, createdAt: sql`now()` },
+        setWhere: sql`${vivaFeedback.report}->>'step' IS DISTINCT FROM ${step}`,
       })
-      .onConflictDoNothing()
-      .returning({ id: vivaFeedback.id });
+      .returning({ createdAt: vivaFeedback.createdAt });
     if (!row) return;
     await created(
       tx,
@@ -130,7 +136,7 @@ export function createVivaFeedback(deps: Deps) {
       'lapsed',
       draft ? 'draft' : 'released',
     );
-    if (!draft) await notifyReleased(tx, app, 'lapsed');
+    if (!draft) await notifyReleased(tx, app, lapsedKey(row.createdAt));
   }
 
   async function release(user: SessionUser, applicationId: string): Promise<Result<void>> {
@@ -157,7 +163,7 @@ export function createVivaFeedback(deps: Deps) {
             eq(vivaFeedback.status, 'draft'),
           ),
         )
-        .returning({ id: vivaFeedback.id });
+        .returning({ id: vivaFeedback.id, createdAt: vivaFeedback.createdAt });
       if (!row) {
         const [done] = await tx
           .select({ id: vivaFeedback.id })
@@ -172,7 +178,7 @@ export function createVivaFeedback(deps: Deps) {
         entityId: applicationId,
         data: { applicationId, kind: status },
       });
-      await notifyReleased(tx, app, status);
+      await notifyReleased(tx, app, status === 'lapsed' ? lapsedKey(row.createdAt) : status);
       return ok(undefined);
     });
   }

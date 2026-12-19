@@ -262,9 +262,10 @@ describe('lapsed', () => {
     expect(row).toMatchObject({ kind: 'lapsed', status: 'released', releasedBy: null });
     expect(row!.releasedAt).not.toBeNull();
     expect(row!.report).toMatchObject({ step });
-    expect(await emails()).toEqual([
-      { idempotency_key: `feedback_ready:${appId}:viva:lapsed`, template: 'feedback_ready' },
-    ]);
+    const sent = await emails();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ template: 'feedback_ready' });
+    expect(sent[0]!.idempotency_key).toMatch(new RegExp(`^feedback_ready:${appId}:viva:lapsed:\\d+$`));
     expect((await svc.getForUser(CAND.id, appId)).ok).toBe(true);
   });
 
@@ -303,6 +304,47 @@ describe('lapsed', () => {
     expect(code(await svc.release(HR, appId))).toBe('ok');
     const read = await svc.getForUser(CAND.id, appId);
     expect(read.ok && read.value.kind).toBe('not_selected');
+  });
+
+  it('a booking lapse after a reopened no-show replaces the stale draft and is emailed anew', async () => {
+    await setStatus('lapsed');
+    await deliver('lapsed', 'record_no_show');
+    await setStatus('viva_invited');
+    await setStatus('lapsed');
+    await deliver('lapsed', 'lapse_viva_booking');
+    await deliver('lapsed', 'lapse_viva_booking');
+    const all = await feedbackRows();
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ status: 'released', releasedBy: null });
+    expect(all[0]!.report).toMatchObject({ step: 'viva_booking' });
+    expect(all[0]!.releasedAt).not.toBeNull();
+    expect(await emails()).toHaveLength(1);
+    const drafts = await svc.listDrafts(HR);
+    expect(drafts.ok && drafts.value).toEqual([]);
+    expect((await svc.getForUser(CAND.id, appId)).ok).toBe(true);
+  });
+
+  it('a second lapse after a released no-show gets a new notice and a new email', async () => {
+    await setStatus('lapsed');
+    await deliver('lapsed', 'record_no_show');
+    expect(code(await svc.release(HR, appId))).toBe('ok');
+    await setStatus('viva_invited');
+    await setStatus('lapsed');
+    await deliver('lapsed', 'lapse_viva_booking');
+    const [row] = await feedbackRows();
+    expect(row!.report).toMatchObject({ step: 'viva_booking' });
+    expect(await emails()).toHaveLength(2);
+    expect(new Set((await emails()).map((e) => e.idempotency_key)).size).toBe(2);
+  });
+
+  it('redelivering a no-show after HR released it changes nothing', async () => {
+    await setStatus('lapsed');
+    await deliver('lapsed', 'record_no_show');
+    expect(code(await svc.release(HR, appId))).toBe('ok');
+    await deliver('lapsed', 'record_no_show');
+    const [row] = await feedbackRows();
+    expect(row).toMatchObject({ status: 'released' });
+    expect(await emails()).toHaveLength(1);
   });
 
   it('releases the draft that matches the current status, not an old no-show draft', async () => {
