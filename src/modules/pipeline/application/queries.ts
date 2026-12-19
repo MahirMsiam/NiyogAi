@@ -6,6 +6,7 @@ import type { Locale } from '@/shared/kernel';
 import { nextStepFor, type NextStep } from '../domain/application';
 import type { ApplicationStatus } from '../domain/status';
 import { applications, candidates } from '../infrastructure/schema';
+import { candidateCode } from './staff-queue';
 
 export type MyApplication = {
   id: string;
@@ -43,6 +44,8 @@ export type AssessmentSubject = Pick<
   /** When the assessment window opened; null if the candidate was never invited. */
   invitedAt: Date | null;
 };
+
+export type IdentifiedSubject = { candidateCode: string; fullName: string; phone: string; district: string };
 
 const isUuid = (v: string) => z.uuid().safeParse(v).success;
 
@@ -132,6 +135,17 @@ export function applicationQueries(deps: { db: Db; jobs: Pick<Jobs, 'getJobTitle
           dateOfBirth: c.dateOfBirth,
         },
       };
+    },
+    /**
+     * The one read that returns a candidate's identity to staff. The caller must have checked that
+     * the viewer is on the slot's panel or HR, and that the application is `viva_scheduled` or later.
+     */
+    async identifiedSubject(applicationId: string): Promise<IdentifiedSubject | null> {
+      if (!isUuid(applicationId)) return null;
+      const row = await subject(applicationId);
+      if (!row) return null;
+      const { fullName, phone, district } = row.common.known;
+      return { candidateCode: candidateCode(applicationId), fullName, phone, district };
     },
     getApplicationsForUser: async (userId: string) =>
       withTitles(await owned(deps.db, userId).orderBy(desc(applications.submittedAt))),

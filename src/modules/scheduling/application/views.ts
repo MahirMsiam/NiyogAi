@@ -1,0 +1,119 @@
+import { desc, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import type { createAssessmentSummaries } from '@/modules/evaluation';
+import { requireRole, requireStaff, type SessionUser } from '@/modules/identity';
+import { candidateCode, type ApplicationStatus, type IdentifiedSubject, type Pipeline } from '@/modules/pipeline';
+import type { Db } from '@/shared/db/client';
+import { DomainError, err, ok, type Result } from '@/shared/kernel';
+import { bookings, vivaSlots } from '../infrastructure/schema';
+import type { ScoreRead, Scoring } from './scoring';
+import type { Slot } from './slots';
+
+export type AssessmentSummary = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof createAssessmentSummaries>>> extends Map<string, infer V> ? V : never
+>;
+
+type Deps = {
+  db: Db;
+  pipeline: Pick<Pipeline, 'getForAssessment' | 'identifiedSubject'>;
+  assessmentSummaries: ReturnType<typeof createAssessmentSummaries>;
+  scoring: Pick<Scoring, 'read'>;
+};
+
+/** A row in "my vivas". Deliberately has no identity: that is only in the brief. */
+export type VivaListItem = {
+  bookingId: string;
+  applicationId: string;
+  candidateCode: string;
+  status: string;
+  slot: Slot;
+};
+
+export type VivaBrief = {
+  candidateCode: string;
+  candidate: Pick<IdentifiedSubject, 'fullName' | 'phone' | 'district'>;
+  slot: Slot;
+  assessment: AssessmentSummary | null;
+  scores: ScoreRead;
+};
+
+const HR = ['hr_recruiter', 'hr_admin'] as const;
+/** `viva_scheduled` and every status after it that still belongs to a candidate who was interviewed. */
+const IDENTITY_STATUSES: readonly ApplicationStatus[] = [
+  'viva_scheduled',
+  'viva_completed',
+  'selected',
+  'not_selected',
+  'offered',
+  'hired',
+  'offer_declined',
+];
+const notFound = () => err(new DomainError('not_found', 'Viva not found'));
+
+export function createViews(deps: Deps) {
+  const viewer = (user: SessionUser): Result<SessionUser> => {
+    const staff = requireStaff(user);
+    return staff.ok ? requireRole(staff.value, ['panel', ...HR]) : staff;
+  };
+  const toSlot = (r: typeof vivaSlots.$inferSelect): Slot => ({
+    id: r.id,
+    jobPostingId: r.jobPostingId,
+    startsAt: r.startsAt,
+    endsAt: r.endsAt,
+    location: r.location,
+    room: r.room,
+    panelUserIds: r.panelUserIds,
+    chairUserId: r.chairUserId,
+  });
+
+  async function myVivas(user: SessionUser): Promise<Result<VivaListItem[]>> {
+    const auth = viewer(user);
+    if (!auth.ok) return auth;
+    const rows = await deps.db
+      .select({ b: bookings, s: vivaSlots })
+      .from(bookings)
+      .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
+      .orderBy(desc(vivaSlots.startsAt));
+    const mine = rows.filter((r) => user.role !== 'panel' || r.s.panelUserIds.includes(user.id));
+    const items: VivaListItem[] = [];
+    for (const r of mine)
+      items.push({
+        bookingId: r.b.id,
+        applicationId: r.b.applicationId,
+        candidateCode: candidateCode(r.b.applicationId),
+        status: r.b.status,
+        slot: toSlot(r.s),
+      });
+    return ok(items);
+  }
+
+  async function brief(user: SessionUser, bookingId: string): Promise<Result<VivaBrief>> {
+    const auth = viewer(user);
+    if (!auth.ok) return auth;
+    if (!z.string().uuid().safeParse(bookingId).success) return notFound();
+    const [row] = await deps.db
+      .select({ b: bookings, s: vivaSlots })
+      .from(bookings)
+      .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
+      .where(eq(bookings.id, bookingId));
+    if (!row) return notFound();
+    if (user.role === 'panel' && !row.s.panelUserIds.includes(user.id)) return notFound();
+    const app = await deps.pipeline.getForAssessment(row.b.applicationId);
+    if (!app || !IDENTITY_STATUSES.includes(app.status)) return notFound();
+    const who = await deps.pipeline.identifiedSubject(row.b.applicationId);
+    if (!who) return notFound();
+    const scores = await deps.scoring.read(user, bookingId);
+    if (!scores.ok) return scores;
+    const summary = (await deps.assessmentSummaries([row.b.applicationId])).get(row.b.applicationId) ?? null;
+    return ok({
+      candidateCode: who.candidateCode,
+      candidate: { fullName: who.fullName, phone: who.phone, district: who.district },
+      slot: toSlot(row.s),
+      assessment: summary,
+      scores: scores.value,
+    });
+  }
+
+  return { myVivas, brief };
+}
+export type Views = ReturnType<typeof createViews>;
