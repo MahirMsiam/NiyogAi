@@ -39,6 +39,7 @@ import {
 } from '@/modules/evaluation';
 import { createPauses, type Pauses } from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
+import { createOnboarding, type Onboarding } from '@/modules/onboarding';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
 
@@ -62,6 +63,7 @@ export type Container = {
   assessmentQueue: ReturnType<typeof assessmentQueue>;
   pauses: Pauses;
   scheduling: Scheduling;
+  onboarding: Onboarding;
   auditSampling: AuditSampling;
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
@@ -211,6 +213,19 @@ function build(): Container {
     assessmentSummaries: createAssessmentSummaries(db),
   });
   scheduling.register(runtime);
+  const onboarding = createOnboarding({
+    db,
+    clock,
+    audit,
+    publisher: runtime.publisher,
+    notify,
+    jobs,
+    identity,
+    pipeline,
+    appUrl: cfg.APP_URL,
+  });
+  onboarding.register(runtime);
+  identity.register(runtime, audit);
   const idempotent = createIdempotency(db, clock);
   return {
     pool,
@@ -236,6 +251,7 @@ function build(): Container {
     }),
     pauses,
     scheduling,
+    onboarding,
     auditSampling,
     staffQueue: staff,
     reviewRequests,
