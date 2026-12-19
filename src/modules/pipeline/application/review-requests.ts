@@ -12,6 +12,7 @@ import { applications, candidates, decisions, reviewRequests } from '../infrastr
 import { lockStatus, ownedApplication } from './queries';
 import { candidateCode, isUuid } from './staff-queue';
 import { transitionInTx } from './transition';
+import { NO_GUARDS } from './guards';
 
 export type ReviewRequestView = {
   id: string;
@@ -219,7 +220,7 @@ export function reviewRequestService(deps: Deps) {
           data: { requestId: req.id, outcome: status },
         });
         if (cmd.outcome === 'overturn') {
-          const r = await transitionInTx(deps, tx, {
+          const r = await transitionInTx({ ...deps, guards: NO_GUARDS }, tx, {
             applicationId: req.applicationId,
             event: req.stage === 'screening' ? 'overturn_screening_decline' : 'overturn_assessment_decline',
             actor: { type: 'human', id: staff.id },

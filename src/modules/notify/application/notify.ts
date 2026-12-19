@@ -5,7 +5,7 @@ import { makeEvent } from '@/shared/jobs';
 import { SYSTEM, type Clock, type Locale } from '@/shared/kernel';
 import { logger } from '@/shared/observability/logger';
 import { emails } from '../infrastructure/schema';
-import type { EmailPort } from './email-port';
+import type { EmailAttachment, EmailPort } from './email-port';
 import { renderTemplate, type TemplateId } from './templates';
 
 export type EmailRequest = {
@@ -14,7 +14,11 @@ export type EmailRequest = {
   locale: Locale;
   data: Record<string, string>;
   idempotencyKey: string;
+  attachments?: EmailAttachment[];
 };
+
+// Attachments ride in the row's `data` json under this key, so no column is needed.
+const ATTACHMENTS = '__attachments';
 
 const QUEUED = 'email.queued';
 
@@ -34,8 +38,10 @@ export function createNotify(deps: {
       await tx.update(emails).set({ status: 'suppressed' }).where(eq(emails.id, id));
       return;
     }
-    const msg = renderTemplate(row.template as TemplateId, row.locale as Locale, data);
-    await deps.email.send({ to: row.to, ...msg });
+    const { [ATTACHMENTS]: packed, ...vars } = data;
+    const msg = renderTemplate(row.template as TemplateId, row.locale as Locale, vars);
+    const attachments = packed ? (JSON.parse(packed) as EmailAttachment[]) : undefined;
+    await deps.email.send({ to: row.to, ...msg, ...(attachments ? { attachments } : {}) });
     await tx.update(emails).set({ status: 'sent', sentAt: deps.clock.now() }).where(eq(emails.id, id));
   }
 
@@ -50,7 +56,7 @@ export function createNotify(deps: {
           to: e.to,
           template: e.template,
           locale: e.locale,
-          data: e.data,
+          data: e.attachments ? { ...e.data, [ATTACHMENTS]: JSON.stringify(e.attachments) } : e.data,
         })
         .onConflictDoNothing({ target: emails.idempotencyKey })
         .returning({ id: emails.id });

@@ -105,4 +105,13 @@ describe('notify', () => {
     expect(row!.status).toBe('sent');
     expect(JSON.stringify(row!.data)).not.toContain('482913');
   });
+
+  it('delivers attachments to the port without treating them as template data', async () => {
+    const { notify, port, rt } = setup();
+    await rt.start({ worker: true });
+    const attachments = [{ filename: 'a.ics', contentType: 'text/calendar', content: 'BEGIN:VCALENDAR' }];
+    await withTx(t.db, (tx) => notify.enqueueEmail(tx, { ...msg('k-att'), attachments }));
+    await eventually(() => expect(port.sent).toHaveLength(1));
+    expect(port.sent[0]!.attachments).toEqual(attachments);
+  });
 });

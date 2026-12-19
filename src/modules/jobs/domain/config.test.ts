@@ -73,4 +73,12 @@ describe('job config', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(JSON.stringify(r.error.details)).toContain('assessmentWindowDays');
   });
+
+  it('defaults the viva booking window to 7 days and bounds it 1-30', () => {
+    const r = validateJobConfig(valid());
+    expect(r.ok && r.value.vivaBookingWindowDays).toBe(7);
+    expect(validateJobConfig(valid({ vivaBookingWindowDays: 0 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ vivaBookingWindowDays: 31 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ vivaBookingWindowDays: 30 })).ok).toBe(true);
+  });
 });

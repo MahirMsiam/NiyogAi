@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Db } from '@/shared/db/client';
 import type { AccessLevel, Clock, Locale } from '@/shared/kernel';
 import { isStaff, type Role } from '../domain/roles';
@@ -54,6 +54,15 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
     async getEmail(userId: string): Promise<string | null> {
       const [row] = await deps.db.select({ email: user.email }).from(user).where(eq(user.id, userId));
       return row?.email ?? null;
+    },
+    /** Roles of the given users; unknown ids are absent from the map. */
+    async getRoles(ids: string[]): Promise<Map<string, Role>> {
+      if (ids.length === 0) return new Map();
+      const rows = await deps.db
+        .select({ id: user.id, role: user.role })
+        .from(user)
+        .where(inArray(user.id, ids));
+      return new Map(rows.map((r) => [r.id, r.role as Role]));
     },
     /** Records activity for idle tracking (getSessionUser already does this). */
     touchSession: async (headers: Headers) => void (await getSessionUser(headers)),

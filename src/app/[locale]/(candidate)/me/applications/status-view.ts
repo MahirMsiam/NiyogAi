@@ -32,5 +32,8 @@ export const STOPPED: readonly ApplicationStatus[] = [
   'withdrawn',
 ];
 
+/** Statuses where the candidate can open the viva booking page (book, then the one reschedule). */
+export const VIVA_OPEN: readonly ApplicationStatus[] = ['viva_invited', 'viva_scheduled'];
+
 /** Statuses where the candidate can open the online assessment. */
 export const ASSESSMENT_OPEN: readonly ApplicationStatus[] = ['assessment_invited', 'assessment_in_progress'];

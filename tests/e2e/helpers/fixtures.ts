@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Client } from 'pg';
 
 /** Reads .env.local so tests can reach the same local database as `pnpm dev`. */
-function env(key: string): string {
+export function env(key: string): string {
   if (process.env[key]) return process.env[key]!;
   const line = readFileSync('.env.local', 'utf8')
     .split('\n')

@@ -331,7 +331,9 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 | ASM-01..08 | Evaluation | UNIT-ASM-*, INT-ASM-*, E2E-02, EVAL-WRITTEN, EVAL-VOICE, EVAL-CF | Implemented on `feat/assessment` (server, routes, stages 1-2 screens, audio upload, scoring in shadow mode, accommodation). Unit, route-authz and eval-plumbing tests pass; INT-ASM-* NOT VERIFIED (no database here); E2E-02 not run; EVAL-VOICE needs real speakers and EVAL-WRITTEN/EVAL-CF only prove plumbing on the fake provider (D7); the stage 3 voice page is still being finished, so ASM-04 is not complete in the UI |
 | DEC-01..06 | Pipeline | UNIT-PIPE-SM-*, SEC-AUTHZ-*, E2E-03 | Planned |
 | FBK-01..03 | Evaluation | INT-FBK-*, EVAL-FEEDBACK | Implemented (leak-checked bilingual report, template fallback, owner-only read). Leak-check, template and schema unit tests and the route authz test pass; INT-FBK-* NOT VERIFIED (no database here); EVAL-FEEDBACK proves plumbing only |
-| VIV-01..05 | Scheduling | UNIT-VIV-*, INT-VIV-CONC-01, E2E-04 | Planned |
+| VIV-01, 02, 04, 05 | Scheduling | UNIT-VIV-*, scheduling and guarantee integration tests, E2E-04 | Verified on 2026-12-19 (server, API, browser; local Postgres, fake email). INT-VIV-CONC-01 was run with 2 concurrent bookings, not 20. Viva rubric is synthetic and not HR-reviewed |
+| VIV-03 | Scheduling | timers and bookings integration tests | Verified for the queue and the once-only send with a fake email port; a real SMTP send with the `.ics` attachment was NOT VERIFIED. Panel reminders are English only |
+| VIV-06 | Scheduling | none | Not built (P1) |
 | ONB-01..05 | Onboarding | UNIT-ONB-*, INT-ONB-*, E2E-05 | Planned |
 | AST-01..06 | Assistant | UNIT-AST-FILTER-*, INT-AST-*, EVAL-LEAK, EVAL-GROUND | Planned |
 | PRC-01..02 | Assistant | INT-PRC-*, E2E-06 | Planned |
