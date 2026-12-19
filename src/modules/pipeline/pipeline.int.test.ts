@@ -209,6 +209,31 @@ describe('transitions', () => {
   });
 });
 
+describe('applicationsWithStatus and openApplicationIds', () => {
+  const setStatus = (id: string, status: string, at: string) =>
+    t.db.execute(
+      sql`UPDATE pipeline.applications SET status = ${status}, status_changed_at = ${at}::timestamptz WHERE id = ${id}`,
+    );
+
+  it('lists only that status, oldest first, and an empty array when none', async () => {
+    const a = await applied();
+    const b = await applied(karim);
+    await setStatus(a, 'selected', '2026-11-27T12:00:00Z');
+    await setStatus(b, 'selected', '2026-11-27T11:00:00Z');
+    expect((await pipeline.applicationsWithStatus('selected')).map((r) => r.applicationId)).toEqual([b, a]);
+    expect(await pipeline.applicationsWithStatus('offered')).toEqual([]);
+  });
+
+  it("openApplicationIds returns the user's non-terminal applications except the given one", async () => {
+    const a = await applied();
+    await applied(karim);
+    expect(await pipeline.openApplicationIds(rahim.id, a)).toEqual([]);
+    expect(await pipeline.openApplicationIds(rahim.id, '00000000-0000-4000-8000-00000000ffff')).toEqual([a]);
+    await setStatus(a, 'withdrawn', '2026-11-27T12:00:00Z');
+    expect(await pipeline.openApplicationIds(rahim.id, '00000000-0000-4000-8000-00000000ffff')).toEqual([]);
+  });
+});
+
 describe('IAM-03: personal data can be deleted', () => {
   it('deleting candidates keeps their applications and decisions, unlinked', async () => {
     const id = await applied();

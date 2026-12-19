@@ -29,6 +29,7 @@ const TABLE = [
   ['selected', 'send_offer', 'offered', ['system']],
   ['offered', 'accept_offer', 'hired', ['candidate']],
   ['offered', 'decline_offer', 'offer_declined', ['candidate', 'system']],
+  ['offered', 'withdraw_offer', 'selected', ['human'], true],
   // 'declined' and 'lapsed' do not record the stage: the caller must pick the matching event.
   ['declined', 'overturn_screening_decline', 'assessment_invited', ['human'], true],
   ['declined', 'overturn_assessment_decline', 'viva_invited', ['human'], true],

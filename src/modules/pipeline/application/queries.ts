@@ -1,10 +1,10 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, notInArray } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Jobs } from '@/modules/jobs';
 import type { Db, Tx } from '@/shared/db/client';
 import type { Locale } from '@/shared/kernel';
 import { nextStepFor, type NextStep } from '../domain/application';
-import type { ApplicationStatus } from '../domain/status';
+import { TERMINAL_STATUSES, type ApplicationStatus } from '../domain/status';
 import { applications, candidates } from '../infrastructure/schema';
 import { candidateCode } from './staff-queue';
 
@@ -112,6 +112,33 @@ export function applicationQueries(deps: { db: Db; jobs: Pick<Jobs, 'getJobTitle
   }
   return {
     lockStatus,
+    /** Oldest first, IDs only: names come from `identifiedSubject` for the HR views. */
+    async applicationsWithStatus(status: ApplicationStatus) {
+      return deps.db
+        .select({
+          applicationId: applications.id,
+          jobPostingId: applications.jobPostingId,
+          statusChangedAt: applications.statusChangedAt,
+        })
+        .from(applications)
+        .where(eq(applications.status, status))
+        .orderBy(asc(applications.statusChangedAt), asc(applications.id));
+    },
+    /** The user's other non-terminal applications (one person, one hire). */
+    async openApplicationIds(userId: string, exceptApplicationId: string): Promise<string[]> {
+      const rows = await deps.db
+        .select({ id: applications.id })
+        .from(applications)
+        .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+        .where(
+          and(
+            eq(candidates.userId, userId),
+            ne(applications.id, exceptApplicationId),
+            notInArray(applications.status, [...TERMINAL_STATUSES]),
+          ),
+        );
+      return rows.map((r) => r.id);
+    },
     /** null for a missing or malformed ID. Does not check ownership: compare `userId`. */
     async getForAssessment(applicationId: string): Promise<AssessmentSubject | null> {
       if (!isUuid(applicationId)) return null;
