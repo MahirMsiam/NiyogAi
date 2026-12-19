@@ -10,9 +10,10 @@ import { startTestDb, type TestDb } from '../tests/helpers/db';
 import { runSeed } from './index';
 
 let t: TestDb;
+let migrator: ReturnType<typeof createPool>;
 const key = Buffer.alloc(32, 7).toString('base64');
 const opts = () => ({
-  db: createDb(createPool(t.migratorUrl, 2)),
+  db: createDb(migrator),
   appEnv: 'test',
   candidates: 24,
   seed: 42,
@@ -37,8 +38,12 @@ async function snapshot() {
 
 beforeAll(async () => {
   t = await startTestDb();
+  migrator = createPool(t.migratorUrl, 2);
 });
-afterAll(async () => t?.stop());
+afterAll(async () => {
+  await migrator?.end();
+  await t?.stop();
+});
 
 describe('seed', () => {
   it('seeding twice with seed 42 gives identical candidate names and scores', async () => {
