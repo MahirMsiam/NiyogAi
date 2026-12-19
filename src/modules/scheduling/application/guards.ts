@@ -45,10 +45,13 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
     if (!b.ok) return b;
     const { slot, isHr, actorId, bookingId } = b.value;
     if (!isHr && actorId !== slot.chairUserId) return refuse('Only the chair or HR records the outcome', 'not_chair_or_hr');
-    const sheets = await tx.select({ id: panelScores.id }).from(panelScores).where(eq(panelScores.bookingId, bookingId));
-    if (sheets.length !== slot.panelUserIds.length)
+    const sheets = await tx.select({ memberId: panelScores.memberId }).from(panelScores).where(eq(panelScores.bookingId, bookingId));
+    // Membership, not a count: a sheet from a member since removed must not stand in for a missing one.
+    const done = new Set(sheets.map((s) => s.memberId));
+    const submitted = slot.panelUserIds.filter((id) => done.has(id)).length;
+    if (submitted !== slot.panelUserIds.length)
       return err(
-        new DomainError('conflict', `${sheets.length} of ${slot.panelUserIds.length} panel members have submitted`, {
+        new DomainError('conflict', `${submitted} of ${slot.panelUserIds.length} panel members have submitted`, {
           reason: 'sheets_missing',
         }),
       );

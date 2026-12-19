@@ -206,6 +206,16 @@ describe('G2: every sheet is in first', () => {
     await untouched();
   });
 
+  it('counts only current members: a sheet from a removed member cannot stand in for a missing one (H1)', async () => {
+    await t.db.insert(panelScores).values(sheetRow(CHAIR.id, 1));
+    await t.db.insert(panelScores).values(sheetRow(B.id, 2));
+    await t.db.insert(panelScores).values(sheetRow(OUTSIDER.id, 3)); // removed after submitting; C has none
+    expect(code(await record(HR))).toBe('conflict');
+    const r = await scoring.read(HR, bookingId);
+    expect(r).toMatchObject({ ok: true, value: { others: null, submittedCount: 2, panelSize: 3 } });
+    await untouched();
+  });
+
   it('refuses with no sheets at all, even for the chair', async () => {
     expect(code(await record(CHAIR, 'not_selected'))).toBe('conflict');
     await untouched();

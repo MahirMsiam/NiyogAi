@@ -65,7 +65,8 @@ export function createScoring(deps: Deps) {
       const status = await deps.lockStatus(tx, peek.applicationId);
       const [b] = await tx.select().from(bookings).where(eq(bookings.id, i.bookingId)).for('update');
       if (!b) return notFound();
-      const [slot] = await tx.select().from(vivaSlots).where(eq(vivaSlots.id, b.slotId));
+      // FOR SHARE: removeMember locks the slot row, so membership cannot change until we commit.
+      const [slot] = await tx.select().from(vivaSlots).where(eq(vivaSlots.id, b.slotId)).for('share');
       if (!slot || !slot.panelUserIds.includes(user.id)) return notFound();
       if (b.status !== 'active' || status !== 'viva_scheduled')
         return err(new DomainError('conflict', 'This viva is no longer open for scoring'));
@@ -110,9 +111,11 @@ export function createScoring(deps: Deps) {
     const own = sheets.find((s) => s.memberId === user.id) ?? null;
     const panelSize = slot.panelUserIds.length;
     const others = sheets.filter((s) => s.memberId !== user.id);
+    // Only current members count: a sheet from a member since removed is not a sheet "in".
+    const submittedCount = sheets.filter((s) => slot.panelUserIds.includes(s.memberId)).length;
     // Blind until the reader has scored, or (HR) until every sheet is in or the viva is completed.
-    const visible = isPanel ? own !== null : sheets.length === panelSize || b.status === 'completed';
-    return ok({ own, others: visible ? others : null, submittedCount: sheets.length, panelSize });
+    const visible = isPanel ? own !== null : submittedCount === panelSize || b.status === 'completed';
+    return ok({ own, others: visible ? others : null, submittedCount, panelSize });
   }
 
   return { submit, read };

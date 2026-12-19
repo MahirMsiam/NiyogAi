@@ -8,6 +8,7 @@ import { applications } from '@/modules/pipeline/infrastructure/schema';
 import { lockStatus } from '@/modules/pipeline/application/queries';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createScoring, type Scoring } from './application/scoring';
+import { createSlots } from './application/slots';
 import { bookings, vivaSlots } from './infrastructure/schema';
 
 let t: TestDb;
@@ -110,6 +111,26 @@ describe('INT-VIVA-SCORING', () => {
     await expect(app.query(`UPDATE scheduling.panel_scores SET recommendation='hold'`)).rejects.toMatchObject({ code: '42501' });
     await expect(app.query(`DELETE FROM scheduling.panel_scores`)).rejects.toMatchObject({ code: '42501' });
     await app.end();
+  });
+
+  it('removeMember racing the member own submit never leaves a sheet from a removed member (H1)', async () => {
+    const audit = createAuditWriter(clock);
+    const slots = createSlots({ db: t.db, clock, audit, identity: { getRoles: async () => new Map([[HR.id, 'hr_recruiter']]) } as never });
+    const [slotRow] = await t.db.select({ id: vivaSlots.id }).from(vivaSlots);
+    for (let i = 0; i < 6; i++) {
+      const c = new Client({ connectionString: t.migratorUrl });
+      await c.connect();
+      await c.query(`TRUNCATE scheduling.panel_scores; UPDATE scheduling.viva_slots SET panel_user_ids = ARRAY['${A.id}','${B.id}','${C.id}']::uuid[]`);
+      await c.end();
+      const [rm, sub] = await Promise.all([
+        slots.removeMember(HR, { slotId: slotRow!.id, memberId: C.id }),
+        scoring.submit(C, sheet(bookingId)),
+      ]);
+      const [row] = (await t.db.execute(sql`SELECT panel_user_ids FROM scheduling.viva_slots`)).rows as { panel_user_ids: string[] }[];
+      const n = (await t.db.execute(sql`SELECT 1 FROM scheduling.panel_scores WHERE member_id = ${C.id}`)).rows.length;
+      expect(rm.ok && sub.ok).toBe(false);
+      expect(rm.ok ? n === 0 : row!.panel_user_ids.includes(C.id)).toBe(true);
+    }
   });
 
   it('a member sees others only after submitting; HR only when every sheet is in', async () => {
