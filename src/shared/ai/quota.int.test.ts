@@ -45,7 +45,7 @@ describe('quota', () => {
     const p = provider('stt', { dailyAudioSecondsLimit: 400 });
     const r = await reserve(t.db, p, 'evaluation', 0, now, 120);
     await commit(t.db, r!, 0, 30);
-    expect(await reserve(t.db, p, 'evaluation', 0, now, 120)).not.toBeNull();
+    // 60% of 400 is 240: 30 used + 120 fits (150), another 120 would reach 270.
     expect(await reserve(t.db, p, 'evaluation', 0, now, 120)).not.toBeNull();
     expect(await reserve(t.db, p, 'evaluation', 0, now, 120)).toBeNull();
   });

@@ -44,6 +44,8 @@ export function nextReset(p: ProviderConfig, now: Date): Date {
  * Takes one request and `estTokens` from the class's share of the provider's day, in one statement
  * so that concurrent workers cannot overshoot. Returns null when the share is used up.
  */
+const INT_MAX = 2_147_483_647;
+
 export async function reserve(
   db: Db,
   p: ProviderConfig,
@@ -55,7 +57,8 @@ export async function reserve(
   const maxRequests = Math.floor(p.dailyRequestLimit * BUDGET_SHARES[budgetClass]);
   const maxTokens = Math.floor(p.dailyTokenLimit * BUDGET_SHARES[budgetClass]);
   const maxAudio = Math.floor(
-    (p.dailyAudioSecondsLimit ?? Number.MAX_SAFE_INTEGER) * BUDGET_SHARES[budgetClass],
+    // Capped at the column's integer range: the bound is a query parameter.
+    Math.min(p.dailyAudioSecondsLimit ?? INT_MAX, INT_MAX) * BUDGET_SHARES[budgetClass],
   );
   // The upsert's condition only guards an existing row.
   if (maxRequests < 1 || estTokens > maxTokens || estAudioSeconds > maxAudio) return null;
