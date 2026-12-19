@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { overlaps } from './slot';
+import { canReschedule, overlaps } from './slot';
 
 const r = (s: string, e: string) => ({
   startsAt: new Date(`2026-12-20T${s}Z`),
@@ -18,5 +18,18 @@ describe('overlaps', () => {
   });
   it('is false for disjoint ranges', () => {
     expect(overlaps(r('08:00', '09:00'), r('10:00', '11:00'))).toBe(false);
+  });
+});
+
+describe('canReschedule', () => {
+  const start = new Date('2026-12-21T10:00:00.000Z');
+  const at = (ms: number) => new Date(start.getTime() - ms);
+  const DAY = 24 * 60 * 60 * 1000;
+  it('allows exactly 24 hours ahead and refuses 1 ms later', () => {
+    expect(canReschedule(at(DAY), start, 0)).toBe(true);
+    expect(canReschedule(at(DAY - 1), start, 0)).toBe(false);
+  });
+  it('allows only one reschedule', () => {
+    expect(canReschedule(at(3 * DAY), start, 1)).toBe(false);
   });
 });

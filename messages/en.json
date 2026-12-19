@@ -48,6 +48,14 @@
     "feedback_ready": {
       "subject": "Your feedback is ready: {jobTitle}",
       "body": "We could not take your application for {jobTitle} further this time.\nWe wrote feedback for you, with steps you can take to prepare for next time.\nRead it in your portal: {portalUrl}"
+    },
+    "viva_booked": {
+      "subject": "Your viva is booked: {jobTitle}",
+      "body": "Your viva for {jobTitle} is booked.\nWhen: {startsAt}\nWhere: {location}, room {room}\nYou can move it once, at least 24 hours before it starts."
+    },
+    "viva_rescheduled": {
+      "subject": "Your viva has moved: {jobTitle}",
+      "body": "Your viva for {jobTitle} has a new time.\nWhen: {startsAt}\nWhere: {location}, room {room}\nThis was your one change."
     }
   },
   "common": {
