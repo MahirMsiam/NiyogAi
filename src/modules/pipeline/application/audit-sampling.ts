@@ -10,6 +10,7 @@ import { applications, auditSamples, decisions } from '../infrastructure/schema'
 import { lockStatus } from './queries';
 import { candidateCode, isUuid, type ScreeningReader } from './staff-queue';
 import { transitionInTx } from './transition';
+import { NO_GUARDS } from './guards';
 
 export type AuditStage = 'screening' | 'assessment';
 /** Called inside the review transaction with every reviewed sample of the job and stage. */
@@ -262,7 +263,7 @@ export function createAuditSampling(deps: Deps) {
           samples: reviewed.map((x) => ({ agree: x.agree === true, reviewedAt: x.reviewedAt! })),
         });
         if (reinstated) {
-          const r = await transitionInTx(deps, tx, {
+          const r = await transitionInTx({ ...deps, guards: NO_GUARDS }, tx, {
             applicationId: s.applicationId,
             event: s.stage === 'screening' ? 'overturn_screening_decline' : 'overturn_assessment_decline',
             actor,

@@ -1,18 +1,23 @@
 import type { Jobs } from '@/modules/jobs';
 import { applyToJob, reuploadCv, type ApplyDeps } from './application/apply';
 import { applicationQueries } from './application/queries';
+import { createGuardRegistry } from './application/guards';
 import { transition, transitionInTx, type TransitionCommand } from './application/transition';
 import type { Tx } from '@/shared/db/client';
 
 export function createPipeline(
   deps: Omit<ApplyDeps, 'jobs'> & { jobs: Pick<Jobs, 'getJobForApplication' | 'getJobTitles' | 'lockRules'> },
 ) {
+  const guards = createGuardRegistry();
+  const full = { ...deps, guards };
   return {
     apply: applyToJob(deps),
     reuploadCv: reuploadCv(deps),
-    transition: transition(deps),
+    transition: transition(full),
     /** For another module's transaction; see `transitionInTx` for the ordering rules. */
-    transitionInTx: (tx: Tx, cmd: TransitionCommand) => transitionInTx(deps, tx, cmd),
+    transitionInTx: (tx: Tx, cmd: TransitionCommand) => transitionInTx(full, tx, cmd),
+    /** Other modules register the checks the viva decisions need; none registered means refused. */
+    guards,
     ...applicationQueries(deps),
   };
 }
@@ -21,6 +26,7 @@ export type Pipeline = ReturnType<typeof createPipeline>;
 export { MAX_CV_BYTES } from './application/cv';
 export { applicationForm, CONSENT_VERSIONS, DISTRICTS, type ApplicationForm } from './application/form';
 export type { AssessmentSubject, MyApplication, ScreeningSubject } from './application/queries';
+export type { GuardRegistry, TransitionGuard } from './application/guards';
 export type { TransitionCommand } from './application/transition';
 export type { NextStep } from './domain/application';
 export type { ApplicationStatus } from './domain/status';

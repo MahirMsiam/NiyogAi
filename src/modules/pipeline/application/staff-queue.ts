@@ -10,6 +10,7 @@ import type { EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, type Band, type Clock, type Locale, type Result } from '@/shared/kernel';
 import { applications, candidates } from '../infrastructure/schema';
 import { transitionInTx } from './transition';
+import { NO_GUARDS } from './guards';
 
 export type QueueReason =
   'borderline' | 'ai_unavailable' | 'shadow_mode' | 'text_deadline' | 'decline_paused';
@@ -301,7 +302,7 @@ export function staffQueue(deps: Deps) {
             idempotencyKey: `review_${cmd.outcome}:${cmd.applicationId}`,
           });
         }
-        const r = await transitionInTx(deps, tx, {
+        const r = await transitionInTx({ ...deps, guards: NO_GUARDS }, tx, {
           applicationId: cmd.applicationId,
           event: afterAssessment
             ? cmd.outcome === 'advance'

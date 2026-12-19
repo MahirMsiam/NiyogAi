@@ -13,6 +13,7 @@ import { checkCv, type CvUpload } from './cv';
 import { applicationForm } from './form';
 import { ownedApplication } from './queries';
 import { transitionInTx, type TransitionResult } from './transition';
+import { NO_GUARDS } from './guards';
 
 export type Applicant = Pick<SessionUser, 'id' | 'email' | 'role'>;
 
@@ -151,6 +152,10 @@ export const reuploadCv =
       });
       await tx.update(applications).set({ cvFileId: fileId }).where(eq(applications.id, cmd.applicationId));
       if (app.cvFileId) await deps.files.delete(tx, app.cvFileId);
-      return transitionInTx(deps, tx, { applicationId: cmd.applicationId, event: 'cv_reuploaded', actor });
+      return transitionInTx({ ...deps, guards: NO_GUARDS }, tx, {
+        applicationId: cmd.applicationId,
+        event: 'cv_reuploaded',
+        actor,
+      });
     });
   };

@@ -4,8 +4,10 @@ import { withTx, type Db, type Tx } from '@/shared/db/client';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, type Actor, type Band, type Clock, type Result } from '@/shared/kernel';
 import type { ApplicationStatus } from '../domain/status';
+import { isGuardedEvent } from '../domain/guards';
 import { decideTransition, findTransition, type TransitionEvent } from '../domain/transitions';
 import { applications, decisions } from '../infrastructure/schema';
+import type { GuardRegistry } from './guards';
 
 export type TransitionCommand = {
   applicationId: string;
@@ -21,7 +23,7 @@ export type TransitionCommand = {
 };
 
 export type TransitionResult = Result<{ status: ApplicationStatus; version: number }>;
-type Deps = { db: Db; audit: AuditWriter; publisher: EventPublisher; clock: Clock };
+type Deps = { db: Db; audit: AuditWriter; publisher: EventPublisher; clock: Clock; guards: GuardRegistry };
 
 /**
  * The only way an application changes status. Runs on the caller's transaction and appends the
@@ -42,6 +44,16 @@ export async function transitionInTx(deps: Deps, tx: Tx, cmd: TransitionCommand)
   const reason = cmd.reason?.trim();
   if (findTransition(app.status, cmd.event)!.requiresReason && (reason?.length ?? 0) < 10)
     return err(new DomainError('validation_failed', 'Give a reason of at least 10 characters'));
+
+  if (isGuardedEvent(cmd.event)) {
+    const guard = deps.guards.get(cmd.event);
+    if (!guard)
+      return err(
+        new DomainError('forbidden', 'No guard is registered for this decision', { reason: 'guard_missing' }),
+      );
+    const allowed = await guard(tx, { applicationId: cmd.applicationId, event: cmd.event, actor: cmd.actor });
+    if (!allowed.ok) return allowed;
+  }
 
   const version = app.version + 1;
   const now = deps.clock.now();
