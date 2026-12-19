@@ -1,4 +1,5 @@
 import { getContainer } from '@/container';
+import { scopedKey } from '@/shared/http/idempotency';
 import { MAX_AUDIO_BYTES } from '@/modules/evaluation';
 import { requireUser } from '@/modules/identity';
 import { guard, route } from '@/shared/http/handler';
@@ -29,6 +30,6 @@ export function PUT(
       },
     });
     // The same key replays the first answer instead of storing a second file.
-    return c.idempotent(request.headers.get('idempotency-key'), user.value.id, () => put(request));
+    return c.idempotent(scopedKey(request), user.value.id, () => put(request));
   });
 }

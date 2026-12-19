@@ -54,7 +54,8 @@ const schema = z
           : undefined,
       ),
     SENTRY_DSN: optionalString,
-    RETENTION_DAYS: z.coerce.number().int().positive().default(180),
+    /** Reverse proxies in front of the app: the client IP is that many entries from the end of x-forwarded-for. */
+    TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).optional(),
     MAINTENANCE: bool,
     MAINTENANCE_NOTICE: optionalString,
     AUDIT_ANCHOR_EMAIL: z.email(),
@@ -67,7 +68,22 @@ const schema = z
   .refine((c) => c.AUTH_RATE_LIMIT_PER_MIN === 20 || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
     path: ['AUTH_RATE_LIMIT_PER_MIN'],
     message: 'may only differ from 20 when APP_ENV is dev or test',
-  });
+  })
+  .refine((c) => c.TRUSTED_PROXY_HOPS !== undefined || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
+    path: ['TRUSTED_PROXY_HOPS'],
+    message: 'is required outside dev and test: the sign-in rate limit keys on the client IP',
+  })
+  // The repo's sample passwords must never reach a deployed database.
+  .refine(
+    (c) =>
+      c.APP_ENV === 'dev' ||
+      c.APP_ENV === 'test' ||
+      !/_dev@/.test(`${c.DATABASE_URL} ${c.DATABASE_MIGRATOR_URL}`),
+    {
+      path: ['DATABASE_URL'],
+      message: 'uses a development password; only allowed when APP_ENV is dev or test',
+    },
+  );
 
 export type Config = Readonly<z.infer<typeof schema>>;
 

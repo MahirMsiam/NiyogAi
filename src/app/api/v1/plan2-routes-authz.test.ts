@@ -74,7 +74,7 @@ const p = (o: Record<string, string>) => ({ params: Promise.resolve(o) }) as nev
 const audio = () => {
   const fd = new FormData();
   fd.append('audio', new Blob([new Uint8Array([1, 2, 3])]), 'a.webm');
-  return { method: 'PUT', body: fd };
+  return { method: 'PUT', body: fd, headers: { 'content-length': '200' } };
 };
 
 const candidateRoutes: [string, () => Promise<Response>][] = [

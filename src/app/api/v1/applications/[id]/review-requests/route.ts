@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { scopedKey } from '@/shared/http/idempotency';
 import { getContainer } from '@/container';
 import { requireUser } from '@/modules/identity';
 import { guard, route } from '@/shared/http/handler';
@@ -22,6 +23,6 @@ export function POST(request: Request, ctx: RouteContext<'/api/v1/applications/[
       status: 200,
       handler: (input) => c.reviewRequests.create(user.value, id, input.message),
     });
-    return c.idempotent(request.headers.get('idempotency-key'), user.value.id, () => create(request));
+    return c.idempotent(scopedKey(request), user.value.id, () => create(request));
   });
 }

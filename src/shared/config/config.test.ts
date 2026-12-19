@@ -19,7 +19,6 @@ describe('parseConfig', () => {
   it('parses a complete dev env', () => {
     const c = parseConfig(validEnv);
     expect(c.ROLE).toBe('all');
-    expect(c.RETENTION_DAYS).toBe(180);
     expect(c.SMTP_PORT).toBe(1025);
     expect(c.MAINTENANCE).toBe(false);
   });
@@ -29,6 +28,21 @@ describe('parseConfig', () => {
     expect(parseConfig({ ...validEnv, AUTH_RATE_LIMIT_PER_MIN: '1000' }).AUTH_RATE_LIMIT_PER_MIN).toBe(1000);
     expect(() => parseConfig({ ...validEnv, APP_ENV: 'demo', AUTH_RATE_LIMIT_PER_MIN: '1000' })).toThrow(
       /AUTH_RATE_LIMIT_PER_MIN/,
+    );
+  });
+
+  it('requires TRUSTED_PROXY_HOPS and a non-dev database password outside dev and test', () => {
+    expect(() => parseConfig({ ...validEnv, APP_ENV: 'staging' })).toThrow(/TRUSTED_PROXY_HOPS/);
+    expect(() =>
+      parseConfig({
+        ...validEnv,
+        APP_ENV: 'staging',
+        TRUSTED_PROXY_HOPS: '1',
+        DATABASE_URL: 'postgres://niyog_app:niyog_app_dev@db:5432/niyog',
+      }),
+    ).toThrow(/development password/);
+    expect(parseConfig({ ...validEnv, APP_ENV: 'staging', TRUSTED_PROXY_HOPS: '2' }).TRUSTED_PROXY_HOPS).toBe(
+      2,
     );
   });
 

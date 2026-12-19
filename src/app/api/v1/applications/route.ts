@@ -1,4 +1,5 @@
 import { getContainer } from '@/container';
+import { scopedKey } from '@/shared/http/idempotency';
 import { requireRole, requireUser } from '@/modules/identity';
 import { MAX_CV_BYTES } from '@/modules/pipeline';
 import { guard, route } from '@/shared/http/handler';
@@ -42,7 +43,7 @@ export function POST(request: Request) {
         });
       },
     });
-    return c.idempotent(request.headers.get('idempotency-key'), user.value.id, () => submit(request));
+    return c.idempotent(scopedKey(request), user.value.id, () => submit(request));
   });
 }
 
