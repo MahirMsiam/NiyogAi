@@ -61,8 +61,11 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
   const noShow: TransitionGuard = async (tx, ctx) => {
     const b = await base(tx, ctx);
     if (!b.ok) return b;
-    const { slot, isHr, actorId } = b.value;
+    const { slot, isHr, actorId, bookingId } = b.value;
     if (!isHr && !slot.panelUserIds.includes(actorId)) return refuse('Only the panel or HR records a no-show', 'not_panel_or_hr');
+    // A sheet means the viva took place; from then on the chair decides.
+    const [sheet] = await tx.select({ id: panelScores.id }).from(panelScores).where(eq(panelScores.bookingId, bookingId)).limit(1);
+    if (sheet) return err(new DomainError('conflict', 'The viva took place; a score sheet exists', { reason: 'sheets_exist' }));
     if (deps.clock.now() < slot.startsAt)
       return err(new DomainError('conflict', 'The viva has not started yet', { reason: 'before_start' }));
     return ok(undefined);

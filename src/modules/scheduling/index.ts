@@ -41,7 +41,7 @@ export function createScheduling(deps: Deps) {
     bookings: createBookings(bookingDeps),
     scoring,
     outcome: createOutcome({ db, clock, audit, pipeline }),
-    views: createViews({ db, pipeline, assessmentSummaries: deps.assessmentSummaries, scoring }),
+    views: createViews({ db, clock, pipeline, assessmentSummaries: deps.assessmentSummaries, scoring }),
     register(runtime: JobsRuntime): void {
       registerBookingHandlers(runtime, bookingDeps);
       registerTimers(runtime, {

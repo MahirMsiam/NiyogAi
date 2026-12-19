@@ -70,6 +70,7 @@ beforeAll(async () => {
   const pipeline = createPipeline({ db: t.db } as never);
   views = createViews({
     db: t.db,
+    clock,
     pipeline,
     assessmentSummaries: createAssessmentSummaries(t.db),
     scoring: { read: async () => ({ ok: true, value: { own: null, others: null, submittedCount: 0, panelSize: 1 } }) },
@@ -99,6 +100,20 @@ describe('INT-VIVA-VIEWS', () => {
     expect(await views.brief(OTHER, bookingId)).toMatchObject({ ok: false, error: { code: 'not_found' } });
     expect(await views.myVivas(OTHER)).toMatchObject({ ok: true, value: [] });
     expect(await views.brief(A, 'not-a-uuid')).toMatchObject({ ok: false, error: { code: 'not_found' } });
+  });
+
+  it('a panel member of a replaced booking loses identity and the listing; HR keeps the history (M1)', async () => {
+    await seed('viva_scheduled');
+    const oldId = bookingId;
+    await t.db.update(bookings).set({ status: 'cancelled', closedAt: clock.now() });
+    const [s2] = await t.db
+      .insert(vivaSlots)
+      .values({ jobPostingId: JOB, startsAt: new Date('2026-12-22T10:00:00Z'), endsAt: new Date('2026-12-22T11:00:00Z'), location: 'HQ', room: 'R2', panelUserIds: [OTHER.id], chairUserId: OTHER.id, createdBy: HR.id })
+      .returning({ id: vivaSlots.id });
+    await t.db.insert(bookings).values({ slotId: s2!.id, applicationId });
+    expect(await views.brief(A, oldId)).toMatchObject({ ok: false, error: { code: 'not_found' } });
+    expect(await views.myVivas(A)).toMatchObject({ ok: true, value: [] });
+    expect((await views.brief(HR, oldId)).ok).toBe(true);
   });
 
   it('shows no identity before viva_scheduled', async () => {

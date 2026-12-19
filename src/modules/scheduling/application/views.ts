@@ -9,7 +9,7 @@ import {
   type Pipeline,
 } from '@/modules/pipeline';
 import type { Db } from '@/shared/db/client';
-import { DomainError, err, ok, type Result } from '@/shared/kernel';
+import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import { canReschedule } from '../domain/slot';
 import { bookings, vivaSlots } from '../infrastructure/schema';
 import type { ScoreRead, Scoring } from './scoring';
@@ -21,6 +21,7 @@ export type AssessmentSummary = NonNullable<
 
 type Deps = {
   db: Db;
+  clock: Clock;
   pipeline: Pick<Pipeline, 'getForAssessment' | 'identifiedSubject' | 'getApplicationForUser'>;
   assessmentSummaries: ReturnType<typeof createAssessmentSummaries>;
   scoring: Pick<Scoring, 'read'>;
@@ -61,6 +62,8 @@ const IDENTITY_STATUSES: readonly ApplicationStatus[] = [
   'hired',
   'offer_declined',
 ];
+/** Panel members see only the booking that stands; a cancelled or no-show one is HR history. */
+const PANEL_VISIBLE = ['active', 'completed'];
 const notFound = () => err(new DomainError('not_found', 'Viva not found'));
 
 export function createViews(deps: Deps) {
@@ -87,7 +90,9 @@ export function createViews(deps: Deps) {
       .from(bookings)
       .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
       .orderBy(desc(vivaSlots.startsAt));
-    const mine = rows.filter((r) => user.role !== 'panel' || r.s.panelUserIds.includes(user.id));
+    const mine = rows.filter(
+      (r) => user.role !== 'panel' || (r.s.panelUserIds.includes(user.id) && PANEL_VISIBLE.includes(r.b.status)),
+    );
     const items: VivaListItem[] = [];
     for (const r of mine)
       items.push({
@@ -110,7 +115,8 @@ export function createViews(deps: Deps) {
       .innerJoin(vivaSlots, eq(vivaSlots.id, bookings.slotId))
       .where(eq(bookings.id, bookingId));
     if (!row) return notFound();
-    if (user.role === 'panel' && !row.s.panelUserIds.includes(user.id)) return notFound();
+    if (user.role === 'panel' && !(row.s.panelUserIds.includes(user.id) && PANEL_VISIBLE.includes(row.b.status)))
+      return notFound();
     const app = await deps.pipeline.getForAssessment(row.b.applicationId);
     if (!app || !IDENTITY_STATUSES.includes(app.status)) return notFound();
     const who = await deps.pipeline.identifiedSubject(row.b.applicationId);
@@ -148,7 +154,7 @@ export function createViews(deps: Deps) {
         ? {
             id: row.b.id,
             slot: { ...toSlot(row.s), panelUserIds: [], chairUserId: '' },
-            canReschedule: canReschedule(new Date(), row.s.startsAt, row.b.rescheduleCount),
+            canReschedule: canReschedule(deps.clock.now(), row.s.startsAt, row.b.rescheduleCount),
           }
         : null,
     });

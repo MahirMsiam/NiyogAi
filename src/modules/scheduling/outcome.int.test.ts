@@ -295,6 +295,13 @@ describe('no-show and reopen (D5)', () => {
     expect(await q(`SELECT status FROM scheduling.bookings`)).toEqual([{ status: 'no_show' }]);
   });
 
+  it('refuses a no-show once any sheet exists: the viva took place (M2)', async () => {
+    await t.db.insert(panelScores).values(sheetRow(CHAIR.id, 3));
+    expect(code(await outcome.recordNoShow(B, bookingId))).toBe('conflict');
+    expect(code(await outcome.recordNoShow(HR, bookingId))).toBe('conflict');
+    await untouched();
+  });
+
   it('refuses non-panel, outsider, candidate and sys_admin', async () => {
     for (const u of [OUTSIDER, CAND, SYS]) expect(code(await outcome.recordNoShow(u, bookingId))).toBe('forbidden');
     expect(await status()).toBe('viva_scheduled');
