@@ -194,6 +194,23 @@ describe('book', () => {
     const loser = (await status(a1)) === 'viva_scheduled' ? a2 : a1;
     expect(await status(loser)).toBe('viva_invited');
   });
+  it('a slot deleted after the check is a conflict and leaves nothing behind (L3)', async () => {
+    const a = await app(RAHIM);
+    const s = await slot(days(3));
+    const hold = new Client({ connectionString: t.migratorUrl });
+    await hold.connect();
+    await hold.query('BEGIN');
+    await hold.query(`SELECT 1 FROM scheduling.viva_slots WHERE id = '${s}' FOR UPDATE`);
+    // The booking reads the slot, then its insert waits on our row lock; deleting the slot makes the FK fail.
+    const pending = svc.book(RAHIM, { applicationId: a, slotId: s });
+    await new Promise((r) => setTimeout(r, 1500));
+    await hold.query(`DELETE FROM scheduling.viva_slots WHERE id = '${s}'`);
+    await hold.query('COMMIT');
+    await hold.end();
+    expect(code(await pending)).toBe('conflict');
+    expect(await rows()).toHaveLength(0);
+    expect(await status(a)).toBe('viva_invited');
+  });
   it('refuses a second booking when already viva_scheduled', async () => {
     const a = await app(RAHIM);
     await svc.book(RAHIM, { applicationId: a, slotId: await slot(days(3)) });

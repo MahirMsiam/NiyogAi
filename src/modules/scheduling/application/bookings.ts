@@ -61,6 +61,9 @@ export function createBookings(deps: Deps) {
       return await withTx(deps.db, fn);
     } catch (e) {
       if (e instanceof Undo) return err(e.error);
+      // The slot was deleted after we read it; the rollback already undid every write.
+      const pg = e as { code?: string; cause?: { code?: string } };
+      if ((pg.code ?? pg.cause?.code) === '23503') return err(new DomainError('conflict', 'That slot is no longer available'));
       throw e;
     }
   };
