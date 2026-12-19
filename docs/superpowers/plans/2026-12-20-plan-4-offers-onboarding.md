@@ -2,6 +2,8 @@
 
 **Status (2026-12-20):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `origin/main` at `0b0a204`; no command in this plan has been run. Execution waits for the owner's review of the design doc and this plan. **Owner answers needed first: D11 (a person with two offers) and D12 (hold the no-show notice for HR); this plan builds the proposed defaults.**
 
+**Status of Part B (2026-12-20):** B1-B4 implemented on branch `feat/plan-4-viva-feedback`. Verified by running: `pnpm test` (52 files, 477 tests), `pnpm test:int` (33 files, 352 tests, includes the B2 handler, B3 route and seed tests), `pnpm lint`, `pnpm typecheck`, `pnpm depcruise`, `pnpm format:check`, `pnpm build`. NOT VERIFIED: `tests/e2e/viva-feedback.spec.ts` (written, never run: needs the compose stack and `pnpm seed`), axe results in `en` and `bn`, the email arriving in Mailpit, and `viva-flow.spec.ts` against the seed change. Bangla text is synthetic, not HR-reviewed. Part A is not covered by this line.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** After the viva, HR drafts an offer, a second admin approves it, the candidate accepts by typing their name, and an employee record exists; candidates who end `not_selected` or `lapsed` get an honest report built only from the panel's averaged ratings, released by a person. Tests try to break guarantees O1–O5 and F1.
