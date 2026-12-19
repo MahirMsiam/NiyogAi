@@ -94,7 +94,7 @@ export const vivaFeedback = scheduling.table(
     // A lapsed notice waits for HR only after a no-show (D8, D12).
     check(
       'viva_feedback_draft_kind',
-      sql`${t.kind} = 'not_selected' OR ${t.status} = 'released' OR ${t.report}->>'step' = 'viva_attendance'`,
+      sql`${t.kind} = 'not_selected' OR ${t.status} = 'released' OR coalesce(${t.report}->>'step', '') = 'viva_attendance'`,
     ),
   ],
 );

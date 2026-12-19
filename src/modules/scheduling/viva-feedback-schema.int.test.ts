@@ -45,6 +45,16 @@ describe('viva_feedback schema', () => {
     await insert(U(3), 'lapsed', 'draft', 'viva_attendance', null);
   });
 
+  it('rejects a lapsed draft that carries no step', async () => {
+    await expect(
+      app.query(
+        `INSERT INTO scheduling.viva_feedback (application_id, kind, status, report)
+         VALUES ($1, 'lapsed', 'draft', jsonb_build_object('kind', 'lapsed'::text))`,
+        [U(4)],
+      ),
+    ).rejects.toMatchObject({ code: '23514' });
+  });
+
   it('lets the app role release a draft', async () => {
     const r = await app.query(
       `UPDATE scheduling.viva_feedback SET status = 'released', released_at = now(), released_by = $2
