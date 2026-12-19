@@ -140,6 +140,20 @@
       "when": 1797618605814,
       "tag": "0019_pipeline_audit_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797618805064,
+      "tag": "0020_revoke_evidence_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797660402056,
+      "tag": "0021_decision_and_sample_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -77,6 +77,8 @@ export const decisions = pipeline.table(
   },
   (t) => [
     index().on(t.applicationId),
+    // The daily audit draw scans by day.
+    index().on(t.decidedAt),
     // Only a person can record a final selection outcome (03 §F).
     check(
       'decisions_human_final',
@@ -131,6 +133,10 @@ export const auditSamples = pipeline.table(
   },
   (t) => [
     index().on(t.jobPostingId, t.stage, t.reviewedAt),
+    // The pending-sample list.
+    index()
+      .on(t.drawnAt, t.id)
+      .where(sql`${t.reviewedAt} IS NULL`),
     check(
       'audit_samples_review_complete',
       sql`(${t.reviewedAt} IS NULL) = (${t.reviewedBy} IS NULL) AND (${t.reviewedAt} IS NULL) = (${t.agree} IS NULL)`,
