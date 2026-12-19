@@ -5,6 +5,7 @@ import { createAssessmentSummaries } from '@/modules/evaluation';
 import { createPipeline } from '@/modules/pipeline';
 import { applications, candidates } from '@/modules/pipeline/infrastructure/schema';
 import { createScheduling } from '@/modules/scheduling';
+import { vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
 import { fixedClock } from '@/shared/kernel';
@@ -133,6 +134,11 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
         slotId: slotIds.get(job.id)![0]!,
       });
       if (!b.ok) throw new Error(`Seeding a viva booking failed: ${b.error.message}`);
+      // A sheet needs a started viva, so move the booked slot to just before `now` (booking needs it ahead).
+      await db
+        .update(vivaSlots)
+        .set({ startsAt: new Date(now.getTime() - 2 * HOUR), endsAt: new Date(now.getTime() - HOUR) })
+        .where(eq(vivaSlots.id, b.value.slotId));
       const s = await scheduling.scoring.submit(p1, {
         bookingId: b.value.id,
         ratings: { knowledge: 4, communication: 3, problem_solving: 4, role_fit: 4 },

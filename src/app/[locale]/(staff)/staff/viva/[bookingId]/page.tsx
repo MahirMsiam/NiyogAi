@@ -33,7 +33,7 @@ export default async function VivaBriefPage({ params }: PageProps<'/[locale]/sta
   const isPanel = user.role === 'panel';
   const open = b.bookingStatus === 'active' && b.applicationStatus === 'viva_scheduled';
   // Only the slot's chair or HR sees the outcome form; the service refuses everyone else too.
-  const canDecide = open && (hr || user.id === b.slot.chairUserId);
+  const canDecide = open && b.started && (hr || user.id === b.slot.chairUserId);
   const ready = b.scores.submittedCount === b.scores.panelSize;
 
   const sheet = (s: Sheet, title: string) => (
@@ -115,6 +115,10 @@ export default async function VivaBriefPage({ params }: PageProps<'/[locale]/sta
           <h2 className="mb-3 text-h2 font-semibold">{b.scores.own ? t('ownTitle') : t('sheetTitle')}</h2>
           {b.scores.own ? (
             <ul className="grid gap-4">{sheet(b.scores.own, t('submitted'))}</ul>
+          ) : open && !b.started ? (
+            <p role="status" className="text-muted-foreground">
+              {t('notStarted')}
+            </p>
           ) : open ? (
             <ScoreSheet bookingId={bookingId} />
           ) : null}
@@ -129,6 +133,12 @@ export default async function VivaBriefPage({ params }: PageProps<'/[locale]/sta
           <p className="text-muted-foreground">{isPanel ? t('othersHidden') : t('othersHiddenHr')}</p>
         )}
       </section>
+
+      {open && !b.started && !isPanel ? (
+        <p role="status" className="mt-8 text-muted-foreground">
+          {t('notStarted')}
+        </p>
+      ) : null}
 
       {canDecide ? (
         <section className="mt-8">

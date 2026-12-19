@@ -22,6 +22,15 @@ export async function sql<T = Record<string, unknown>>(text: string, values: unk
   }
 }
 
+/** Booking needs a future slot, scoring needs a started one: move the booked slot to an hour ago. */
+export async function startViva(bookingId: string) {
+  await sql(
+    `UPDATE scheduling.viva_slots SET starts_at = now() - interval '2 hours', ends_at = now() - interval '1 hour'
+     WHERE id = (SELECT slot_id FROM scheduling.bookings WHERE id = $1)`,
+    [bookingId],
+  );
+}
+
 /** Email code, then the authenticator code. A code is accepted once per 30 s step, so a repeat waits. */
 export async function staffSignIn(
   browser: Browser,

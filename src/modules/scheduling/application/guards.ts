@@ -3,11 +3,15 @@ import type { Identity } from '@/modules/identity';
 import type { GuardRegistry, TransitionGuard } from '@/modules/pipeline';
 import type { Db, Tx } from '@/shared/db/client';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
+import { hasStarted } from '../domain/slot';
 import { bookings, panelScores, vivaSlots } from '../infrastructure/schema';
 
 type Deps = { db: Db; clock: Clock; identity: Pick<Identity, 'getRoles'> };
 
 const HR = ['hr_recruiter', 'hr_admin'];
+/** One refusal for every action that needs the viva to have started. */
+export const notStarted = () =>
+  err(new DomainError('conflict', 'The viva has not started yet', { reason: 'slot_not_started' }));
 const refuse = (message: string, reason: string) => err(new DomainError('forbidden', message, { reason }));
 
 /**
@@ -54,6 +58,7 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
     const { slot, isHr, actorId, bookingId } = b.value;
     if (!isHr && actorId !== slot.chairUserId)
       return refuse('Only the chair or HR records the outcome', 'not_chair_or_hr');
+    if (!hasStarted(deps.clock.now(), slot.startsAt)) return notStarted();
     const sheets = await tx
       .select({ memberId: panelScores.memberId })
       .from(panelScores)
@@ -90,8 +95,7 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
       return err(
         new DomainError('conflict', 'The viva took place; a score sheet exists', { reason: 'sheets_exist' }),
       );
-    if (deps.clock.now() < slot.startsAt)
-      return err(new DomainError('conflict', 'The viva has not started yet', { reason: 'before_start' }));
+    if (!hasStarted(deps.clock.now(), slot.startsAt)) return notStarted();
     return ok(undefined);
   };
 

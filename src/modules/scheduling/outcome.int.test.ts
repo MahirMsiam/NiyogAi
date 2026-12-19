@@ -214,6 +214,22 @@ describe('G1: only the chair or HR decides', () => {
     ]);
   });
 
+  it('refuses the outcome before the slot starts even with every sheet in, and allows it once started', async () => {
+    await t.db.update(vivaSlots).set({
+      startsAt: new Date('2026-12-20T14:00:00Z'),
+      endsAt: new Date('2026-12-20T15:00:00Z'),
+    });
+    await allSheets();
+    const r = await record(CHAIR);
+    expect(r).toMatchObject({
+      ok: false,
+      error: { code: 'conflict', details: { reason: 'slot_not_started' } },
+    });
+    await untouched();
+    now = new Date('2026-12-20T14:00:00.000Z');
+    expect(code(await record(CHAIR))).toBe('ok');
+  });
+
   it('refuses a booking that is not active', async () => {
     await allSheets();
     await t.db.execute(sql`UPDATE scheduling.bookings SET status='cancelled'`);

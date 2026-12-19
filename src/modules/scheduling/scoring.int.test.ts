@@ -102,6 +102,23 @@ const count = async () =>
   Number((await t.db.execute(sql`SELECT count(*) AS n FROM scheduling.panel_scores`)).rows[0]!.n);
 
 describe('INT-VIVA-SCORING', () => {
+  it('refuses a sheet before the slot starts, accepts it at exactly the start', async () => {
+    const startsAt = new Date('2026-12-20T12:00:00.000Z');
+    await t.db.update(vivaSlots).set({ startsAt, endsAt: new Date('2026-12-20T13:00:00.000Z') });
+    const early = createScoring({
+      db: t.db,
+      clock: fixedClock('2026-12-20T11:59:59.999Z'),
+      audit: createAuditWriter(clock),
+      lockStatus,
+    });
+    expect(await early.submit(A, sheet(bookingId))).toMatchObject({
+      ok: false,
+      error: { code: 'conflict', details: { reason: 'slot_not_started' } },
+    });
+    expect(await count()).toBe(0);
+    expect((await scoring.submit(A, sheet(bookingId))).ok).toBe(true);
+  });
+
   it('rejects ratings outside 1-5 and missing criteria', async () => {
     for (const bad of [
       { ...ratings, knowledge: 6 },

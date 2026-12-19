@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers/axe';
-import { CHAIR, MEMBER, SECRETS, sql, staffSignIn, vivaCase } from './helpers/viva';
+import { CHAIR, MEMBER, SECRETS, sql, staffSignIn, startViva, vivaCase } from './helpers/viva';
 
 // Needs the compose stack, `pnpm seed` (staff secrets) and AI_FAKE=1. It builds its own job, application,
 // slot and booking, so it does not depend on the viva seed data.
@@ -43,6 +43,11 @@ test('viva pages: axe in both locales, blind sheets, and the outcome form only f
   await expectNoAxeViolations(member);
   await member.goto(url);
   await expect(member.getByRole('heading', { level: 1, name: /Viva for C-/ })).toBeVisible();
+  // Before the start time there is no sheet to fill in.
+  await expect(member.getByText('This viva has not started yet.')).toBeVisible();
+  await expect(member.getByRole('button', { name: 'Submit score sheet' })).toHaveCount(0);
+  await startViva(booking!.id);
+  await member.goto(url);
   await expect(member.getByText("Other members' scores appear after you submit yours.")).toBeVisible();
   await expect(member.getByRole('heading', { name: 'Record the outcome' })).toHaveCount(0);
   await expectNoAxeViolations(member);

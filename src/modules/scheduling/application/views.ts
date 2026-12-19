@@ -10,7 +10,7 @@ import {
 } from '@/modules/pipeline';
 import type { Db } from '@/shared/db/client';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
-import { canReschedule } from '../domain/slot';
+import { canReschedule, hasStarted } from '../domain/slot';
 import { bookings, vivaSlots } from '../infrastructure/schema';
 import type { ScoreRead, Scoring } from './scoring';
 import type { Slot } from './slots';
@@ -47,6 +47,8 @@ export type VivaBrief = {
   bookingStatus: string;
   candidate: Pick<IdentifiedSubject, 'fullName' | 'phone' | 'district'>;
   slot: Slot;
+  /** False until the slot's start time: the sheet and outcome are not open yet. */
+  started: boolean;
   assessment: AssessmentSummary | null;
   scores: ScoreRead;
 };
@@ -134,6 +136,7 @@ export function createViews(deps: Deps) {
       bookingStatus: row.b.status,
       candidate: { fullName: who.fullName, phone: who.phone, district: who.district },
       slot: toSlot(row.s),
+      started: hasStarted(deps.clock.now(), row.s.startsAt),
       assessment: summary,
       scores: scores.value,
     });

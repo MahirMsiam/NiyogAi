@@ -79,6 +79,7 @@ The spec does not settle these. They are **my proposals**, in the style of Plan 
 | D11 | Who is "HR" and "panel" | HR = `hr_recruiter` and `hr_admin`; `sys_admin` has no viva powers. Every `panel_user_ids` entry must hold role `panel`. |
 | D12 | Lock order | Always the application row first (as `transitionInTx` already does), then the booking row. Score submission takes them in the same order. |
 | D10 | Slot deletion | Refused while any booking row exists for the slot (closed bookings are history and are referenced by foreign keys). |
+| D13 | Scores and outcome only after the slot starts | Score sheets and the viva outcome (`complete_viva`, `select_candidate`, `reject_candidate`) are refused with `conflict` / `slot_not_started` until `clock.now() >= slot.startsAt`. Booking, rescheduling and reading stay allowed earlier. The staff brief shows a message instead of the sheet or outcome form. Status: proposed, accepted 2026-12-19 by the owner. |
 
 ## Test plan (what "proved" means)
 

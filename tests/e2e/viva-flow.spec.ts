@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { CHAIR, MEMBER, SECRETS, sql, staffSignIn, vivaCase } from './helpers/viva';
+import { CHAIR, MEMBER, SECRETS, sql, staffSignIn, startViva, vivaCase } from './helpers/viva';
 
 async function submitSheet(page: Page, url: string, rating: number) {
   await page.goto(url);
@@ -37,6 +37,7 @@ test('E2E-04 viva: candidate books, both panel members score, only the chair rec
     [applicationId],
   );
   const url = `/en/staff/viva/${booking!.id}`;
+  await startViva(booking!.id);
 
   const member = await staffSignIn(browser, baseURL!, MEMBER, secrets[MEMBER]!);
   await submitSheet(member, url, 3);

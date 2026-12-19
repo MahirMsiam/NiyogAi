@@ -5,6 +5,8 @@ import type { AuditWriter } from '@/shared/audit';
 import { withTx, type Db, type Tx } from '@/shared/db/client';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import { RECOMMENDATIONS, type Rating, type Recommendation, type VivaCriterion } from '../domain/rubric';
+import { hasStarted } from '../domain/slot';
+import { notStarted } from './guards';
 import { bookings, panelScores, vivaSlots } from '../infrastructure/schema';
 
 type Deps = {
@@ -75,6 +77,7 @@ export function createScoring(deps: Deps) {
       if (!slot || !slot.panelUserIds.includes(user.id)) return notFound();
       if (b.status !== 'active' || status !== 'viva_scheduled')
         return err(new DomainError('conflict', 'This viva is no longer open for scoring'));
+      if (!hasStarted(deps.clock.now(), slot.startsAt)) return notStarted();
       const [dup] = await tx
         .select({ id: panelScores.id })
         .from(panelScores)

@@ -435,6 +435,7 @@
       "othersHidden": "Other members' scores appear after you submit yours.",
       "othersHiddenHr": "Members' scores appear when every sheet is in.",
       "member": "Member {n}",
+      "notStarted": "This viva has not started yet. Score sheets and the outcome open at the start time.",
       "outcomeTitle": "Record the outcome",
       "outcomeIntro": "This is a human decision. It is recorded with your reason and cannot be undone here.",
       "outcomeWaiting": "The outcome can be recorded when every panel member has submitted a score sheet.",
