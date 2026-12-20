@@ -20,6 +20,11 @@ describe('namesMatch', () => {
     expect(namesMatch('Rahim', '')).toBe(false);
   });
 
+  it('ignores zero-width joiners and non-joiners on both sides', () => {
+    expect(namesMatch('\u09B0\u09B9\u09BF\u09AE', '\u09B0\u200C\u09B9\u09BF\u200D\u09AE')).toBe(true);
+    expect(namesMatch('\u09B0\u200C\u09B9\u09BF\u09AE', '\u09B0\u09B9\u09BF\u09AE')).toBe(true);
+  });
+
   it('normalises whitespace runs and case', () => {
     expect(normaliseName('  A \t B ')).toBe('a b');
   });
