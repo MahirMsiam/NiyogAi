@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import type { Result } from '@/shared/kernel';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
@@ -153,6 +153,23 @@ describe('accept', () => {
     expect(withdrawn).toHaveLength(2);
   });
 
+  it('skips an application that became terminal after it was listed, and still accepts', async () => {
+    const { offerId } = await x.approvedOffer();
+    const other = await x.seedApp('screening', CAND.id, 'Rahim Uddin', JOB2);
+    const real = x.pipeline.openApplicationIds.bind(x.pipeline);
+    const spy = vi.spyOn(x.pipeline, 'openApplicationIds').mockImplementation(async (...a) => {
+      const ids = await real(...a);
+      await t.db.execute(sql`UPDATE pipeline.applications SET status = 'not_selected' WHERE id = ${other}`);
+      return ids;
+    });
+    try {
+      expect(code(await accept(offerId))).toBe('ok');
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await x.statusOf(other)).toBe('not_selected');
+  });
+
   it('refuses a second acceptance by a person who is already an employee', async () => {
     const first = await x.approvedOffer();
     expect(code(await accept(first.offerId))).toBe('ok');
@@ -231,6 +248,15 @@ describe('decline', () => {
     expect(await x.queued('OfferDeclined')).toHaveLength(1);
     expect(code(await O().decline(CAND, { offerId }))).toBe('conflict');
     expect(code(await accept(offerId))).toBe('conflict');
+  });
+
+  it('refuses at expires_at even though the expiry job has not run (decline)', async () => {
+    const { applicationId, offerId } = await x.approvedOffer();
+    x.w.now = new Date(x.w.now.getTime() + 7 * 86_400_000);
+    const r = await O().decline(CAND, { offerId });
+    expect(code(r)).toBe('conflict');
+    expect(reasonOf(r)).toBe('offer_expired');
+    await untouched(applicationId, offerId);
   });
 
   it('refuses another candidate, staff and a bad id; and refuses after accept', async () => {
