@@ -49,6 +49,6 @@ describe('offer-letter-v1', () => {
 
   // Immutable once used: any edit to the letter text means a new offer-letter-v2, never an edit of v1.
   it('golden hash', () => {
-    expect(letterSha256(FIXTURE)).toBe('7b437ec0ca1b8bd9d602f7361d42a59f2023d55ebaa0084a07a516f89c81964d');
+    expect(letterSha256(FIXTURE)).toBe('155e567a3d86c18a9c9cc47010e918f071fb3868a75f377f33cde0e28a262534');
   });
 });

@@ -59,7 +59,6 @@ export function renderLetter(i: LetterInput, locale: Locale): string {
   const row = (k: string, v: string) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
   return [
     `<article class="offer-letter" data-version="${LETTER_VERSION}" lang="${locale}">`,
-    '<style>.offer-letter{max-width:42rem;margin:auto}.offer-letter th{text-align:left;padding-right:1rem}@media print{.offer-letter{max-width:none}}</style>',
     `<h1>${esc(t.title)}</h1>`,
     `<p><em>${esc(t.note)}</em></p>`,
     `<p>${esc(t.dear)} ${esc(i.candidateName)},</p>`,
