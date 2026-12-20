@@ -248,10 +248,8 @@ export function createPractice(deps: {
     // Last answer: one model call with no lock held, then ratings in and transcripts out in one transaction.
     // Anything that throws from here on ends the session as unavailable, so it never keeps its transcripts.
     try {
-      const [qs, answers] = await Promise.all([
-        questionsOf(s.questionIds),
-        db.select().from(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId)),
-      ]);
+      const qs = await questionsOf(s.questionIds);
+      const answers = await db.select().from(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId));
       // The bank was reseeded or replaced since the session started: it cannot be scored fairly.
       if (qs.length !== s.questionIds.length) throw new Error('practice bank changed');
       const text = (qid: string) => answers.find((a) => a.questionId === qid)?.transcript ?? '';
