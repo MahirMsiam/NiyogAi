@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { idempotencyKeys } from '@/shared/http/schema';
 import { newId } from '@/shared/kernel';
 import { startTestDb, type TestDb } from '../../../../tests/helpers/db';
-import { usageCounters } from '../infrastructure/schema';
+import { conversations, messages, usageCounters } from '../infrastructure/schema';
 import { createPurge } from './purge';
 
 let t: TestDb;
@@ -45,5 +45,32 @@ describe('assistant.purge', () => {
       'POST /api/v1/assistant/messages fresh',
       'POST /api/v1/staff/jobs old',
     ]);
+  });
+
+  it('removes chat turns and conversations older than 30 days and keeps fresh ones', async () => {
+    const user = newId();
+    const [oldC, liveC] = await t.db
+      .insert(conversations)
+      .values([
+        { userId: user, mode: 'candidate', createdAt: ago(24 * 40), lastAt: ago(24 * 31) },
+        { userId: user, mode: 'employee', createdAt: ago(24 * 40), lastAt: ago(1) },
+      ])
+      .returning({ id: conversations.id });
+    const turn = (conversationId: string, days: number, content: string) => ({
+      conversationId,
+      role: 'user',
+      content,
+      createdAt: ago(24 * days),
+    });
+    await t.db
+      .insert(messages)
+      .values([
+        turn(oldC!.id, 31, 'old in old'),
+        turn(liveC!.id, 31, 'old in live'),
+        turn(liveC!.id, 29, 'fresh in live'),
+      ]);
+    await createPurge({ db: t.db, clock: { now: () => NOW } }).purgeExpired();
+    expect((await t.db.select().from(conversations)).map((c) => c.id)).toEqual([liveC!.id]);
+    expect((await t.db.select().from(messages)).map((m) => m.content)).toEqual(['fresh in live']);
   });
 });

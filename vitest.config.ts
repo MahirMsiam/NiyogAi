@@ -23,7 +23,12 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'integration',
-          include: ['src/**/*.int.test.ts', 'tests/**/*.int.test.ts', 'seed/**/*.int.test.ts'],
+          include: [
+            'src/**/*.int.test.ts',
+            'tests/**/*.int.test.ts',
+            'seed/**/*.int.test.ts',
+            'eval/**/*.int.test.ts',
+          ],
           testTimeout: 120_000,
           hookTimeout: 180_000,
           fileParallelism: false,
