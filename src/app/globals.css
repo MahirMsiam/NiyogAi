@@ -1,6 +1,16 @@
 @import 'tailwindcss';
 @import '../ui/tokens.css';
 
+/* Offer letter: its look lives here, not in the letter, because the production CSP blocks inline styles. */
+.offer-letter {
+  max-width: 42rem;
+  margin: auto;
+}
+.offer-letter th {
+  text-align: left;
+  padding-right: 1rem;
+}
+
 /* Offer letter: print only the letter (the page chrome and forms carry .print-hide). */
 @media print {
   .print-hide,
@@ -8,6 +18,9 @@
   footer,
   nav {
     display: none !important;
+  }
+  .offer-letter {
+    max-width: none;
   }
   .offer-letter-box {
     border: 0;

@@ -71,13 +71,15 @@ describe('identity.employee_created', () => {
     expect((await audits()).length).toBe(before);
   });
 
-  it('keeps the higher access level of an existing employee and nothing else', async () => {
+  it('leaves an existing employee unchanged, at any level', async () => {
     const hi = await addUser(3, 'employee', 4);
     const lo = await addUser(4, 'employee', 2);
+    const before = (await audits()).length;
     await rt.deliver('identity.employee_created', grant(hi, 3));
     await rt.deliver('identity.employee_created', grant(lo, 3));
     expect(await stored(hi)).toMatchObject({ role: 'employee', accessLevel: 4 });
-    expect(await stored(lo)).toMatchObject({ role: 'employee', accessLevel: 3 });
+    expect(await stored(lo)).toMatchObject({ role: 'employee', accessLevel: 2 });
+    expect((await audits()).length).toBe(before);
   });
 
   it('ignores an unknown user', async () => {
