@@ -23,4 +23,12 @@ describe('status block', () => {
     ).toHaveLength(5);
     expect(statusSourceTitle([none, app('Y')], 'en')).toBe('Your application status: X, Y');
   });
+  it('dates by the Dhaka calendar day', () => {
+    const a = {
+      ...app('X', 'hired'),
+      nextStep: 'none' as const,
+      statusChangedAt: new Date('2026-12-15T18:30:00Z'),
+    };
+    expect(statusLines([a], 'en')[0]).toBe('X | Moving forward | Updated 2026-12-16');
+  });
 });

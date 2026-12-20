@@ -51,7 +51,9 @@ export function buildChatInput(parts: {
   if (history.length > 0)
     out.push(
       '<history>',
-      ...history.map((h) => `${h.role}: ${quote(clip(h.content, MAX_TURN_CHARS))}`),
+      ...history.map(
+        (h) => `${h.role}: ${quote(clip(h.content, MAX_TURN_CHARS)).replace(/\s*[\r\n]+\s*/g, ' ')}`,
+      ),
       '</history>',
     );
   out.push('<question>', quote(clip(parts.message, MAX_MESSAGE_CHARS)), '</question>');
