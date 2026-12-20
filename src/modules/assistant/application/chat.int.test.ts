@@ -8,7 +8,7 @@ import { KNOWLEDGE_MARKERS } from '../../../../seed/knowledge-markers';
 import { ADMIN, clock } from '../../../../tests/helpers/assistant';
 import { app, chatHarness, levelUser } from '../../../../tests/helpers/chat';
 import { startTestDb, type TestDb } from '../../../../tests/helpers/db';
-import { HR, U } from '../../../../tests/helpers/onboarding';
+import { HR } from '../../../../tests/helpers/onboarding';
 
 let t: TestDb;
 const CAND = levelUser(7, 'candidate', 1);
@@ -293,6 +293,48 @@ describe('stored turns are replayed only while their sources are still visible (
     expect(carries(h)).toBe(false);
   });
 
+  describe('a chunk the model was handed but did not cite still counts', () => {
+    const two = async (h: ReturnType<typeof chatHarness>, lvlA: number) => {
+      const mk = async (word: string, level: number) => {
+        const d = await h.a.knowledge.create(ADMIN, {
+          title: `Replay ${word}`,
+          lang: 'en',
+          body: `Opening.\n\n${MARK} ${word} ${BODY}.`,
+          level,
+        });
+        if (!d.ok) throw d.error;
+        await h.a.knowledge.publish(ADMIN, d.value.id);
+        return d.value.id;
+      };
+      return { a: await mk('alphaword', lvlA), b: await mk('betaword', 1) };
+    };
+    // Cites only the chunk whose text has betaword, but the answer carries alphaword from the other chunk.
+    const script = (_p: unknown, input: string) => {
+      const m = /\[chunk:([^\]]+)\][^\n]*\n[^\n]*betaword/.exec(input);
+      return JSON.stringify({ answer: 'It says alphaword and betaword.', usedChunkIds: m ? [m[1]] : [] });
+    };
+    it('unpublishing the uncited one stops the stored answer replaying', async () => {
+      const h = chatHarness(t, { script });
+      const d = await two(h, 1);
+      const convo = crypto.randomUUID();
+      const first = await h.ask(CAND, `what is ${MARK}`, { conversationId: convo });
+      expect(first.ok && first.value.sources).toHaveLength(1);
+      await h.ask(CAND, APPLY, { conversationId: convo });
+      expect(lastInput(h)).toContain('assistant: It says alphaword'); // control: replayed while both are visible
+      await h.a.knowledge.unpublish(ADMIN, d.a);
+      await h.ask(CAND, APPLY, { conversationId: convo });
+      expect(h.sourcesOf(h.rec.calls.at(-1)!)).not.toContain('alphaword');
+    });
+    it('a level drop below the uncited chunk stops it too', async () => {
+      const h = chatHarness(t, { script });
+      await two(h, 3); // the uncited chunk is level 3
+      const convo = crypto.randomUUID();
+      await h.ask(levelUser(7, 'employee', 3), `what is ${MARK}`, { conversationId: convo });
+      await h.ask(CAND, APPLY, { conversationId: convo });
+      expect(h.sourcesOf(h.rec.calls.at(-1)!)).not.toContain('alphaword');
+    });
+  });
+
   it('an answer that cited the status block is not replayed once the status block is gone', async () => {
     const h = chatHarness(t, { apps: { [CAND.id]: [app('Medical Officer')] } });
     const convo = crypto.randomUUID();
@@ -362,6 +404,5 @@ describe('the reply shape', () => {
     expect(
       assistantChatReplySchema.safeParse({ answer: 'x', usedChunkIds: ['a', 'b', 'c', 'd', 'e'] }).success,
     ).toBe(false);
-    expect(U(1)).toBeTruthy();
   });
 });

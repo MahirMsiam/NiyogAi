@@ -117,7 +117,8 @@ export function createChat(deps: ChatDeps) {
         const stored = await deps.repo.append(
           { userId: who.userId, mode: who.mode, id: convo ?? newId(), now: deps.clock.now() },
           req.message,
-          { content: answer, chunkIds: used },
+          // Every chunk the model saw, not only the cited ones: any of them may have shaped the answer (A2).
+          { content: answer, chunkIds: [...allowed] },
         );
         if (!stored) return err(new DomainError('not_found', 'Conversation not found'));
       }
@@ -126,7 +127,7 @@ export function createChat(deps: ChatDeps) {
   };
 
   /**
-   * Earlier turns for the prompt (A2): every user turn, and an assistant turn only if each chunk it cited can be
+   * Earlier turns for the prompt (A2): every user turn, and an assistant turn only if each chunk the model was handed can be
    * retrieved now at the current level (one SQL, the retriever's own filter), and `status` only if there is a status block now.
    */
   async function replayable(
