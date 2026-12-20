@@ -85,6 +85,10 @@ test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, 
     .poll(async () => (await doc('certificate', 3))?.status, { timeout: 30_000 })
     .toBe('needs_review');
   await emailWithSubject('hr.admin@shapla.test', flaggedAt, /needs your review|পর্যালোচনার অপেক্ষায়/);
+  // The recruiter gets the same notice; wait for it so the sign-in below cannot read it as its code.
+  await emailWithSubject(RECRUITER, flaggedAt, /needs your review|পর্যালোচনার অপেক্ষায়/);
+  // staffSignIn looks back one second for its code, so let that window pass.
+  await new Promise((r) => setTimeout(r, 1500));
 
   // HR accepts with a reason; a short one is refused on the page.
   const hr = await staffSignIn(browser, baseURL!, RECRUITER, secrets[RECRUITER]!);
