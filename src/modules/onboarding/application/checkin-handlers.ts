@@ -114,8 +114,11 @@ export function createCheckInHandlers(deps: OnboardingDeps) {
     const who = await whoIs(deps, emp);
     const admins = await deps.identity.emailsWithRole(['hr_admin']);
     // The manager has no account and no language on file: the employee's language is the best guess.
-    const byEmail = new Map<string, { email: string; locale: string }>();
-    for (const r of [{ email: emp.reportingManagerEmail, locale: who.locale }, ...admins]) {
+    const byEmail = new Map<string, (typeof admins)[number]>();
+    for (const r of [
+      { email: emp.reportingManagerEmail, locale: who.locale as (typeof admins)[number]['locale'] },
+      ...admins,
+    ]) {
       const email = r.email.trim().toLowerCase();
       if (!byEmail.has(email)) byEmail.set(email, { ...r, email });
     }

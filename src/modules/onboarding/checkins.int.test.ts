@@ -260,7 +260,9 @@ describe('answering a check-in (P4)', () => {
   it('asks again when the notice text is a newer version than the one ticked', async () => {
     const first = await opened(7);
     await answerOk(first);
-    await x.rows(sql`UPDATE onboarding.check_ins SET notice_version = 'checkin-notice.v0' WHERE id = ${first}`);
+    await x.rows(
+      sql`UPDATE onboarding.check_ins SET notice_version = 'checkin-notice.v0' WHERE id = ${first}`,
+    );
     const second = await opened(30);
     const g = await C().getMine(EMP, second);
     expect(g.ok && g.value.noticeRequired).toBe(true);
