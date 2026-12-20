@@ -9,9 +9,11 @@ const clock: Clock = { now: () => new Date('2026-12-01T10:00:00Z') };
 function setup(opts: { quota?: boolean; transport?: SttTransport } = {}) {
   const calls: AiCallRecord[] = [];
   const events: string[] = [];
+  const classes: string[] = [];
   const store: AiStore = {
     reserve: async (p, budgetClass, estTokens, _now, audio) => {
       events.push(`reserve:${audio}`);
+      classes.push(budgetClass);
       return opts.quota === false
         ? null
         : { providerId: p.id, day: '2026-12-01', budgetClass, estTokens, estAudioSeconds: audio };
@@ -22,14 +24,15 @@ function setup(opts: { quota?: boolean; transport?: SttTransport } = {}) {
   const transport =
     opts.transport ?? createFakeSttTransport('test', () => ({ text: 'one two three', durationSec: 29.4 }));
   const port = createSttPort({ store, provider: STT_PROVIDER, dataClass: 'synthetic', clock, transport });
-  const run = () =>
+  const run = (budgetClass?: 'practice') =>
     port.transcribe({
       audio: new Uint8Array(10),
       mime: 'audio/webm',
       languageHint: 'en',
       correlationId: 'c',
+      budgetClass,
     });
-  return { run, calls, events };
+  return { run, calls, events, classes };
 }
 
 describe('STT port (UNIT-STT)', () => {
@@ -42,6 +45,13 @@ describe('STT port (UNIT-STT)', () => {
     });
     expect(events).toEqual([`reserve:${RESERVED_AUDIO_SECONDS}`, 'commit:30']);
     expect(calls).toMatchObject([{ purpose: 'voice.stt', outcome: 'ok', model: 'whisper-large-v3' }]);
+  });
+
+  it('charges the evaluation class unless the caller names another', async () => {
+    const { run, classes } = setup();
+    await run();
+    await run('practice');
+    expect(classes).toEqual(['evaluation', 'practice']);
   });
 
   it('defers, never fails, when the request or audio-seconds limit is used up', async () => {

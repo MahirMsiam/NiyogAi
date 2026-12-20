@@ -4,13 +4,12 @@ import { DomainError, err, ok, type Clock, type Locale, type Result } from '@/sh
 import { logger } from '@/shared/observability/logger';
 import { createDbStore, type AiStore } from './gateway';
 import { nextReset } from './quota';
-import { STT_PURPOSE, type AiError, type ApiKeyEnv, type ProviderConfig } from './types';
+import { STT_PURPOSE, type AiError, type BudgetClass, type ApiKeyEnv, type ProviderConfig } from './types';
 import type { Db } from '@/shared/db/client';
 
 const TIMEOUT_MS = 60_000;
 /** Taken before the call; the real duration replaces it afterwards (ADR-007). */
 export const RESERVED_AUDIO_SECONDS = 120;
-const BUDGET_CLASS = 'evaluation';
 
 export type SttResult = {
   text: string;
@@ -27,6 +26,8 @@ export interface SttPort {
     mime: string;
     languageHint: Locale;
     correlationId: string;
+    /** Whose budget the call spends; live voice answers use the default, practice passes 'practice'. */
+    budgetClass?: BudgetClass;
   }): Promise<Result<SttResult, AiError>>;
 }
 
@@ -110,7 +111,7 @@ export function createSttPort(deps: {
     );
 
   return {
-    async transcribe({ audio, mime, languageHint, correlationId }) {
+    async transcribe({ audio, mime, languageHint, correlationId, budgetClass = 'evaluation' }) {
       const base = {
         purpose: STT_PURPOSE,
         promptVersion: '1',
@@ -122,7 +123,7 @@ export function createSttPort(deps: {
         outputTokens: 0,
       };
       const now = clock.now();
-      const reservation = await store.reserve(p, BUDGET_CLASS, 0, now, RESERVED_AUDIO_SECONDS);
+      const reservation = await store.reserve(p, budgetClass, 0, now, RESERVED_AUDIO_SECONDS);
       if (!reservation) {
         await store.log({ ...base, latencyMs: 0, outcome: 'quota_deferred' });
         return err(
