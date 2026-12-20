@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { Secret, TOTP } from 'otpauth';
 import { CV_LINES, pdf } from '../helpers/cv-fixtures';
 import { FORM } from '../helpers/cv';
 import { expectNoAxeViolations } from './helpers/axe';
@@ -9,6 +8,7 @@ import { insertPublishedJob } from './helpers/fixtures';
 import { jobConfig } from './helpers/job-config';
 import { eventually } from '../helpers/eventually';
 import { latestEmail, otpFrom } from './helpers/mailpit';
+import { submitTotp, withLock } from './helpers/viva';
 
 const STAFF = 'hr.recruiter@shapla.test';
 const SECRETS = '.seed-secrets.json';
@@ -22,22 +22,6 @@ async function emailOtpSignIn(page: Page, email: string) {
     .getByLabel('6-digit code', { exact: true })
     .fill(otpFrom((await latestEmail(email, since)).text));
   await page.getByRole('button', { name: 'Sign in' }).click();
-}
-
-/** A code is accepted once per 30 s step, so a second project in the same step waits for the next one. */
-async function confirmTotp(page: Page, base32: string) {
-  const totp = new TOTP({ secret: Secret.fromBase32(base32), digits: 6, period: 30 });
-  for (let attempt = 0; attempt < 2; attempt++) {
-    await page.getByLabel('Authenticator code', { exact: true }).fill(totp.generate());
-    await page.getByRole('button', { name: 'Confirm' }).click();
-    try {
-      await expect(page).toHaveURL(/\/en\/staff\/queue$/, { timeout: 5000 });
-      return;
-    } catch {
-      await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
-    }
-  }
-  throw new Error('TOTP was not accepted');
 }
 
 async function candidateApplies(request: APIRequestContext, origin: string, slug: string, email: string) {
@@ -88,10 +72,14 @@ test('HR recruiter reviews a blind queue item and advances it', async ({ page, r
 
   await page.goto('/en/staff/sign-in');
   await expectNoAxeViolations(page);
-  await emailOtpSignIn(page, STAFF);
-  await expect(page).toHaveURL(/\/en\/staff\/2fa$/);
-  await expectNoAxeViolations(page);
-  await confirmTotp(page, secret!);
+  // Other specs sign in as this user too: take turns on its email code and TOTP step.
+  await withLock(`staff-sign-in:${STAFF}`, async () => {
+    await emailOtpSignIn(page, STAFF);
+    await expect(page).toHaveURL(/\/en\/staff\/2fa$/);
+    await expectNoAxeViolations(page);
+    await submitTotp(page, STAFF, secret!);
+  });
+  await expect(page).toHaveURL(/\/en\/staff\/queue$/);
   await expectNoAxeViolations(page);
 
   // The queue shows codes only. Our item may be on a later page, so open it by URL after checking page 1.
