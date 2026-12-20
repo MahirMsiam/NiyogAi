@@ -136,3 +136,41 @@ export const practiceAnswers = assistant.table(
     index('practice_answers_created_idx').on(t.createdAt),
   ],
 );
+
+/** A signed-in user's chat. Public chat stores nothing, so `mode` is only candidate or employee. */
+export const conversations = assistant.table(
+  'conversations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    mode: text('mode').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    lastAt: ts('last_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('conversations_mode', sql`${t.mode} IN ('candidate', 'employee')`),
+    index('conversations_last_at_idx').using('btree', t.lastAt),
+  ],
+);
+
+/** One turn. `chunkIds` are the sources an assistant turn cited (`status` for the status block). */
+export const messages = assistant.table(
+  'messages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    role: text('role').notNull(),
+    content: text('content').notNull(),
+    chunkIds: text('chunk_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('messages_role', sql`${t.role} IN ('user', 'assistant')`),
+    index('messages_conversation_idx').using('btree', t.conversationId, t.createdAt),
+  ],
+);

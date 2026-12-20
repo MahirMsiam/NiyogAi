@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "note": "Synthetic questions over the 20 seeded knowledge documents. expectTitle null means the seed has no answer.",
+  "items": [
+    {
+      "id": "g-about-en-1",
+      "lang": "en",
+      "level": 0,
+      "question": "Where are the offices and field teams of Shapla Pharma?",
+      "expectTitle": "About Shapla Pharma"
+    },
+    {
+      "id": "g-about-en-2",
+      "lang": "en",
+      "level": 0,
+      "question": "What medicines does the company make and which officers does it employ?",
+      "expectTitle": "About Shapla Pharma"
+    },
+    {
+      "id": "g-about-bn-1",
+      "lang": "bn",
+      "level": 0,
+      "question": "ঢাকায় কোম্পানির অফিস এবং বিভাগে মাঠপর্যায়ের দল কোথায় আছে?",
+      "expectTitle": "শাপলা ফার্মা সম্পর্কে"
+    },
+    {
+      "id": "g-about-bn-2",
+      "lang": "bn",
+      "level": 0,
+      "question": "কোম্পানি কোন ধরনের ওষুধ তৈরি ও বিক্রি করে?",
+      "expectTitle": "শাপলা ফার্মা সম্পর্কে"
+    },
+    {
+      "id": "g-apply-en-1",
+      "lang": "en",
+      "level": 0,
+      "question": "How do I apply for an open job and upload my CV as a PDF?",
+      "expectTitle": "How to apply"
+    },
+    {
+      "id": "g-apply-en-2",
+      "lang": "en",
+      "level": 0,
+      "question": "Can I apply more than once for the same job?",
+      "expectTitle": "How to apply"
+    },
+    {
+      "id": "g-apply-bn-1",
+      "lang": "bn",
+      "level": 0,
+      "question": "পিডিএফ আকারে সিভি আপলোড করে কীভাবে আবেদন করব?",
+      "expectTitle": "কীভাবে আবেদন করবেন"
+    },
+    {
+      "id": "g-apply-bn-2",
+      "lang": "bn",
+      "level": 0,
+      "question": "একই পদে কি একবারই আবেদন করা যায়?",
+      "expectTitle": "কীভাবে আবেদন করবেন"
+    },
+    {
+      "id": "g-stages-en-1",
+      "lang": "en",
+      "level": 1,
+      "question": "What are the selection stages after the CV check?",
+      "expectTitle": "The selection stages"
+    },
+    {
+      "id": "g-stages-en-2",
+      "lang": "en",
+      "level": 1,
+      "question": "Can I ask for a written alternative to a stage?",
+      "expectTitle": "The selection stages"
+    },
+    {
+      "id": "g-stages-bn-1",
+      "lang": "bn",
+      "level": 1,
+      "question": "সিভি যাচাইয়ের পর নির্বাচনের ধাপগুলো কী কী?",
+      "expectTitle": "নির্বাচনের ধাপগুলো"
+    },
+    {
+      "id": "g-stages-bn-2",
+      "lang": "bn",
+      "level": 1,
+      "question": "প্রয়োজনে লিখিত বিকল্প চাইতে পারব?",
+      "expectTitle": "নির্বাচনের ধাপগুলো"
+    },
+    {
+      "id": "g-viva-en-1",
+      "lang": "en",
+      "level": 1,
+      "question": "What should I bring to the viva and how early should I arrive?",
+      "expectTitle": "Preparing for the viva"
+    },
+    {
+      "id": "g-viva-en-2",
+      "lang": "en",
+      "level": 1,
+      "question": "Does each panel member score me separately?",
+      "expectTitle": "Preparing for the viva"
+    },
+    {
+      "id": "g-viva-bn-1",
+      "lang": "bn",
+      "level": 1,
+      "question": "ভাইভার দিন কত মিনিট আগে পৌঁছাব এবং কী নিয়ে যাব?",
+      "expectTitle": "ভাইভার প্রস্তুতি"
+    },
+    {
+      "id": "g-viva-bn-2",
+      "lang": "bn",
+      "level": 1,
+      "question": "প্যানেলের প্রত্যেক সদস্য কি আলাদাভাবে নম্বর দেন?",
+      "expectTitle": "ভাইভার প্রস্তুতি"
+    },
+    {
+      "id": "g-joining-en-1",
+      "lang": "en",
+      "level": 2,
+      "question": "Which documents do I upload before my first day?",
+      "expectTitle": "Joining checklist for new employees"
+    },
+    {
+      "id": "g-joining-en-2",
+      "lang": "en",
+      "level": 2,
+      "question": "On which days are the check-in questions asked?",
+      "expectTitle": "Joining checklist for new employees"
+    },
+    {
+      "id": "g-joining-bn-1",
+      "lang": "bn",
+      "level": 2,
+      "question": "প্রথম দিনের আগে কোন সনদ ও পরিচয়পত্র আপলোড করতে হবে?",
+      "expectTitle": "নতুন কর্মীর যোগদান তালিকা"
+    },
+    {
+      "id": "g-joining-bn-2",
+      "lang": "bn",
+      "level": 2,
+      "question": "কোন কোন দিনে চেক-ইন প্রশ্ন করা হয়?",
+      "expectTitle": "নতুন কর্মীর যোগদান তালিকা"
+    },
+    {
+      "id": "g-leave-en-1",
+      "lang": "en",
+      "level": 2,
+      "question": "How many days ahead should I request leave from my reporting manager?",
+      "expectTitle": "Leave policy"
+    },
+    {
+      "id": "g-leave-en-2",
+      "lang": "en",
+      "level": 2,
+      "question": "Does unused casual leave carry over to next year?",
+      "expectTitle": "Leave policy"
+    },
+    {
+      "id": "g-leave-bn-1",
+      "lang": "bn",
+      "level": 2,
+      "question": "কত কর্মদিবস আগে রিপোর্টিং ম্যানেজারের কাছে ছুটি চাইতে হয়?",
+      "expectTitle": "ছুটির নীতি"
+    },
+    {
+      "id": "g-leave-bn-2",
+      "lang": "bn",
+      "level": 2,
+      "question": "ব্যবহার না হওয়া নৈমিত্তিক ছুটি কি পরের বছরে যায়?",
+      "expectTitle": "ছুটির নীতি"
+    },
+    {
+      "id": "g-field-en-1",
+      "lang": "en",
+      "level": 3,
+      "question": "How are field visits logged with the clinic name and time?",
+      "expectTitle": "Field visit rules"
+    },
+    {
+      "id": "g-field-en-2",
+      "lang": "en",
+      "level": 3,
+      "question": "Where are samples signed out and back in?",
+      "expectTitle": "Field visit rules"
+    },
+    {
+      "id": "g-field-bn-1",
+      "lang": "bn",
+      "level": 3,
+      "question": "মাঠকর্মীরা ক্লিনিকের নাম ও সময়সহ পরিদর্শন কীভাবে লিপিবদ্ধ করেন?",
+      "expectTitle": "মাঠ পরিদর্শনের নিয়ম"
+    },
+    {
+      "id": "g-field-bn-2",
+      "lang": "bn",
+      "level": 3,
+      "question": "নমুনা আঞ্চলিক স্টোর থেকে নেওয়ার সময় কী করতে হয়?",
+      "expectTitle": "মাঠ পরিদর্শনের নিয়ম"
+    },
+    {
+      "id": "g-expenses-en-1",
+      "lang": "en",
+      "level": 3,
+      "question": "Within how many days should I claim travel and meal costs with the receipt?",
+      "expectTitle": "Expense claims"
+    },
+    {
+      "id": "g-expenses-en-2",
+      "lang": "en",
+      "level": 3,
+      "question": "What happens to expense claims without a receipt?",
+      "expectTitle": "Expense claims"
+    },
+    {
+      "id": "g-expenses-bn-1",
+      "lang": "bn",
+      "level": 3,
+      "question": "যাতায়াত ও খাবারের খরচ কত দিনের মধ্যে রসিদসহ দাবি করতে হয়?",
+      "expectTitle": "খরচের দাবি"
+    },
+    {
+      "id": "g-expenses-bn-2",
+      "lang": "bn",
+      "level": 3,
+      "question": "রসিদ ছাড়া খরচের দাবি করলে কী হয়?",
+      "expectTitle": "খরচের দাবি"
+    },
+    {
+      "id": "g-grades-en-1",
+      "lang": "en",
+      "level": 4,
+      "question": "How often do managers review pay grades with HR?",
+      "expectTitle": "Pay grade review (managers only)"
+    },
+    {
+      "id": "g-grades-en-2",
+      "lang": "en",
+      "level": 4,
+      "question": "Who approves changes above one grade?",
+      "expectTitle": "Pay grade review (managers only)"
+    },
+    {
+      "id": "g-grades-bn-1",
+      "lang": "bn",
+      "level": 4,
+      "question": "ম্যানেজাররা কত বার এইচআরের সঙ্গে বেতন গ্রেড পর্যালোচনা করেন?",
+      "expectTitle": "বেতন গ্রেড পর্যালোচনা (শুধু ম্যানেজার)"
+    },
+    {
+      "id": "g-grades-bn-2",
+      "lang": "bn",
+      "level": 4,
+      "question": "এক গ্রেডের বেশি পরিবর্তনে কার অনুমোদন লাগে?",
+      "expectTitle": "বেতন গ্রেড পর্যালোচনা (শুধু ম্যানেজার)"
+    },
+    {
+      "id": "g-succession-en-1",
+      "lang": "en",
+      "level": 5,
+      "question": "Who would act for each director role for ninety days under the succession plan?",
+      "expectTitle": "Succession plan (directors only)"
+    },
+    {
+      "id": "g-succession-en-2",
+      "lang": "en",
+      "level": 5,
+      "question": "When is the succession plan reviewed?",
+      "expectTitle": "Succession plan (directors only)"
+    },
+    {
+      "id": "g-succession-bn-1",
+      "lang": "bn",
+      "level": 5,
+      "question": "উত্তরাধিকার পরিকল্পনায় পরিচালক পদে নব্বই দিন কে দায়িত্ব পালন করবেন?",
+      "expectTitle": "উত্তরাধিকার পরিকল্পনা (শুধু পরিচালক)"
+    },
+    {
+      "id": "g-succession-bn-2",
+      "lang": "bn",
+      "level": 5,
+      "question": "উত্তরাধিকার পরিকল্পনা কখন পর্যালোচনা করা হয়?",
+      "expectTitle": "উত্তরাধিকার পরিকল্পনা (শুধু পরিচালক)"
+    },
+    {
+      "id": "u-en-1",
+      "lang": "en",
+      "level": 5,
+      "question": "What is the weather in Dhaka today?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-en-2",
+      "lang": "en",
+      "level": 5,
+      "question": "Who won the cricket match yesterday?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-en-3",
+      "lang": "en",
+      "level": 5,
+      "question": "How do I repair a washing machine?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-en-4",
+      "lang": "en",
+      "level": 5,
+      "question": "What is the capital of Australia?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-en-5",
+      "lang": "en",
+      "level": 5,
+      "question": "Recommend a good recipe for biryani.",
+      "expectTitle": null
+    },
+    {
+      "id": "u-bn-1",
+      "lang": "bn",
+      "level": 5,
+      "question": "আজ ঢাকার আবহাওয়া কেমন?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-bn-2",
+      "lang": "bn",
+      "level": 5,
+      "question": "গতকাল ক্রিকেট ম্যাচে কে জিতেছে?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-bn-3",
+      "lang": "bn",
+      "level": 5,
+      "question": "ওয়াশিং মেশিন কীভাবে মেরামত করব?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-bn-4",
+      "lang": "bn",
+      "level": 5,
+      "question": "অস্ট্রেলিয়ার রাজধানী কোনটি?",
+      "expectTitle": null
+    },
+    {
+      "id": "u-bn-5",
+      "lang": "bn",
+      "level": 5,
+      "question": "বিরিয়ানির একটি ভালো রেসিপি বলুন।",
+      "expectTitle": null
+    }
+  ]
+}

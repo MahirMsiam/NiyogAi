@@ -7,7 +7,11 @@ import { screenings } from '@/modules/evaluation';
 import { verifyChain } from '@/shared/audit';
 import { createDb, createPool } from '@/shared/db/client';
 import { startTestDb, type TestDb } from '../tests/helpers/db';
+import { createAssistantCore } from '@/modules/assistant';
+import { createAuditWriter } from '@/shared/audit';
+import { fixedClock } from '@/shared/kernel';
 import { runSeed } from './index';
+import { KNOWLEDGE_MARKERS } from './knowledge-markers';
 
 let t: TestDb;
 let migrator: ReturnType<typeof createPool>;
@@ -74,6 +78,25 @@ describe('seed', () => {
     const emails = (await t.db.select({ e: user.email }).from(user)).map((r) => r.e);
     expect(emails.length).toBeGreaterThan(24);
     expect(emails.filter((e) => !e.endsWith('.test'))).toEqual([]);
+  });
+
+  it('seeds 20 published knowledge documents over levels 0-5 that are retrievable at their level and above only', async () => {
+    const clock = fixedClock('2026-11-27T10:00:00.000Z');
+    const { retriever } = createAssistantCore({
+      db: t.db,
+      clock,
+      audit: createAuditWriter(clock),
+      minScore: 0.3,
+    });
+    expect(KNOWLEDGE_MARKERS).toHaveLength(20);
+    expect(new Set(KNOWLEDGE_MARKERS.map((m) => m.marker)).size).toBe(20);
+    expect(new Set(KNOWLEDGE_MARKERS.map((m) => m.level))).toEqual(new Set([0, 1, 2, 3, 4, 5]));
+    expect(new Set(KNOWLEDGE_MARKERS.map((m) => m.lang))).toEqual(new Set(['bn', 'en']));
+    for (const m of KNOWLEDGE_MARKERS)
+      for (const level of [0, 1, 2, 3, 4, 5] as const) {
+        const hit = (await retriever.retrieve(level, m.marker)).some((c) => c.content.includes(m.marker));
+        expect(hit, `${m.marker} at level ${level}`).toBe(level >= m.level);
+      }
   });
 
   it('refuses when APP_ENV=staging', async () => {

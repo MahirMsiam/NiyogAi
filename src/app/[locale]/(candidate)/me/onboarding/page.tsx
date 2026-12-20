@@ -5,6 +5,7 @@ import { isStaff } from '@/modules/identity';
 import { MAX_DOCUMENT_BYTES } from '@/modules/onboarding';
 import type { Locale } from '@/shared/kernel';
 import { ButtonLink } from '@/ui/Button';
+import { ChatPanel } from '@/ui/ChatPanel';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge, type StatusTone } from '@/ui/StatusBadge';
@@ -119,6 +120,9 @@ export default async function OnboardingPage({ params }: PageProps<'/[locale]/me
           ))}
         </ul>
       )}
+      <div className="mt-10">
+        <ChatPanel hrEmail={getContainer().assistant.hrContact} />
+      </div>
     </>
   );
 }

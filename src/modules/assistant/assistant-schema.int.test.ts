@@ -25,14 +25,20 @@ afterAll(async () => {
 });
 
 describe('assistant schema', () => {
-  it('has the three tables and the pg_trgm extension, created by the migrator', async () => {
+  it('has its tables and the pg_trgm extension, created by the migrator', async () => {
     const tables = await app.query<{ t: string }>(
       `SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'assistant' ORDER BY 1`,
     );
-    // Later migrations add their own tables, so this checks only that the first three exist.
-    expect(tables.rows.map((r) => r.t)).toEqual(
-      expect.arrayContaining(['chunks', 'knowledge_documents', 'usage_counters']),
-    );
+    expect(tables.rows.map((r) => r.t)).toEqual([
+      'chunks',
+      'conversations',
+      'knowledge_documents',
+      'messages',
+      'practice_answers',
+      'practice_questions',
+      'practice_sessions',
+      'usage_counters',
+    ]);
     const ext = await app.query(`SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'`);
     expect(ext.rowCount).toBe(1);
   });
@@ -94,5 +100,26 @@ describe('assistant schema', () => {
         ),
       ),
     ).toBe('23514');
+  });
+  it('lets the app role write conversations and messages, cascades, and refuses a bad mode or role', async () => {
+    const u = '00000000-0000-4000-8000-000000000042';
+    const conv = (mode: string) =>
+      app.query(`INSERT INTO assistant.conversations (user_id, mode) VALUES ($1, $2) RETURNING id`, [
+        u,
+        mode,
+      ]);
+    expect(await code(conv('public'))).toBe('23514');
+    const id = (await conv('candidate')).rows[0].id as string;
+    const msg = (role: string) =>
+      app.query(`INSERT INTO assistant.messages (conversation_id, role, content) VALUES ($1, $2, 'hi')`, [
+        id,
+        role,
+      ]);
+    expect(await code(msg('system'))).toBe('23514');
+    expect(await code(msg('user'))).toBe('ok');
+    await app.query(`DELETE FROM assistant.conversations WHERE id = $1`, [id]);
+    expect(
+      (await app.query(`SELECT 1 FROM assistant.messages WHERE conversation_id = $1`, [id])).rowCount,
+    ).toBe(0);
   });
 });

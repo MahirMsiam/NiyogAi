@@ -4,6 +4,7 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { getContainer } from '@/container';
 import type { Locale } from '@/shared/kernel';
 import { Card } from '@/ui/Card';
+import { ChatPanel } from '@/ui/ChatPanel';
 import { EmptyState } from '@/ui/EmptyState';
 
 export default async function JobsPage({ params }: PageProps<'/[locale]/jobs'>) {
@@ -53,6 +54,9 @@ export default async function JobsPage({ params }: PageProps<'/[locale]/jobs'>) 
           })}
         </ul>
       )}
+      <div className="mt-10">
+        <ChatPanel hrEmail={c.assistant.hrContact} />
+      </div>
     </>
   );
 }

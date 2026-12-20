@@ -22,6 +22,7 @@ import honorifics from './data/honorifics.json';
 import universities from './data/bd-universities.json';
 import { generateCandidates } from './candidates';
 import { renderCv } from './cv-render';
+import { seedKnowledge, wipeKnowledge } from './knowledge';
 import { seedJobs } from './jobs';
 import { SEED_STAFF, upsertStaff } from './staff';
 import { seedOffers } from './offers';
@@ -137,6 +138,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
   if (!ALLOWED_ENVS.includes(o.appEnv))
     throw new Error(`Refusing to seed: APP_ENV is "${o.appEnv}"; seeding runs only in dev, test or demo`);
   await wipe(o.db);
+  await wipeKnowledge(o.db);
   const clock = fixedClock(o.now.toISOString());
   const audit = createAuditWriter(clock);
   const store = createFileStore(o.db);
@@ -290,6 +292,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
   await seedViva(o.db, jobs, o.now);
   await seedOffers(o.db, jobs, o.now, o.dataEncryptionKey);
   await seedPracticeBank(o.db);
+  await seedKnowledge({ db: o.db, clock, audit, adminId: staff['hr.admin@shapla.test']! });
   return { secrets };
 }
 

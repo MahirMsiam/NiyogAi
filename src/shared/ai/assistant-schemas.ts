@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 /** What `assistant.chat` returns: the answer and the chunk ids it relied on (`status` is the status block). */
 export const assistantChatReplySchema = z.object({
-  answer: z.string().min(1).max(4000),
-  usedChunkIds: z.array(z.string().min(1).max(100)).max(10),
+  answer: z.string().min(1).max(1200),
+  usedChunkIds: z.array(z.string().min(1).max(100)).max(4),
 });
 export type AssistantChatReply = z.infer<typeof assistantChatReplySchema>;
 
