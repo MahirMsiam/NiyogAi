@@ -241,7 +241,7 @@ describe('answers and scoring (C3)', () => {
 describe('review fixes (C3b)', () => {
   /** A practice service whose speech-to-text port counts calls and can break the database afterwards. */
   function spied() {
-    const { stt, practice } = build();
+    const { stt } = build();
     const state = { calls: 0, breakSelectAfterStt: false };
     let failSelect = false;
     const db = new Proxy(t.db, {
