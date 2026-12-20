@@ -77,7 +77,10 @@ describe('accept', () => {
     expect(audit).toHaveLength(1);
     expect(audit[0]!.data).toEqual({ offerId, applicationId });
     expect(await x.queued('OfferAccepted')).toHaveLength(1);
-    expect(await x.queued('EmployeeCreated')).toHaveLength(1);
+    // One event, one job per handler listening (the test sink and the check-in scheduler).
+    const created = await x.queued('EmployeeCreated');
+    expect(new Set(created.map((r) => (r.data as { id: string }).id)).size).toBe(1);
+    expect(created).toHaveLength(2);
   });
 
   it('refuses another candidate, staff and a malformed id', async () => {
