@@ -37,7 +37,7 @@ export type OfferView = {
   expiresAt: Date | null;
   acceptedAt: Date | null;
 };
-export type StaffOfferRow = OfferView & { candidateCode: string; fullName: string };
+export type StaffOfferRow = OfferView & { candidateCode: string; fullName: string; draftedBy: string };
 
 type Row = typeof offers.$inferSelect;
 export const toView = (r: Row): OfferView => ({
@@ -383,7 +383,7 @@ export function createDrafting(deps: OnboardingDeps) {
     const rowOf = async (r: Row): Promise<StaffOfferRow> => {
       const s = await pipeline.getForAssessment(r.applicationId);
       const w = await who(r.applicationId, s?.jobPostingId ?? '');
-      return { ...toView(r), candidateCode: w.candidateCode, fullName: w.fullName };
+      return { ...toView(r), candidateCode: w.candidateCode, fullName: w.fullName, draftedBy: r.draftedBy };
     };
     return ok({
       waitingForDraft: await Promise.all(selected.map((a) => who(a.applicationId, a.jobPostingId))),

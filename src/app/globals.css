@@ -1,2 +1,16 @@
 @import 'tailwindcss';
 @import '../ui/tokens.css';
+
+/* Offer letter: print only the letter (the page chrome and forms carry .print-hide). */
+@media print {
+  .print-hide,
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+  .offer-letter-box {
+    border: 0;
+    padding: 0;
+  }
+}

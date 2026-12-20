@@ -226,7 +226,8 @@
       "error": "Something went wrong. Please try again."
     },
     "openAssessment": "Open the assessment",
-    "openViva": "Choose your viva time"
+    "openViva": "Choose your viva time",
+    "openOffer": "Read your offer"
   },
   "status": {
     "advance": "Moving forward",
@@ -363,7 +364,8 @@
       "queue": "CV screening",
       "assessment": "Assessment review",
       "accommodations": "Written requests",
-      "viva": "Viva"
+      "viva": "Viva",
+      "offers": "Offers"
     },
     "viva": {
       "title": "Viva panel",
@@ -585,6 +587,51 @@
       "errorGeneric": "The pause could not be lifted. Try again.",
       "forbidden": "Your role cannot see pauses.",
       "back": "Back to the queue"
+    },
+    "offers": {
+      "title": "Offers",
+      "intro": "Draft an offer for each selected candidate. A second HR administrator approves it before the candidate sees it.",
+      "forbidden": "Only HR can see offers.",
+      "groupWaiting": "Selected, waiting for a draft",
+      "groupApproval": "Drafted, waiting for approval",
+      "groupApproved": "Approved, waiting for the candidate",
+      "empty": "Nothing here.",
+      "captionWaiting": "Selected candidates without an offer",
+      "captionApproval": "Offers waiting for approval",
+      "captionApproved": "Approved offers",
+      "col": {
+        "code": "Candidate",
+        "name": "Name",
+        "job": "Position",
+        "salary": "Salary",
+        "joining": "Joining date",
+        "expires": "Open until",
+        "actions": "Actions"
+      },
+      "draftTitle": "Draft an offer",
+      "candidate": "Candidate",
+      "candidatePlaceholder": "Choose a selected candidate",
+      "salary": "Salary (BDT per month)",
+      "salaryHelp": "Whole taka; it must be inside the position band.",
+      "joiningDate": "Joining date",
+      "joiningHelp": "Format YYYY-MM-DD.",
+      "location": "Work location",
+      "managerName": "Reporting manager",
+      "managerEmail": "Reporting manager email",
+      "create": "Save the draft",
+      "created": "The draft was saved.",
+      "approve": "Approve",
+      "approvedDone": "The offer was approved and the candidate was told.",
+      "ownDraft": "You drafted this offer, so a different administrator must approve it.",
+      "withdrawReason": "Reason for withdrawing",
+      "withdrawHelp": "At least 10 characters. It is kept in the audit log.",
+      "withdraw": "Withdraw the offer",
+      "withdrawn": "The offer was withdrawn.",
+      "reasonShort": "Give a reason of at least 10 characters.",
+      "errorValidation": "Check the fields. The salary must be inside the band and the date must be in the future.",
+      "errorConflict": "This offer changed or already exists. Reload the page.",
+      "errorForbidden": "You are not allowed to do this.",
+      "errorGeneric": "Something went wrong. Please try again."
     }
   },
   "viva": {
@@ -699,5 +746,36 @@
     "practiceNote": "Practice mode is coming soon. Until then, use these ideas on your own.",
     "back": "Back to my applications",
     "notFound": "We could not find this feedback."
+  },
+  "offers": {
+    "title": "Your offer",
+    "back": "Back to my applications",
+    "noAccess": "We could not find this offer.",
+    "letterLabel": "Offer letter",
+    "print": "Save or print",
+    "expires": "Open until {date}.",
+    "status": {
+      "approved": "Waiting for your answer",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired"
+    },
+    "acceptedNote": "You accepted this offer on {date}. HR will contact you about joining.",
+    "declinedNote": "You declined this offer. Nothing else is needed from you.",
+    "expiredNote": "This offer has expired. Please contact HR if you still want to join.",
+    "acceptTitle": "Accept this offer",
+    "acceptHelp": "Type your full name exactly as it is on your application. This works as your signature.",
+    "nameLabel": "Your full name",
+    "accept": "Accept the offer",
+    "withdrawsWarning": "If you accept, your other live applications are withdrawn, because one person takes one position.",
+    "errorName": "The name does not match the one on your application. Check it and try again.",
+    "errorGone": "This offer can no longer be accepted. Reload the page to see its state.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "declineTitle": "Decline this offer",
+    "declineNote": "If you decline, the offer closes and cannot be reopened by you.",
+    "decline": "Decline the offer",
+    "declineConfirm": "Do you really want to decline this offer?",
+    "declineYes": "Yes, decline",
+    "declineCancel": "Keep the offer"
   }
 }

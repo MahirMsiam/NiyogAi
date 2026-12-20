@@ -22,12 +22,19 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
   const user = await currentUser();
   if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/me/applications`)}`);
   if (isStaff(user.role)) redirect(`/${locale}/staff/queue`);
-  const [t, ts, format, apps] = await Promise.all([
+  const { pipeline, onboarding } = getContainer();
+  const [t, ts, format, apps, offers] = await Promise.all([
     getTranslations('me'),
     getTranslations('status'),
     getFormatter(),
-    getContainer().pipeline.getApplicationsForUser(user.id),
+    pipeline.getApplicationsForUser(user.id),
+    onboarding.offers.myOffers(user),
   ]);
+  const offerByApplication = new Map(
+    (offers.ok ? offers.value : [])
+      .filter((o) => o.status === 'approved')
+      .map((o) => [o.applicationId, o.offerId]),
+  );
   return (
     <>
       <h1 className="text-h1 font-bold">{t('title')}</h1>
@@ -72,6 +79,13 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
                 {VIVA_OPEN.includes(a.status) ? (
                   <div className="mt-3">
                     <ButtonLink href={`/${locale}/me/viva/${a.id}`}>{t('openViva')}</ButtonLink>
+                  </div>
+                ) : null}
+                {offerByApplication.has(a.id) ? (
+                  <div className="mt-3">
+                    <ButtonLink href={`/${locale}/me/offers/${offerByApplication.get(a.id)}`}>
+                      {t('openOffer')}
+                    </ButtonLink>
                   </div>
                 ) : null}
                 <ReuploadCv
