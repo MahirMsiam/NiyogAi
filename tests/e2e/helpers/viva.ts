@@ -122,5 +122,5 @@ export async function vivaCase(page: Page, baseURL: string, info: TestInfo, tag:
         idOf(CHAIR),
       ],
     );
-  return { applicationId };
+  return { applicationId, email };
 }

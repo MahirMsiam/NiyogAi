@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, jsonb, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { scheduling } from '@/shared/db/schemas';
+import type { VivaReport } from '../domain/viva-report';
 
 const ts = (n: string) => timestamp(n, { withTimezone: true, mode: 'date' });
 
@@ -69,5 +70,31 @@ export const panelScores = scheduling.table(
   (t) => [
     uniqueIndex('panel_scores_booking_member_uq').on(t.bookingId, t.memberId),
     check('panel_scores_recommendation', sql`${t.recommendation} IN ('advance', 'hold', 'not_advance')`),
+  ],
+);
+
+/** A report for a candidate who ended `not_selected` or `lapsed`. Drafts wait for HR; one row per application and kind. */
+export const vivaFeedback = scheduling.table(
+  'viva_feedback',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    applicationId: uuid('application_id').notNull(),
+    kind: text('kind').notNull(),
+    report: jsonb('report').$type<VivaReport>().notNull(),
+    status: text('status').notNull().default('draft'),
+    releasedBy: uuid('released_by'),
+    releasedAt: ts('released_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('viva_feedback_application_kind_uq').on(t.applicationId, t.kind),
+    check('viva_feedback_kind', sql`${t.kind} IN ('not_selected', 'lapsed')`),
+    check('viva_feedback_status', sql`${t.status} IN ('draft', 'released')`),
+    check('viva_feedback_released_at', sql`${t.status} = 'draft' OR ${t.releasedAt} IS NOT NULL`),
+    // A lapsed notice waits for HR only after a no-show (D8, D12).
+    check(
+      'viva_feedback_draft_kind',
+      sql`${t.kind} = 'not_selected' OR ${t.status} = 'released' OR coalesce(${t.report}->>'step', '') = 'viva_attendance'`,
+    ),
   ],
 );

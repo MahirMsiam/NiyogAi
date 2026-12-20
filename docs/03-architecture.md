@@ -97,6 +97,8 @@ seed/                        # synthetic data generators and fixtures
 4. `app/` imports module `index.ts` and `ui/` only.
 5. No circular dependencies between modules.
 
+**Amendment (Plan 4):** FBK-05 (the `not_selected` and `lapsed` viva reports) lives in `scheduling`, not `evaluation`: `scheduling` owns the panel ratings and already imports `evaluation`, so the reverse import would be circular (rule 5).
+
 Dependency injection: each module exports a `createXModule(deps)` factory; a composition root (`src/shared/container.ts`) wires real adapters, and tests wire fakes. There's no DI framework and no global mutable singletons. The DB pool and the AI gateway are created once in the composition root and passed in.
 
 ### A.5 Technology stack
@@ -241,7 +243,7 @@ Envelope: `{ id: uuid, type, version: 1, occurredAt, actor: {type, id}, correlat
 | `Candidate` (PII: name, phone, district, gender, university) | pipeline | pipeline | evaluation (**redaction input only**), scheduling (after viva invite), trust (aggregates only) | Gender optional | Hard-deleted N days (default 180) after the last job closes, unless hired |
 | `Application`, `Decision`, `ReviewRequest`, `AuditSample` | pipeline | pipeline | all via pipeline API | Unique `(candidate_id, job_posting_id)`; status via state machine only | PII-free rows kept for statistics; links to candidate removed at retention |
 | `Screening`, `AssessmentAttempt`, `Response`, `StageScore`, `FeedbackReport` | evaluation | evaluation | pipeline (bands), staff UI, candidate (own feedback) | Every AI score stores model, provider, prompt version, input hash | Raw answers and audio deleted with the candidate; scores kept anonymised |
-| `VivaSlot`, `Booking`, `PanelScore` | scheduling | scheduling | pipeline, staff UI | One booking per slot (unique); one active booking per application | With candidate retention |
+| `VivaSlot`, `Booking`, `PanelScore`, `VivaFeedback` | scheduling | scheduling | pipeline, staff UI, candidate (own released report) | One booking per slot (unique); one active booking per application | With candidate retention |
 | `Offer`, `Employee`, `Document`, `CheckIn` | onboarding | onboarding (until an HRIS adapter exists; then the HRIS is authoritative for `Employee`) | identity (access level), assistant, staff UI | Salary within band; approver ≠ drafter | Employee data: per company policy (demo: indefinitely) |
 | `KnowledgeDocument`, `Chunk` | assistant | assistant | assistant only | Chunk inherits document's `min_access_level`; unpublished never retrieved | Versioned |
 | `Conversation`, `Message`, `PracticeSession` | assistant | assistant | the owning user | — | 30 days |
@@ -297,7 +299,7 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/applications/{id}/assessment/stages/{n}` | GET, PATCH (autosave) | owner |
 | `/applications/{id}/assessment/stages/{n}/start`, `/submit` | POST | owner |
 | `/applications/{id}/assessment/stages/3/responses/{qid}/audio` | POST (multipart) | owner |
-| `/feedback/{applicationId}` | GET | owner |
+| `/feedback/{applicationId}` | GET (adds `kind`: `declined`, `not_selected` or `lapsed`; a `not_selected` or `lapsed` report is visible only once released) | owner |
 | `/viva/slots?applicationId=` | GET | owner (invited) |
 | `/bookings` | POST `{applicationId, slotId}` | owner |
 | `/bookings/{id}/reschedule` | POST `{slotId}` (once, at least 24 h before the slot) | owner |
@@ -317,6 +319,8 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/staff/bookings/{id}/outcome` | POST `{selected \| not_selected, reason}` | panel chair, HR |
 | `/staff/bookings/{id}/no-show` | POST | panel chair, HR |
 | `/staff/applications/{id}/viva-reopen` | POST `{reason}` | HR |
+| `/staff/viva-feedback` | GET (drafts waiting for release) | HR |
+| `/staff/viva-feedback/{applicationId}/release` | POST (replays by `Idempotency-Key`) | HR |
 | `/staff/offers` | GET (open offers), POST (draft), POST `/{id}/approve`, POST `/{id}/withdraw` | HR (GET, draft), HR admin (approve, withdraw) |
 | `/staff/knowledge` | GET, POST, PATCH, POST `/{id}/publish` | HR admin |
 | `/staff/analytics/*` | GET | HR, HR admin |

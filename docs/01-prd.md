@@ -321,7 +321,7 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 | DEC-07, TRU-05 | Pipeline / Trust | UNIT-PAUSE-*, INT-PAUSE-01 | Implemented (audit-agreement trigger, lift, audit); unit tests pass (`domain/pause.test.ts`, route authz); INT-PAUSE-01 NOT VERIFIED (no database here). **Partly met:** the fairness-monitor trigger (adverse-impact ratio) arrives in Plan 5 (D4) |
 | DEC-03 | Pipeline | UNIT-AUDIT-*, INT-AUDIT-SAMPLE-* | Implemented (daily seeded draw, blind review, reinstate); `domain/audit-sample.test.ts` and route authz pass; integration NOT VERIFIED (no database here) |
 | DEC-04 | Pipeline | UNIT-REVIEW-*, INT-REVIEW-* | Implemented (7-day request, HR decision, email); `domain/review-request.test.ts` and route authz pass; integration NOT VERIFIED (no database here) |
-| FBK-05 | Evaluation | INT-FBK-* | Planned |
+| FBK-05 | Scheduling | INT-FBK-05 (B1-B4: `viva-feedback*.int.test.ts`, `viva-feedback-routes.int.test.ts`, `seed/viva.int.test.ts`), E2E-FBK-05 | Built in `scheduling` (`viva_feedback`), Plan 4 PR B. Integration tests: see the Plan 4 status line. E2E-FBK-05 written, NOT VERIFIED. Bangla wording synthetic, not HR-reviewed |
 | APP-05 | Pipeline | E2E-01, SEC-IDOR-01 | Planned |
 | SCR-01, SCR-05 | Evaluation | UNIT-SCR-ELIG-*, UNIT-BAND-* | Verified (server; shadow mode sends AI results to HR review) |
 | SCR-02 | Evaluation | INT-SCR-PARSE-* | Verified (server, generated files; PDF memory limit is a process watch, not a hard cap; re-upload screen is Plan 1 Task 12) |

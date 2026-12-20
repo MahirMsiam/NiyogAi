@@ -365,6 +365,7 @@
       "assessment": "Assessment review",
       "accommodations": "Written requests",
       "viva": "Viva",
+      "viva-feedback": "Viva feedback",
       "offers": "Offers"
     },
     "viva": {
@@ -588,6 +589,27 @@
       "forbidden": "Your role cannot see pauses.",
       "back": "Back to the queue"
     },
+    "vivaFeedback": {
+      "title": "Viva feedback to release",
+      "intro": "Reports for candidates who were not selected or whose application lapsed. A person releases each one; the candidate sees nothing until then. Reports hold bands only, never scores or comments.",
+      "forbidden": "Only HR can open this page.",
+      "empty": "No viva feedback is waiting.",
+      "caption": "Viva feedback waiting for release",
+      "col": {
+        "code": "Candidate",
+        "job": "Job",
+        "kind": "Kind",
+        "report": "Report",
+        "action": "Action"
+      },
+      "kind": {
+        "not_selected": "Not selected",
+        "lapsed": "Application ended"
+      },
+      "release": "Release",
+      "releaseFor": "Release feedback for {code}",
+      "error": "The feedback was not released. It may have been released already. Refresh and try again."
+    },
     "offers": {
       "title": "Offers",
       "intro": "Draft an offer for each selected candidate. A second HR administrator approves it before the candidate sees it.",
@@ -745,7 +767,20 @@
     "practice": "How to practise",
     "practiceNote": "Practice mode is coming soon. Until then, use these ideas on your own.",
     "back": "Back to my applications",
-    "notFound": "We could not find this feedback."
+    "notFound": "We could not find this feedback.",
+    "vivaTitle": "Feedback on your viva",
+    "lapsedTitle": "About your application",
+    "band": {
+      "strong": "Strong",
+      "ok": "Fair",
+      "to_improve": "To work on"
+    },
+    "criteria": {
+      "knowledge": "Knowledge",
+      "communication": "Communication",
+      "problem_solving": "Problem solving",
+      "role_fit": "Fit with the role"
+    }
   },
   "offers": {
     "title": "Your offer",

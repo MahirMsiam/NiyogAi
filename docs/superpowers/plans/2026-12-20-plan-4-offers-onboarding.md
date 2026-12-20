@@ -4,6 +4,8 @@
 
 **Part A status (2026-12-20, branch `feat/plan-4-offers`):** IMPLEMENTED: onboarding module (offer drafting, approval by a second admin, withdraw, accept, decline, expiry), the `EmployeeCreated` identity handler, offer routes with idempotency, offer pages, seed (`seed/offers.ts`) and the route-walk guarantees test. Unit and integration tests pass. NOT VERIFIED: E2E-05 and the offer pages' browser spec were not run (no `pnpm seed`, no compose stack); HR has not reviewed the letter wording or the Bangla strings; the salary unit "BDT per month" (D7) is an assumption; `accept_ip` is correct only when `TRUSTED_PROXY_HOPS` matches the real proxy chain; concurrency was tested with 2 callers, not 20; real SMTP was not tried; the accept and expiry transactions take pooled connections (audit, notify, publish) while the global audit lock is held, so pool exhaustion under heavy load is a documented residual risk, not tested. Part B (FBK-05) is not started in this branch.
 
+**Status of Part B (2026-12-20):** B1-B4 implemented on branch `feat/plan-4-viva-feedback`. Verified by running: `pnpm test` (52 files, 477 tests), `pnpm test:int` (33 files, 352 tests, includes the B2 handler, B3 route and seed tests), `pnpm lint`, `pnpm typecheck`, `pnpm depcruise`, `pnpm format:check`, `pnpm build`. NOT VERIFIED: `tests/e2e/viva-feedback.spec.ts` (written, never run: needs the compose stack and `pnpm seed`), axe results in `en` and `bn`, the email arriving in Mailpit, and `viva-flow.spec.ts` against the seed change. Bangla text is synthetic, not HR-reviewed. Part A is not covered by this line.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** After the viva, HR drafts an offer, a second admin approves it, the candidate accepts by typing their name, and an employee record exists; candidates who end `not_selected` or `lapsed` get an honest report built only from the panel's averaged ratings, released by a person. Tests try to break guarantees O1–O5 and F1.
@@ -283,7 +285,7 @@ Shared constants used by every task: HR = `hr_recruiter`, `hr_admin`; approver =
 
 ## PART B — PR 2: `not_selected` and `lapsed` reports (FBK-05)
 
-Spec: the design doc section "The not_selected and lapsed reports (PR B, FBK-05)", D8, D9, F1. Tasks B1-B4 are in dependency order. Branch from the state after PR A, or from `main`; if PR A is not merged, the migration below is `0024_viva_feedback`, otherwise `0025_viva_feedback`. Everything below says `0025`.
+Spec: the design doc section "The not_selected and lapsed reports (PR B, FBK-05)", D8, D9, F1. Tasks B1-B4 are in dependency order. Branch from the state after PR A, or from `main`; if PR A is not merged, the migration below is `0025_viva_feedback`, otherwise `0025_viva_feedback`. Everything below says `0025`.
 
 ### Deviations from the design (the code forced these)
 
