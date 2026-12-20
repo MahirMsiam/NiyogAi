@@ -42,14 +42,36 @@ export async function staffSignIn(
   email: string,
   secret: string,
 ): Promise<Page> {
+  return withLock(`staff-sign-in:${email}`, () => signInLocked(browser, baseURL, email, secret));
+}
+
+/** Runs `fn` while holding a Postgres advisory lock shared by every worker; closing the connection releases it. */
+export async function withLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
   const lock = new Client({ connectionString: env('DATABASE_MIGRATOR_URL') });
   await lock.connect();
   try {
-    await lock.query(`SELECT pg_advisory_lock(hashtext($1))`, [`staff-sign-in:${email}`]);
-    return await signInLocked(browser, baseURL, email, secret);
+    await lock.query(`SELECT pg_advisory_lock(hashtext($1))`, [key]);
+    return await fn();
   } finally {
-    await lock.end(); // closing the connection releases the session lock
+    await lock.end();
   }
+}
+
+/** The seeded employee signs in by email code (one inbox, so concurrent specs take turns). */
+export async function employeeSignIn(page: Page, baseURL: string, email: string): Promise<void> {
+  await withLock(`staff-sign-in:${email}`, async () => {
+    await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [email]);
+    const headers = { origin: baseURL };
+    const since = new Date(Date.now() - 1000);
+    await page.request.post('/api/auth/email-otp/send-verification-otp', {
+      headers,
+      data: { email, type: 'sign-in' },
+    });
+    const otp = otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text);
+    expect(
+      (await page.request.post('/api/auth/sign-in/email-otp', { headers, data: { email, otp } })).status(),
+    ).toBe(200);
+  });
 }
 
 async function signInLocked(browser: Browser, baseURL: string, email: string, secret: string): Promise<Page> {

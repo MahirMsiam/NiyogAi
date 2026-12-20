@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import bn from '../../messages/bn.json';
 import en from '../../messages/en.json';
 import { expectNoAxeViolations } from './helpers/axe';
-import { emailWithSubject, latestEmail, otpFrom } from './helpers/mailpit';
-import { SECRETS, sql, staffSignIn } from './helpers/viva';
+import { emailWithSubject } from './helpers/mailpit';
+import { SECRETS, employeeSignIn, sql, staffSignIn } from './helpers/viva';
 
 // E2E-ONB-04. Needs the compose stack, `pnpm seed` (the seeded employee, staff secrets), AI_FAKE=1 and
 // DOCUMENT_VERIFIER=fake. Run on the mobile project. NOT VERIFIED until it is run against the stack.
@@ -26,7 +26,7 @@ test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, 
   test.skip(!secrets[RECRUITER], 'The recruiter has no seeded secret (NOT VERIFIED)');
   const [emp] = await sql<{ id: string; email: string }>(
     `SELECT e.id, u.email FROM onboarding.employees e JOIN identity."user" u ON u.id = e.user_id
-      WHERE u.role = 'employee' LIMIT 1`,
+      WHERE u.role = 'employee' AND u.email LIKE 'seed.%' ORDER BY u.email LIMIT 1`,
   );
   test.skip(!emp, 'no seeded employee (NOT VERIFIED)');
   const doc = async (type: string, slot: number) =>
@@ -39,19 +39,7 @@ test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, 
     )[0];
 
   // The seeded employee signs in by e-mail code.
-  await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [emp!.email]);
-  const headers = { origin: baseURL! };
-  const since = new Date(Date.now() - 1000);
-  await page.request.post('/api/auth/email-otp/send-verification-otp', {
-    headers,
-    data: { email: emp!.email, type: 'sign-in' },
-  });
-  const otp = otpFrom((await latestEmail(emp!.email, since)).text);
-  expect(
-    (
-      await page.request.post('/api/auth/sign-in/email-otp', { headers, data: { email: emp!.email, otp } })
-    ).status(),
-  ).toBe(200);
+  await employeeSignIn(page, baseURL!, emp!.email);
 
   for (const [locale, m] of [
     ['bn', bn],
