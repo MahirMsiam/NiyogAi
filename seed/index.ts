@@ -1,7 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { and, inArray, like } from 'drizzle-orm';
+import { and, eq, inArray, like } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
+import { usageCounters } from '@/modules/assistant/infrastructure/schema';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { jobConfigVersions, jobPostings, positions, questions } from '@/modules/jobs/infrastructure/schema';
 import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/assessment/infrastructure/schema';
@@ -50,6 +51,8 @@ export type SeedOptions = {
  */
 async function wipe(db: Db) {
   await withTx(db, async (tx) => {
+    // So a re-run of the practice e2e is not stopped by yesterday's daily cap rows.
+    await tx.delete(usageCounters).where(eq(usageCounters.kind, 'practice'));
     const users = (await tx.select({ id: user.id }).from(user).where(like(user.email, SEED_EMAILS))).map(
       (u) => u.id,
     );

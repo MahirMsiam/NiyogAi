@@ -105,7 +105,10 @@ export const practiceSessions = assistant.table(
     family: text('family').notNull(),
     questionIds: uuid('question_ids').array().notNull(),
     /** Questions whose first answer was too short; each gets one retry. */
-    retried: uuid('retried').array().notNull().default(sql`'{}'::uuid[]`),
+    retried: uuid('retried')
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     status: text('status').notNull().default('active'),
     ratings: jsonb('ratings'),
     feedback: jsonb('feedback'),
@@ -128,5 +131,8 @@ export const practiceAnswers = assistant.table(
     transcript: text('transcript').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.sessionId, t.questionId] }), index('practice_answers_created_idx').on(t.createdAt)],
+  (t) => [
+    primaryKey({ columns: [t.sessionId, t.questionId] }),
+    index('practice_answers_created_idx').on(t.createdAt),
+  ],
 );

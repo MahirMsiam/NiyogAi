@@ -1,5 +1,11 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { loadPrompt, practiceFeedbackSchema, type LlmPort, type PracticeFeedback, type SttPort } from '@/shared/ai';
+import {
+  loadPrompt,
+  practiceFeedbackSchema,
+  type LlmPort,
+  type PracticeFeedback,
+  type SttPort,
+} from '@/shared/ai';
 import { withTx, type Db } from '@/shared/db/client';
 import { DomainError, err, newId, ok, type Clock, type Locale, type Result } from '@/shared/kernel';
 import {
@@ -18,8 +24,7 @@ type Ratings = PracticeFeedback['ratings'];
 type Feedback = Pick<PracticeFeedback, 'strengths' | 'improvements'>;
 
 export type StartResult =
-  | { status: 'started'; sessionId: string; questions: PracticeQuestion[] }
-  | { status: 'over_cap' };
+  { status: 'started'; sessionId: string; questions: PracticeQuestion[] } | { status: 'over_cap' };
 export type AnswerResult =
   | { status: 'retry' } // too short: one more try for this question
   | { status: 'next'; answered: number }
@@ -56,7 +61,9 @@ export function createPractice(deps: {
 }) {
   const { db } = deps;
   const allowed = (u: Actor): Result<null> =>
-    ROLES.includes(u.role) ? ok(null) : err(new DomainError('forbidden', 'Practice is for candidates and employees'));
+    ROLES.includes(u.role)
+      ? ok(null)
+      : err(new DomainError('forbidden', 'Practice is for candidates and employees'));
 
   async function start(user: Actor, input: { family: string; lang: Locale }): Promise<Result<StartResult>> {
     const role = allowed(user);
@@ -76,7 +83,8 @@ export function createPractice(deps: {
       .orderBy(sql`random()`)
       .limit(PRACTICE_QUESTIONS_PER_SESSION);
     // The slot is spent even so: the cap counts starts, and an empty bank is an operator error.
-    if (picked.length < PRACTICE_QUESTIONS_PER_SESSION) return err(conflict('The practice bank is not ready'));
+    if (picked.length < PRACTICE_QUESTIONS_PER_SESSION)
+      return err(conflict('The practice bank is not ready'));
     const [row] = await db
       .insert(practiceSessions)
       .values({ userId: user.id, family: input.family, questionIds: picked.map((q) => q.id) })
@@ -147,7 +155,8 @@ export function createPractice(deps: {
       .from(practiceAnswers)
       .where(eq(practiceAnswers.sessionId, sessionId));
     // In order, once each: the next question is the first one without an answer.
-    if (s.questionIds[done.length] !== input.questionId) return err(conflict('Answer the questions in order'));
+    if (s.questionIds[done.length] !== input.questionId)
+      return err(conflict('Answer the questions in order'));
 
     const correlationId = newId();
     const heard = await deps.stt.transcribe({
@@ -170,15 +179,29 @@ export function createPractice(deps: {
 
     // The primary key refuses a second answer for the same question, even from a parallel request.
     const saved = await withTx(db, async (tx) => {
-      await tx.select({ id: practiceSessions.id }).from(practiceSessions).where(eq(practiceSessions.id, sessionId)).for('update');
-      const [fresh] = await tx.select({ status: practiceSessions.status }).from(practiceSessions).where(eq(practiceSessions.id, sessionId));
+      await tx
+        .select({ id: practiceSessions.id })
+        .from(practiceSessions)
+        .where(eq(practiceSessions.id, sessionId))
+        .for('update');
+      const [fresh] = await tx
+        .select({ status: practiceSessions.status })
+        .from(practiceSessions)
+        .where(eq(practiceSessions.id, sessionId));
       if (fresh?.status !== 'active') return null;
       const rows = await tx
         .insert(practiceAnswers)
         .values({ sessionId, questionId: input.questionId, transcript })
         .onConflictDoNothing()
         .returning({ q: practiceAnswers.questionId });
-      return rows.length ? (await tx.select({ q: practiceAnswers.questionId }).from(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId))).length : null;
+      return rows.length
+        ? (
+            await tx
+              .select({ q: practiceAnswers.questionId })
+              .from(practiceAnswers)
+              .where(eq(practiceAnswers.sessionId, sessionId))
+          ).length
+        : null;
     });
     if (saved === null) return err(conflict('This question was already answered'));
     if (saved < s.questionIds.length) return ok({ status: 'next', answered: saved });

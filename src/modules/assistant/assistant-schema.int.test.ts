@@ -29,7 +29,10 @@ describe('assistant schema', () => {
     const tables = await app.query<{ t: string }>(
       `SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'assistant' ORDER BY 1`,
     );
-    expect(tables.rows.map((r) => r.t)).toEqual(['chunks', 'knowledge_documents', 'usage_counters']);
+    // Later migrations add their own tables, so this checks only that the first three exist.
+    expect(tables.rows.map((r) => r.t)).toEqual(
+      expect.arrayContaining(['chunks', 'knowledge_documents', 'usage_counters']),
+    );
     const ext = await app.query(`SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'`);
     expect(ext.rowCount).toBe(1);
   });

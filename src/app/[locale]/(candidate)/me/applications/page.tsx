@@ -23,9 +23,10 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
   if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/me/applications`)}`);
   if (isStaff(user.role)) redirect(`/${locale}/staff/queue`);
   const { pipeline, onboarding } = getContainer();
-  const [t, ts, format, apps, offers] = await Promise.all([
+  const [t, ts, tp, format, apps, offers] = await Promise.all([
     getTranslations('me'),
     getTranslations('status'),
+    getTranslations('practice'),
     getFormatter(),
     pipeline.getApplicationsForUser(user.id),
     onboarding.offers.myOffers(user),
@@ -38,6 +39,11 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
   return (
     <>
       <h1 className="text-h1 font-bold">{t('title')}</h1>
+      <div className="mt-2">
+        <ButtonLink variant="secondary" href={`/${locale}/practice`}>
+          {tp('link')}
+        </ButtonLink>
+      </div>
       {apps.length === 0 ? (
         <div className="mt-8">
           <EmptyState message={t('empty')} />

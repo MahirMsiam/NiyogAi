@@ -21,6 +21,10 @@ export const POST = vivaRoute({
     if (!parsed.success) return invalid('Send questionId and lang with the audio');
     const mime = sniffAudio(upload.value.file.bytes);
     if (!mime) return invalid('Upload a webm, ogg or mp4 recording');
-    return c.assistant.practice.answer(user, id.data, { ...parsed.data, audio: upload.value.file.bytes, mime });
+    return c.assistant.practice.answer(user, id.data, {
+      ...parsed.data,
+      audio: upload.value.file.bytes,
+      mime,
+    });
   },
 });

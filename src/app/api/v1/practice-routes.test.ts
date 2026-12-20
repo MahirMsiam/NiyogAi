@@ -27,7 +27,10 @@ afterAll(() => {
   delete (globalThis as { __niyogContainer?: unknown }).__niyogContainer;
 });
 beforeEach(() => {
-  session = { id: `${U.slice(0, -4)}${String(n++).padStart(4, '0')}`, role: 'candidate' } as unknown as SessionUser;
+  session = {
+    id: `${U.slice(0, -4)}${String(n++).padStart(4, '0')}`,
+    role: 'candidate',
+  } as unknown as SessionUser;
   reply = () => ok({ status: 'next', answered: 1 });
   vi.clearAllMocks();
 });
@@ -37,11 +40,18 @@ const ctx = { params: Promise.resolve({ id: ID }) } as never;
 const headers = { 'idempotency-key': 'k1' };
 const startReq = (body: unknown) =>
   start(
-    new Request(base, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }),
+    new Request(base, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    }),
     ctx,
   );
 const WEBM = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]);
-async function answerReq(fields: Record<string, string> = { questionId: Q, lang: 'en' }, bytes: Uint8Array = WEBM) {
+async function answerReq(
+  fields: Record<string, string> = { questionId: Q, lang: 'en' },
+  bytes: Uint8Array = WEBM,
+) {
   const form = new FormData();
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
   form.append('audio', new File([bytes as BlobPart], 'a.webm', { type: 'audio/webm' }));
@@ -50,7 +60,11 @@ async function answerReq(fields: Record<string, string> = { questionId: Q, lang:
   const body = await res.arrayBuffer();
   return new Request(`${base}/${ID}/answers`, {
     method: 'POST',
-    headers: { ...headers, 'content-type': res.headers.get('content-type')!, 'content-length': String(body.byteLength) },
+    headers: {
+      ...headers,
+      'content-type': res.headers.get('content-type')!,
+      'content-length': String(body.byteLength),
+    },
     body,
   });
 }
@@ -92,10 +106,16 @@ describe('practice routes', () => {
   it('refuses unknown fields, a bad id, a bad language and audio that is not audio', async () => {
     expect((await startReq({ family: 'x', lang: 'en', extra: 1 })).status).toBe(400);
     expect((await startReq({ family: 'x', lang: 'fr' })).status).toBe(400);
-    expect((await answer(await answerReq({ questionId: Q, lang: 'en', applicationId: ID }), ctx)).status).toBe(400);
+    expect(
+      (await answer(await answerReq({ questionId: Q, lang: 'en', applicationId: ID }), ctx)).status,
+    ).toBe(400);
     expect((await answer(await answerReq({ questionId: 'nope', lang: 'en' }), ctx)).status).toBe(400);
-    expect((await answer(await answerReq(undefined, new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])), ctx)).status).toBe(400);
-    expect((await getOne(new Request(`${base}/x`), { params: Promise.resolve({ id: 'x' }) } as never)).status).toBe(404);
+    expect(
+      (await answer(await answerReq(undefined, new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])), ctx)).status,
+    ).toBe(400);
+    expect(
+      (await getOne(new Request(`${base}/x`), { params: Promise.resolve({ id: 'x' }) } as never)).status,
+    ).toBe(404);
     expect(practice.answer.mock).toMatchObject({ calls: [] });
   });
 });

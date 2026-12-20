@@ -1,5 +1,9 @@
 /** The three role families, named after the seeded job slugs' question banks. */
-export const PRACTICE_FAMILIES = ['medical-information-officer', 'field-counsellor', 'production-officer'] as const;
+export const PRACTICE_FAMILIES = [
+  'medical-information-officer',
+  'field-counsellor',
+  'production-officer',
+] as const;
 export type PracticeFamily = (typeof PRACTICE_FAMILIES)[number];
 
 export const PRACTICE_QUESTIONS_PER_SESSION = 3;
@@ -10,7 +14,11 @@ export const PRACTICE_MIN_WORDS = 3;
 export const PRACTICE_RUBRIC = {
   criteria: [
     { id: 'relevance', labelEn: 'Answers the question asked', labelBn: 'প্রশ্নের উত্তর দেওয়া' },
-    { id: 'reasoning', labelEn: 'Gives a reason or a step-by-step approach', labelBn: 'কারণ বা ধাপে ধাপে পদ্ধতি' },
+    {
+      id: 'reasoning',
+      labelEn: 'Gives a reason or a step-by-step approach',
+      labelBn: 'কারণ বা ধাপে ধাপে পদ্ধতি',
+    },
     { id: 'example', labelEn: 'Gives a concrete example', labelBn: 'একটি বাস্তব উদাহরণ' },
   ],
 } as const;

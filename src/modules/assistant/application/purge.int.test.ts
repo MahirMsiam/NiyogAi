@@ -53,7 +53,12 @@ describe('assistant.purge', () => {
       (
         await t.db
           .insert(practiceSessions)
-          .values({ userId: user, family: 'field-counsellor', questionIds: [newId()], createdAt: ago(days * 24) })
+          .values({
+            userId: user,
+            family: 'field-counsellor',
+            questionIds: [newId()],
+            createdAt: ago(days * 24),
+          })
           .returning({ id: practiceSessions.id })
       )[0]!.id;
     const [old, fresh] = [await mk(31), await mk(2)];
