@@ -242,7 +242,13 @@ function build(): Container {
           },
   });
   onboarding.register(runtime);
-  const assistant = createAssistant({ db, clock });
+  const assistant = createAssistant({
+    db,
+    clock,
+    llm,
+    stt,
+    practiceLimits: { userDaily: cfg.PRACTICE_USER_DAILY, globalDaily: cfg.PRACTICE_GLOBAL_DAILY },
+  });
   assistant.register(runtime);
   identity.register(runtime, audit);
   const idempotent = createIdempotency(db, clock);
