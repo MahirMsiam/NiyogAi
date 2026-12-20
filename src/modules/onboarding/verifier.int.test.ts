@@ -183,6 +183,8 @@ describe('the verify job (P3)', () => {
   });
 
   it('ignores a payload that is not a document id', async () => {
-    await expect(fire(makeEvent('DocumentUploaded', SYSTEM, { documentId: 'x' }, x.clock))).rejects.toThrow();
+    await expect(
+      fire(makeEvent('DocumentUploaded', SYSTEM, { documentId: 'x' }, x.clock)),
+    ).resolves.not.toThrow();
   });
 });

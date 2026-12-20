@@ -66,8 +66,14 @@ export function createVerification(deps: OnboardingDeps) {
     /** Runs the job's work now (the seed has no worker). */
     verifyNow: (documentId: string) => withTx(deps.db, (tx) => verify(tx, documentId)),
     register(runtime: JobsRuntime): void {
-      runtime.registerHandler('onboarding.verify_document', 'DocumentUploaded', (e: DomainEvent, tx: Tx) =>
-        verify(tx, payload.parse(e.payload).documentId),
+      runtime.registerHandler(
+        'onboarding.verify_document',
+        'DocumentUploaded',
+        async (e: DomainEvent, tx: Tx) => {
+          // A malformed payload can never succeed, so it is dropped instead of retried.
+          const p = payload.safeParse(e.payload);
+          if (p.success) await verify(tx, p.data.documentId);
+        },
       );
     },
   };
