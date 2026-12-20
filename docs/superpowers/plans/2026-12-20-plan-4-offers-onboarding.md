@@ -283,7 +283,7 @@ Shared constants used by every task: HR = `hr_recruiter`, `hr_admin`; approver =
 
 ## PART B — PR 2: `not_selected` and `lapsed` reports (FBK-05)
 
-Spec: the design doc section "The not_selected and lapsed reports (PR B, FBK-05)", D8, D9, F1. Tasks B1-B4 are in dependency order. Branch from the state after PR A, or from `main`; if PR A is not merged, the migration below is `0024_viva_feedback`, otherwise `0025_viva_feedback`. Everything below says `0025`.
+Spec: the design doc section "The not_selected and lapsed reports (PR B, FBK-05)", D8, D9, F1. Tasks B1-B4 are in dependency order. Branch from the state after PR A, or from `main`; if PR A is not merged, the migration below is `0025_viva_feedback`, otherwise `0025_viva_feedback`. Everything below says `0025`.
 
 ### Deviations from the design (the code forced these)
 
