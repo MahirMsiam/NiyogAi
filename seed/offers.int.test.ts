@@ -1,0 +1,75 @@
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createDb, createPool } from '@/shared/db/client';
+import { startTestDb, type TestDb } from '../tests/helpers/db';
+import { runSeed } from './index';
+import { seedOffers } from './offers';
+
+let t: TestDb;
+let migrator: ReturnType<typeof createPool>;
+const opts = () => ({
+  db: createDb(migrator),
+  appEnv: 'test',
+  candidates: 90,
+  seed: 42,
+  now: new Date('2026-11-27T10:00:00.000Z'),
+  dataEncryptionKey: Buffer.alloc(32, 7).toString('base64'),
+});
+
+beforeAll(async () => {
+  t = await startTestDb();
+  migrator = createPool(t.migratorUrl, 2);
+}, 120_000);
+afterAll(async () => {
+  await migrator?.end();
+  await t?.stop();
+});
+
+const rows = async (q: ReturnType<typeof sql>) => (await t.db.execute(q)).rows;
+const counts = async () => ({
+  offers: (await rows(sql`SELECT 1 FROM onboarding.offers`)).length,
+  employees: (await rows(sql`SELECT 1 FROM onboarding.employees`)).length,
+  selected: (await rows(sql`SELECT 1 FROM pipeline.applications WHERE status = 'selected'`)).length,
+  offered: (await rows(sql`SELECT 1 FROM pipeline.applications WHERE status = 'offered'`)).length,
+  hired: (await rows(sql`SELECT 1 FROM pipeline.applications WHERE status = 'hired'`)).length,
+});
+
+describe('offers seed', () => {
+  // Runs first, on an empty database: fewer than three waiting applications must be a no-op, not a throw.
+  it('skips the examples on a small seed instead of throwing', async () => {
+    await expect(
+      seedOffers(createDb(migrator), [], new Date('2026-11-27T10:00:00.000Z')),
+    ).resolves.toBeUndefined();
+    expect((await counts()).offers).toBe(0);
+  });
+
+  it('leaves one selected, one offered and one hired application', async () => {
+    await runSeed(opts());
+    expect(await counts()).toEqual({ offers: 2, employees: 1, selected: 1, offered: 1, hired: 1 });
+
+    const offered = await rows(sql`
+      SELECT o.status, o.approved_by, o.drafted_by FROM onboarding.offers o
+      JOIN pipeline.applications a ON a.id = o.application_id WHERE a.status = 'offered'`);
+    expect(offered).toHaveLength(1);
+    expect(offered[0]!.status).toBe('approved');
+    expect(offered[0]!.approved_by).not.toBe(offered[0]!.drafted_by);
+
+    const hired = await rows(sql`
+      SELECT e.access_level, p.access_level AS expected FROM onboarding.employees e
+      JOIN pipeline.applications a ON a.id = e.application_id
+      JOIN jobs.job_postings j ON j.id = a.job_posting_id
+      JOIN jobs.positions p ON p.id = j.position_id WHERE a.status = 'hired'`);
+    expect(hired).toHaveLength(1);
+    expect(hired[0]!.access_level).toBe(hired[0]!.expected);
+
+    const audit = await rows(sql`
+      SELECT o.id FROM onboarding.offers o WHERE NOT EXISTS (
+        SELECT 1 FROM trust.audit_log l WHERE l.entity_id = o.id::text AND l.action LIKE 'offer.%')`);
+    expect(audit).toHaveLength(0);
+  });
+
+  it('is safe to run twice: same shape, no duplicates', async () => {
+    await runSeed(opts());
+    expect(await counts()).toEqual({ offers: 2, employees: 1, selected: 1, offered: 1, hired: 1 });
+  });
+});

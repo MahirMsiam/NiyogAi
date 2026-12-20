@@ -334,7 +334,8 @@ Test IDs are defined in 06 Test Strategy. Context names are defined in 03 Archit
 | VIV-01, 02, 04, 05 | Scheduling | UNIT-VIV-*, scheduling and guarantee integration tests, E2E-04 | Verified on 2026-12-19 (server, API, browser; local Postgres, fake email). INT-VIV-CONC-01 was run with 2 concurrent bookings, not 20. Viva rubric is synthetic and not HR-reviewed |
 | VIV-03 | Scheduling | timers and bookings integration tests | Verified for the queue and the once-only send with a fake email port; a real SMTP send with the `.ics` attachment was NOT VERIFIED. Panel reminders are English only |
 | VIV-06 | Scheduling | none | Not built (P1) |
-| ONB-01..05 | Onboarding | UNIT-ONB-*, INT-ONB-*, E2E-05 | Planned |
+| ONB-01..03 | Onboarding | `domain/{offer,letter,name}.test.ts`, `drafting.int.test.ts`, `guards.int.test.ts`, `acceptance.int.test.ts`, `expiry.int.test.ts`, `onboarding-schema.int.test.ts`, `guarantees.test.ts` (under `src/modules/onboarding`), `seed/offers.int.test.ts`; E2E-05 | Implemented on `feat/plan-4-offers` (service, guards, routes, pages, seed). Unit and integration tests pass; E2E-05 and the offer pages' browser spec NOT VERIFIED (not run); HR has not reviewed the letter or the Bangla; salary unit "BDT per month" is an assumption; `accept_ip` is right only with the correct `TRUSTED_PROXY_HOPS`; concurrency tested with 2 callers; real SMTP not tried |
+| ONB-04..05 | Onboarding | UNIT-ONB-*, INT-ONB-*, E2E-05 | Planned |
 | AST-01..06 | Assistant | UNIT-AST-FILTER-*, INT-AST-*, EVAL-LEAK, EVAL-GROUND | Planned |
 | PRC-01..02 | Assistant | INT-PRC-*, E2E-06 | Planned |
 | TRU-01..04 | Trust | UNIT-AUDIT-*, INT-AUDIT-TAMPER-01, UNIT-FAIR-* | Planned |

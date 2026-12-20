@@ -170,11 +170,17 @@
       "breakpoints": true
     },
     {
+      "idx": 24,
+      "version": "7",
+      "when": 1797919602056,
+      "tag": "0024_onboarding",
+      "breakpoints": true
+    },
+    {
       "idx": 25,
       "version": "7",
       "when": 1798006002056,
       "tag": "0025_viva_feedback",
       "breakpoints": true
-    }
-  ]
+    }  ]
 }
