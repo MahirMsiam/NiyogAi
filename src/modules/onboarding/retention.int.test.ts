@@ -34,13 +34,20 @@ beforeEach(async () => {
 });
 
 const D = () => x.onboarding.documents;
-const nid = (number = NID, user = EMP) =>
+const nidPending = (number = NID, user = EMP) =>
   D().upload(user, {
     type: 'nid',
     slot: 1,
     nidNumber: number,
     file: { bytes: pdf('scan'), fileName: 'n.pdf' },
   });
+// Retention only touches a decided NID, so most tests upload one and verify it.
+const nid = async (number = NID, user = EMP) => {
+  await nidPending(number, user);
+  await t.db.execute(
+    sql`UPDATE onboarding.documents SET status = 'verified' WHERE status = 'pending' AND type = 'nid'`,
+  );
+};
 const cert = () =>
   D().upload(EMP, {
     type: 'certificate',
@@ -76,6 +83,17 @@ describe('NID retention (P2)', () => {
     expect((await docs())[0]!.nid_number_enc).not.toBeNull();
     expect(await fileCount()).toBe(1);
     at(90);
+    expect(await D().purgeExpired()).toBe(1);
+    expect((await docs())[0]!.nid_number_enc).toBeNull();
+  });
+
+  it('leaves a pending or unresolved NID alone, and purges accepted ones', async () => {
+    await nidPending();
+    at(91);
+    expect(await D().purgeExpired()).toBe(0);
+    await t.db.execute(sql`UPDATE onboarding.documents SET status = 'needs_review'`);
+    expect(await D().purgeExpired()).toBe(0);
+    await t.db.execute(sql`UPDATE onboarding.documents SET status = 'accepted'`);
     expect(await D().purgeExpired()).toBe(1);
     expect((await docs())[0]!.nid_number_enc).toBeNull();
   });

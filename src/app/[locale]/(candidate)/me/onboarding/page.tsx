@@ -68,7 +68,7 @@ export default async function OnboardingPage({ params }: PageProps<'/[locale]/me
                 {status === 'needs_review' ? (
                   <p className="mt-2 text-muted-foreground">{t('needsNote')}</p>
                 ) : null}
-                {d ? (
+                {d?.hasFile ? (
                   <p className="mt-2">
                     <a className="text-primary underline" href={`/api/v1/me/documents/${d.id}/file`}>
                       {t('download')}

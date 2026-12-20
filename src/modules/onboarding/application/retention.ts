@@ -21,7 +21,13 @@ export function createRetention(deps: OnboardingDeps) {
       .select()
       .from(documents)
       .where(
-        and(eq(documents.type, 'nid'), isNull(documents.nidPurgedAt), inArray(documents.employeeId, joined)),
+        and(
+          eq(documents.type, 'nid'),
+          isNull(documents.nidPurgedAt),
+          // A pending or unresolved row is still waiting on verification or HR, which need the scan.
+          inArray(documents.status, ['verified', 'accepted']),
+          inArray(documents.employeeId, joined),
+        ),
       )
       .for('update');
     for (const d of due) {

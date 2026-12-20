@@ -28,6 +28,8 @@ export type DocumentView = {
   /** Never the number or its ciphertext. */
   nidLast4: string | null;
   claim: Record<string, unknown>;
+  /** False once the file is gone (NID retention), so there is nothing to download. */
+  hasFile: boolean;
   createdAt: Date;
 };
 
@@ -39,6 +41,7 @@ export const toDocumentView = (r: Row): DocumentView => ({
   status: r.status as DocumentStatus,
   nidLast4: r.nidLast4,
   claim: r.claim as Record<string, unknown>,
+  hasFile: r.fileId !== null,
   createdAt: r.createdAt,
 });
 

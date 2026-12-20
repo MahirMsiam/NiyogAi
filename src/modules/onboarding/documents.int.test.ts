@@ -216,6 +216,19 @@ describe('reading', () => {
     expect(other.ok && other.value).toHaveLength(0);
   });
 
+  it('reports hasFile false once the scan is purged', async () => {
+    await nidUpload();
+    const has = async () => {
+      const m = await D().listMine(EMP);
+      return m.ok && m.value[0]!.hasFile;
+    };
+    expect(await has()).toBe(true);
+    await t.db.execute(
+      sql`UPDATE onboarding.documents SET nid_number_enc = NULL, file_id = NULL, nid_purged_at = now()`,
+    );
+    expect(await has()).toBe(false);
+  });
+
   it('gives the owner the decrypted scan and nobody else', async () => {
     const r = await nidUpload();
     const id = r.ok ? r.value.id : '';
