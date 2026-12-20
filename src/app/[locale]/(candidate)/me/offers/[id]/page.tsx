@@ -35,7 +35,7 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/me/offe
         {back}
       </>
     );
-  const { offer, letterHtml } = view.value;
+  const { offer, letter } = view.value;
   const date = (d: Date) => format.dateTime(d, { dateStyle: 'long', timeZone: 'Asia/Dhaka' });
   const tone = { approved: 'action', accepted: 'advance', declined: 'decline', expired: 'decline' } as const;
   const status = offer.status as keyof typeof tone;
@@ -49,8 +49,24 @@ export default async function OfferPage({ params }: PageProps<'/[locale]/me/offe
         aria-label={t('letterLabel')}
         className="offer-letter-box mt-6 rounded-md border border-border bg-surface p-5"
       >
-        {/* The letter is built by the domain function, which escapes every candidate and HR value. */}
-        <div dangerouslySetInnerHTML={{ __html: letterHtml }} />
+        <article className="offer-letter" data-version={letter.version} lang={letter.locale}>
+          <h1>{letter.heading}</h1>
+          <p>
+            <em>{letter.note}</em>
+          </p>
+          <p>{letter.greeting}</p>
+          <p>{letter.body}</p>
+          <table>
+            <tbody>
+              {letter.rows.map((r) => (
+                <tr key={r.label}>
+                  <th>{r.label}</th>
+                  <td>{r.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
       </section>
       <div className="print-hide mt-6 grid gap-4">
         {offer.expiresAt && status === 'approved' ? (

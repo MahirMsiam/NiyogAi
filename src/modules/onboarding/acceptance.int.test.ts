@@ -276,8 +276,8 @@ describe('candidate views', () => {
   it('shows an approved offer with the letter in the candidate locale, and an accepted one', async () => {
     const { offerId } = await x.approvedOffer();
     const r = await O().getForCandidate(CAND, offerId);
-    expect(r.ok && r.value.letterHtml).toContain('30000');
-    expect(r.ok && r.value.letterHtml).toContain('Offer of employment');
+    expect(r.ok && r.value.letter.rows.map((x) => x.value)).toContain('30000');
+    expect(r.ok && r.value.letter.heading).toBe('Offer of employment');
     expect(r.ok && r.value.letterVersion).toBe('offer-letter-v1');
     await accept(offerId);
     const after = await O().getForCandidate(CAND, offerId);

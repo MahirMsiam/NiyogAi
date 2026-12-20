@@ -2,7 +2,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { isStaff, type SessionUser } from '@/modules/identity';
 import { DomainError, err, ok, type Result } from '@/shared/kernel';
-import { LETTER_VERSION, renderLetter } from '../domain/letter';
+import { LETTER_VERSION, letterParts, type LetterParts } from '../domain/letter';
 import type { OfferStatus } from '../domain/offer';
 import { offers } from '../infrastructure/schema';
 import { letterInput, notFound, toView, type OfferView, type OnboardingDeps } from './drafting';
@@ -17,7 +17,7 @@ export function createViews(deps: OnboardingDeps) {
   async function getForCandidate(
     user: SessionUser,
     offerId: string,
-  ): Promise<Result<{ offer: OfferView; letterHtml: string; letterVersion: string }>> {
+  ): Promise<Result<{ offer: OfferView; letter: LetterParts; letterVersion: string }>> {
     if (isStaff(user.role)) return err(new DomainError('forbidden', 'Not allowed for this role'));
     if (!uuid.safeParse(offerId).success) return notFound();
     const [o] = await deps.db.select().from(offers).where(eq(offers.id, offerId));
@@ -28,7 +28,7 @@ export function createViews(deps: OnboardingDeps) {
     if (!subject || !position || !o.expiresAt) return err(new DomainError('not_found', 'Offer not found'));
     return ok({
       offer: toView(o),
-      letterHtml: renderLetter(letterInput(o, subject.known.fullName, position), user.locale),
+      letter: letterParts(letterInput(o, subject.known.fullName, position), user.locale),
       letterVersion: o.letterVersion ?? LETTER_VERSION,
     });
   }

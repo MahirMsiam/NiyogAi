@@ -54,22 +54,47 @@ const TEXT = {
   },
 } as const;
 
-export function renderLetter(i: LetterInput, locale: Locale): string {
+export type LetterParts = {
+  locale: Locale;
+  version: string;
+  heading: string;
+  note: string;
+  greeting: string;
+  body: string;
+  rows: { label: string; value: string }[];
+};
+
+/** The one source of the letter's content: plain text, escaped by whoever renders it (React, or `renderLetter`). */
+export function letterParts(i: LetterInput, locale: Locale): LetterParts {
   const t = TEXT[locale];
-  const row = (k: string, v: string) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
+  return {
+    locale,
+    version: LETTER_VERSION,
+    heading: t.title,
+    note: t.note,
+    greeting: `${t.dear} ${i.candidateName},`,
+    body: t.body,
+    rows: [
+      { label: t.position, value: locale === 'bn' ? i.positionTitleBn : i.positionTitleEn },
+      { label: t.salary, value: String(i.salary) },
+      { label: t.joining, value: i.joiningDate },
+      { label: t.location, value: i.location },
+      { label: t.manager, value: `${i.reportingManagerName} (${i.reportingManagerEmail})` },
+      { label: t.expires, value: dhakaDate(i.expiresAt) },
+    ],
+  };
+}
+
+export function renderLetter(i: LetterInput, locale: Locale): string {
+  const p = letterParts(i, locale);
   return [
-    `<article class="offer-letter" data-version="${LETTER_VERSION}" lang="${locale}">`,
-    `<h1>${esc(t.title)}</h1>`,
-    `<p><em>${esc(t.note)}</em></p>`,
-    `<p>${esc(t.dear)} ${esc(i.candidateName)},</p>`,
-    `<p>${esc(t.body)}</p>`,
+    `<article class="offer-letter" data-version="${p.version}" lang="${locale}">`,
+    `<h1>${esc(p.heading)}</h1>`,
+    `<p><em>${esc(p.note)}</em></p>`,
+    `<p>${esc(p.greeting)}</p>`,
+    `<p>${esc(p.body)}</p>`,
     '<table>',
-    row(t.position, locale === 'bn' ? i.positionTitleBn : i.positionTitleEn),
-    row(t.salary, String(i.salary)),
-    row(t.joining, i.joiningDate),
-    row(t.location, i.location),
-    row(t.manager, `${i.reportingManagerName} (${i.reportingManagerEmail})`),
-    row(t.expires, dhakaDate(i.expiresAt)),
+    ...p.rows.map((r) => `<tr><th>${esc(r.label)}</th><td>${esc(r.value)}</td></tr>`),
     '</table>',
     '</article>',
   ].join('\n');

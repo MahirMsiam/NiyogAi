@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LETTER_VERSION, letterSha256, renderLetter, type LetterInput } from './letter';
+import { LETTER_VERSION, letterParts, letterSha256, renderLetter, type LetterInput } from './letter';
 
 const FIXTURE: LetterInput = {
   candidateName: 'Rahim Uddin',
@@ -26,6 +26,16 @@ describe('offer-letter-v1', () => {
     const html = renderLetter({ ...FIXTURE, candidateName: '<script>x</script>' }, 'en');
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
+  });
+
+  it.each(['bn', 'en'] as const)('has structured parts in %s, with names as plain text', (locale) => {
+    const p = letterParts({ ...FIXTURE, candidateName: '<script>x</script>' }, locale);
+    const values = p.rows.map((r) => r.value);
+    expect(values).toContain('30000');
+    expect(values).toContain('2027-01-15');
+    expect(values.some((v) => v.includes('Karim Hasan'))).toBe(true);
+    expect(p.greeting).toContain('<script>x</script>');
+    expect(p.locale).toBe(locale);
   });
 
   it('is stable for equal input', () => {
