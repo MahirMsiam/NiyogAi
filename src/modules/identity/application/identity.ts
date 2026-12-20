@@ -1,9 +1,12 @@
 import { eq, inArray } from 'drizzle-orm';
+import type { AuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
+import type { JobsRuntime } from '@/shared/jobs';
 import type { AccessLevel, Clock, Locale } from '@/shared/kernel';
 import { isStaff, type Role } from '../domain/roles';
 import { createAuth, type AuthDeps } from '../infrastructure/auth';
 import { session, staffMfa, user } from '../infrastructure/schema';
+import { registerEmployeeHandler } from './employee-handler';
 import { createMfa } from './mfa';
 import { STAFF_ABSOLUTE_MS, STAFF_IDLE_MS, type SessionUser } from './session';
 
@@ -64,6 +67,8 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
         .where(inArray(user.id, ids));
       return new Map(rows.map((r) => [r.id, r.role as Role]));
     },
+    /** Registers the job handlers; the audit writer is passed here because the container builds it after identity. */
+    register: (runtime: JobsRuntime, audit: AuditWriter) => registerEmployeeHandler(runtime, { audit }),
     /** Records activity for idle tracking (getSessionUser already does this). */
     touchSession: async (headers: Headers) => void (await getSessionUser(headers)),
   };

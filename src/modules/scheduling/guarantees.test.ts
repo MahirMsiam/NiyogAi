@@ -4,8 +4,13 @@ import { decideTransition, TRANSITIONS } from '@/modules/pipeline/domain/transit
 import { SYSTEM, type Actor } from '@/shared/kernel';
 
 const VIVA_TARGETS = ['viva_scheduled', 'viva_completed', 'selected', 'not_selected'];
+// withdraw_offer also lands on `selected` but belongs to onboarding, not the viva stage.
+const OFFER_EVENTS: readonly string[] = ['send_offer', 'accept_offer', 'decline_offer', 'withdraw_offer'];
 const rows = TRANSITIONS.filter(
-  (t) => VIVA_TARGETS.includes(t.to) || t.event === 'record_no_show' || t.event === 'lapse_viva_booking',
+  (t) =>
+    (VIVA_TARGETS.includes(t.to) && t.event !== 'withdraw_offer') ||
+    t.event === 'record_no_show' ||
+    t.event === 'lapse_viva_booking',
 );
 const AI: Actor = { type: 'ai', id: null };
 const CANDIDATE: Actor = { type: 'candidate', id: 'c1' } as Actor;
@@ -35,7 +40,7 @@ describe('G4: the viva-stage transition table', () => {
   it('every human-only outcome event is guarded', () => {
     for (const r of rows.filter((x) => x.actors.every((a) => a === 'human')))
       expect(GUARDED_EVENTS).toContain(r.event);
-    expect([...GUARDED_EVENTS].sort()).toEqual([
+    expect([...GUARDED_EVENTS].filter((e) => !OFFER_EVENTS.includes(e)).sort()).toEqual([
       'complete_viva',
       'record_no_show',
       'reject_candidate',

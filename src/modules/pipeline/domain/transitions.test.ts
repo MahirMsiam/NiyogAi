@@ -24,6 +24,7 @@ describe('UNIT-PIPE-SM', () => {
     'declined>assessment_invited',
     'declined>viva_invited',
     'lapsed>viva_invited',
+    'offered>selected',
   ];
 
   it('every HUMAN transition rejects every other actor with human_decision_required', () => {
@@ -32,6 +33,12 @@ describe('UNIT-PIPE-SM', () => {
     for (const t of rows)
       for (const a of ['system', 'ai', 'candidate'] as const)
         expect(code(decideTransition(t.from, t.event, actor(a)))).toBe('human_decision_required');
+  });
+
+  it('withdraw_offer is human only', () => {
+    for (const a of ['system', 'ai', 'candidate'] as const)
+      expect(code(decideTransition('offered', 'withdraw_offer', actor(a)))).toBe('human_decision_required');
+    expect(code(decideTransition('offered', 'withdraw_offer', actor('human')))).toBe('selected');
   });
 
   it('no transition allows ai', () => {

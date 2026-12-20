@@ -6,9 +6,18 @@ import { withTx } from '@/shared/db/client';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import type { Role } from '@/modules/identity';
-import { invalid, validateJobConfig, type JobConfig } from '../domain/config';
+import { invalid, jobConfigSchema, validateJobConfig, type JobConfig } from '../domain/config';
 import { jobConfigVersions, jobPostings, positions } from '../infrastructure/schema';
 import { questionReader } from './questions';
+
+export type PositionTerms = {
+  positionId: string;
+  titleBn: string;
+  titleEn: string;
+  accessLevel: number;
+  salaryMin: number;
+  salaryMax: number;
+};
 
 export type StaffActor = { id: string; role: Role };
 
@@ -230,7 +239,27 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
         .select({ config: jobConfigVersions.config })
         .from(jobConfigVersions)
         .where(eq(jobConfigVersions.id, id));
-      return row?.config ?? null;
+      // Older stored versions lack newer fields (offerExpiryDays, vivaBookingWindowDays): apply the schema defaults.
+      const parsed = jobConfigSchema.safeParse(row?.config);
+      return parsed.success ? parsed.data : (row?.config ?? null);
+    },
+
+    /** The position behind a job: title, access level and salary band. null if unknown or malformed. */
+    async getPositionForJob(jobPostingId: string): Promise<PositionTerms | null> {
+      if (!z.uuid().safeParse(jobPostingId).success) return null;
+      const [row] = await deps.db
+        .select({
+          positionId: positions.id,
+          titleBn: positions.titleBn,
+          titleEn: positions.titleEn,
+          accessLevel: positions.accessLevel,
+          salaryMin: positions.salaryMin,
+          salaryMax: positions.salaryMax,
+        })
+        .from(jobPostings)
+        .innerJoin(positions, eq(positions.id, jobPostings.positionId))
+        .where(eq(jobPostings.id, jobPostingId));
+      return row ?? null;
     },
 
     /** Titles and closing time of any job, open or not. */

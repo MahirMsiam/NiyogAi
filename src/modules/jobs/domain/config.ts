@@ -43,6 +43,7 @@ export const jobConfigSchema = z.object({
   assessmentWindowDays: z.number().int().min(1).max(30),
   // Older stored configs lack this field.
   vivaBookingWindowDays: z.number().int().min(1).max(30).default(7),
+  offerExpiryDays: z.number().int().min(1).max(30).default(7),
 });
 
 export type JobConfig = z.infer<typeof jobConfigSchema>;
@@ -59,6 +60,7 @@ export const TEMPLATE_DEFAULTS = {
   stageWeights: { s1: 30, s2: 30, s3: 40 },
   assessmentWindowDays: 5,
   vivaBookingWindowDays: 7,
+  offerExpiryDays: 7,
 } as const;
 
 export function invalid(message: string, issues: z.core.$ZodIssue[]) {

@@ -197,7 +197,8 @@ describe('G4: only code under scheduling can pass a guarded event', () => {
           : [];
     });
   const files = walk('src').map((f) => f.split(path.sep).join('/'));
-  const outside = files.filter((f) => !f.startsWith('src/modules/scheduling/'));
+  const OFFER_EVENTS = ['send_offer', 'accept_offer', 'decline_offer', 'withdraw_offer'];
+  const ownerOf = (e: string) => (OFFER_EVENTS.includes(e) ? 'onboarding' : 'scheduling');
   const quoted = (e: string) => new RegExp(`['"\`]${e}['"\`]`);
 
   it('scans a non-trivial number of files', () => {
@@ -205,8 +206,9 @@ describe('G4: only code under scheduling can pass a guarded event', () => {
   });
 
   it.each([...GUARDED_EVENTS])(
-    'no source outside scheduling mentions %s, except the pipeline table and guard list',
+    'no source outside its owning module mentions %s, except the pipeline table and guard list',
     (e) => {
+      const outside = files.filter((f) => !f.startsWith(`src/modules/${ownerOf(e)}/`));
       const allowed = ['src/modules/pipeline/domain/transitions.ts', 'src/modules/pipeline/domain/guards.ts'];
       const hits = outside.filter((f) => !allowed.includes(f) && quoted(e).test(readFileSync(f, 'utf8')));
       expect(hits).toEqual([]);

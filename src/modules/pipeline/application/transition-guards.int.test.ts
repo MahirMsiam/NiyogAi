@@ -181,4 +181,65 @@ describe('transition guards', () => {
     expect(r.ok).toBe(true);
     expect(guard).not.toHaveBeenCalled();
   });
+
+  describe('offer events', () => {
+    const CASES = [
+      ['send_offer', 'selected', SYSTEM],
+      ['accept_offer', 'offered', { type: 'candidate' as const, id: rahim.id }],
+      ['decline_offer', 'offered', { type: 'candidate' as const, id: rahim.id }],
+      ['withdraw_offer', 'offered', hr],
+    ] as const;
+
+    it.each(CASES)('%s is refused with no guard registered', async (event, from, actor) => {
+      const id = await applied();
+      await setStatus(id, from);
+      const r = await pipeline.transition({ applicationId: id, event, actor, reason: 'Withdrawn by HR' });
+      expect(!r.ok && r.error.code).toBe('forbidden');
+      expect(!r.ok && r.error.details).toEqual({ reason: 'guard_missing' });
+      expect(await state(id)).toEqual({ status: from, audits: 0 });
+    });
+
+    it('withdraw_offer moves offered to selected with a real reason', async () => {
+      const id = await applied();
+      await setStatus(id, 'offered');
+      pipeline.guards.register('withdraw_offer', async () => ok(undefined));
+      const r = await pipeline.transition({
+        applicationId: id,
+        event: 'withdraw_offer',
+        actor: hr,
+        reason: 'Salary revised',
+      });
+      expect(r.ok).toBe(true);
+      expect(await state(id)).toEqual({ status: 'selected', audits: 1 });
+    });
+
+    it('withdraw_offer with a 3-character reason is refused', async () => {
+      const id = await applied();
+      await setStatus(id, 'offered');
+      pipeline.guards.register('withdraw_offer', async () => ok(undefined));
+      const r = await pipeline.transition({
+        applicationId: id,
+        event: 'withdraw_offer',
+        actor: hr,
+        reason: 'abc',
+      });
+      expect(!r.ok && r.error.code).toBe('validation_failed');
+      expect(await state(id)).toEqual({ status: 'offered', audits: 0 });
+    });
+
+    it('a system actor on withdraw_offer is refused before the guard runs', async () => {
+      const id = await applied();
+      await setStatus(id, 'offered');
+      const guard = vi.fn(async () => ok(undefined));
+      pipeline.guards.register('withdraw_offer', guard);
+      const r = await pipeline.transition({
+        applicationId: id,
+        event: 'withdraw_offer',
+        actor: SYSTEM,
+        reason: 'Salary revised',
+      });
+      expect(!r.ok && r.error.code).toBe('human_decision_required');
+      expect(guard).not.toHaveBeenCalled();
+    });
+  });
 });

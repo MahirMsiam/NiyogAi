@@ -8,6 +8,7 @@ import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/asse
 import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { redact } from '@/modules/evaluation/screening/domain/redact';
+import { employees, offers } from '@/modules/onboarding/infrastructure/schema';
 import { bookings, panelScores, vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import { config } from '@/shared/config/config';
@@ -22,6 +23,7 @@ import { generateCandidates } from './candidates';
 import { renderCv } from './cv-render';
 import { seedJobs } from './jobs';
 import { SEED_STAFF, upsertStaff } from './staff';
+import { seedOffers } from './offers';
 import { seedViva } from './viva';
 
 const ALLOWED_ENVS = ['dev', 'test', 'demo'];
@@ -77,6 +79,8 @@ async function wipe(db: Db) {
     const appIds = [...new Set(apps.map((a) => a.id))];
     const fileIds = [...new Set(apps.flatMap((a) => (a.cv ? [a.cv] : [])))];
     if (appIds.length) {
+      await tx.delete(employees).where(inArray(employees.applicationId, appIds));
+      await tx.delete(offers).where(inArray(offers.applicationId, appIds));
       const bks = tx
         .select({ id: bookings.id })
         .from(bookings)
@@ -269,6 +273,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
     .set({ rulesLockedAt: o.now })
     .where(and(inArray(jobPostings.slug, JOB_SLUGS)));
   await seedViva(o.db, jobs, o.now);
+  await seedOffers(o.db, jobs, o.now);
   return { secrets };
 }
 

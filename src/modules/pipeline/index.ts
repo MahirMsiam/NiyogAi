@@ -35,7 +35,7 @@ export type { GuardRegistry, TransitionGuard } from './application/guards';
 export { ownedApplication } from './application/queries';
 export type { TransitionCommand } from './application/transition';
 export type { NextStep } from './domain/application';
-export type { ApplicationStatus } from './domain/status';
+export { TERMINAL_STATUSES, type ApplicationStatus } from './domain/status';
 export type { TransitionEvent } from './domain/transitions';
 export {
   staffQueue,
