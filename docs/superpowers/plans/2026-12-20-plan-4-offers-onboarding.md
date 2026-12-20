@@ -2,6 +2,8 @@
 
 **Status (2026-12-20):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `origin/main` at `0b0a204`; no command in this plan has been run. Execution waits for the owner's review of the design doc and this plan. **Owner answers needed first: D11 (a person with two offers) and D12 (hold the no-show notice for HR); this plan builds the proposed defaults.**
 
+**Part A status (2026-12-20, branch `feat/plan-4-offers`):** IMPLEMENTED: onboarding module (offer drafting, approval by a second admin, withdraw, accept, decline, expiry), the `EmployeeCreated` identity handler, offer routes with idempotency, offer pages, seed (`seed/offers.ts`) and the route-walk guarantees test. Unit and integration tests pass. NOT VERIFIED: E2E-05 and the offer pages' browser spec were not run (no `pnpm seed`, no compose stack); HR has not reviewed the letter wording or the Bangla strings; the salary unit "BDT per month" (D7) is an assumption; `accept_ip` is correct only when `TRUSTED_PROXY_HOPS` matches the real proxy chain; concurrency was tested with 2 callers, not 20; real SMTP was not tried. Part B (FBK-05) is not started in this branch.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** After the viva, HR drafts an offer, a second admin approves it, the candidate accepts by typing their name, and an employee record exists; candidates who end `not_selected` or `lapsed` get an honest report built only from the panel's averaged ratings, released by a person. Tests try to break guarantees O1–O5 and F1.

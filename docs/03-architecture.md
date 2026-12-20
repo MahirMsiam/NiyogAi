@@ -181,6 +181,7 @@ stateDiagram-v2
   selected --> offered: system on HUMAN offer approval
   offered --> hired: candidate accepts
   offered --> offer_declined: candidate declines / system expiry
+  offered --> selected: HUMAN (hr_admin withdraws the offer)
   declined --> assessment_invited: HUMAN (review overturned, stage 1)
   declined --> viva_invited: HUMAN (review overturned, stage 2)
   lapsed --> viva_invited: HUMAN (one reschedule after a viva no-show)
@@ -211,8 +212,9 @@ Plus `withdrawn` from any non-terminal state (candidate, P1).
 | `AssessmentCompleted {band, combined}` | evaluation | pipeline |
 | `VivaBooked`, `VivaRescheduled` | scheduling | notify, pipeline |
 | `VivaRecorded` | scheduling | pipeline |
-| `OfferApproved`, `OfferAccepted`, `OfferDeclined` | onboarding | pipeline, notify, identity (raise access level on accept) |
-| `EmployeeCreated` | onboarding | assistant (employee mode), onboarding (schedule check-ins) |
+| `OfferApproved`, `OfferAccepted`, `OfferDeclined` | onboarding | notify only (onboarding moves the application itself, see section D) |
+| `OfferExpiryDue` | onboarding (delayed event, at `expires_at`) | onboarding (expire the offer if still open) |
+| `EmployeeCreated` | onboarding | identity (raise access level, never for staff), assistant (employee mode), onboarding (schedule check-ins) |
 | `CheckInRiskHigh` | onboarding | notify (supervisor alert) |
 | `ReviewRequested`, `ReviewResolved` | pipeline | notify |
 | `JobPublished` | jobs | trust (read model), P1 talent-pool matching |
@@ -259,6 +261,7 @@ Envelope: `{ id: uuid, type, version: 1, occurredAt, actor: {type, id}, correlat
 | Client server-state | TanStack Query cache | The component | For interactive views only; invalidated after each mutation; no long-lived client copies |
 | URL state | Query string (filters, page, tab, locale prefix) | The page | Every list view is deep-linkable |
 | Form state | React Hook Form + Zod | The form | Same Zod schema as the API |
+| Cross-module transaction | onboarding runs `pipeline.transitionInTx` inside its own transaction (approve, accept, expire, withdraw); no `OfferApproved -> pipeline` event decides a state | onboarding, pipeline | Lock order: application row, then offer row, then the transition last |
 | Assessment in-progress | Server (`AssessmentAttempt`, autosave every 10 s and on change); browser `IndexedDB` holds **only** unsent audio blobs | evaluation | The server timer is authoritative; on reload the client restores from the server; audio blobs are deleted once uploaded |
 | Session / auth | HttpOnly, Secure, SameSite=Lax session cookie → `identity` session table | identity | Staff: 8 h absolute, 30 min idle; candidates and employees: 7 days. Staff role changes and any downgrade revoke all sessions; the candidate → employee upgrade doesn't (role and access level are read from the DB on every request, so employee mode starts with the next message) |
 | Background workflow | `applications.status` + pg-boss jobs | pipeline, worker | Jobs are idempotent (keyed by `event.id + handler`); the state machine rejects stale transitions |
@@ -314,7 +317,7 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/staff/bookings/{id}/outcome` | POST `{selected \| not_selected, reason}` | panel chair, HR |
 | `/staff/bookings/{id}/no-show` | POST | panel chair, HR |
 | `/staff/applications/{id}/viva-reopen` | POST `{reason}` | HR |
-| `/staff/offers` | POST (draft), POST `/{id}/approve` | HR / HR admin |
+| `/staff/offers` | GET (open offers), POST (draft), POST `/{id}/approve`, POST `/{id}/withdraw` | HR (GET, draft), HR admin (approve, withdraw) |
 | `/staff/knowledge` | GET, POST, PATCH, POST `/{id}/publish` | HR admin |
 | `/staff/analytics/*` | GET | HR, HR admin |
 | `/staff/audit/verify` | POST | sys admin, HR admin |
@@ -337,7 +340,8 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `scheduling.viva_slots` | `id, job_posting_id, starts_at, ends_at, location, room, panel_user_ids uuid[], chair_user_id` | `CHECK(chair_user_id = ANY(panel_user_ids))`; `INDEX(job_posting_id, starts_at)` |
 | `trust.decline_pauses` | `id, job_posting_id, stage, reason (audit_agreement \| adverse_impact), metric jsonb, started_at, lifted_at, lifted_by, lift_reason` | `UNIQUE(job_posting_id, stage) WHERE lifted_at IS NULL` |
 | `scheduling.bookings` | `slot_id, application_id, status` | `UNIQUE(slot_id) WHERE status='active'`; `UNIQUE(application_id) WHERE status='active'` |
-| `onboarding.offers` | `application_id, salary, status, drafted_by, approved_by, letter_version, accepted_at, accept_name, accept_ip` | `CHECK(approved_by <> drafted_by)`; `UNIQUE(application_id)` |
+| `onboarding.offers` | `application_id, salary, status, drafted_by, approved_by, letter_version, accepted_at, accept_name, accept_ip` | `CHECK(approved_by <> drafted_by)`; `UNIQUE(application_id) WHERE status <> 'withdrawn'` |
+| `onboarding.employees` | `user_id, application_id, offer_id, position_title, access_level, joining_date, location, reporting_manager_*` | `UNIQUE(user_id)`, `UNIQUE(application_id)`, `UNIQUE(offer_id)`; `CHECK(access_level BETWEEN 2 AND 5)` |
 | `assistant.chunks` | `document_id, min_access_level, lang, content, embedding vector(384)` | HNSW index on `embedding`; `INDEX(min_access_level)` |
 | `trust.audit_log` | `seq bigserial, occurred_at, actor_type, actor_id, action, entity_type, entity_id, data jsonb, prev_hash, hash` | `UNIQUE(seq)`; trigger rejects UPDATE/DELETE |
 | `notify.emails` | `idempotency_key, to, template, locale, payload, status, attempts` | `UNIQUE(idempotency_key)` |
