@@ -61,6 +61,8 @@ const schema = z
     MAINTENANCE: bool,
     MAINTENANCE_NOTICE: optionalString,
     AUDIT_ANCHOR_EMAIL: z.email(),
+    /** Lowest rank (full-text plus word similarity) at which a knowledge chunk counts as an answer source. */
+    ASSISTANT_MIN_SCORE: z.coerce.number().min(0).max(2).default(0.3),
     LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
   })
   .refine((c) => !c.AI_FAKE || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {

@@ -242,7 +242,7 @@ function build(): Container {
           },
   });
   onboarding.register(runtime);
-  const assistant = createAssistant();
+  const assistant = createAssistant({ db, clock, audit, minScore: cfg.ASSISTANT_MIN_SCORE });
   identity.register(runtime, audit);
   const idempotent = createIdempotency(db, clock);
   return {
