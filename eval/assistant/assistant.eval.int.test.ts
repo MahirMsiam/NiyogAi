@@ -112,7 +112,8 @@ Status of this report: the retrieval and leak numbers below were measured with t
 - Right document among the sources: ${pct(g.anyHit, g.answerable)}
 - Unanswerable questions answered "I do not know" (no source): ${pct(g.refused, g.unanswerable)}
 `;
-    writeFileSync(path.resolve('eval/reports/assistant.md'), text);
+    // Only on request, so a plain test run leaves the committed report alone: EVAL_WRITE_REPORT=1 pnpm test:int eval/assistant
+    if (process.env.EVAL_WRITE_REPORT === '1') writeFileSync(path.resolve('eval/reports/assistant.md'), text);
     expect(result.leak.aboveLevel).toBe(0);
     expect(text).toContain('NOT VERIFIED');
   });

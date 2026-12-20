@@ -153,7 +153,7 @@ export const conversations = assistant.table(
   ],
 );
 
-/** One turn. `chunkIds` are the sources an assistant turn cited (`status` for the status block). */
+/** One turn. `chunkIds` are every source the model was handed for an assistant turn (`status` for the status block). */
 export const messages = assistant.table(
   'messages',
   {

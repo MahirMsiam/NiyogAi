@@ -3,6 +3,7 @@ import type { Locale } from '@/shared/kernel';
 import bn from '../../../../messages/bn.json';
 import en from '../../../../messages/en.json';
 import { MAX_STATUS_LINES } from '../domain/chat-input';
+import { dhakaDay } from './caps';
 
 const MESSAGES = { bn, en };
 
@@ -45,7 +46,7 @@ export function statusLines(apps: MyApplication[], locale: Locale): string[] {
         title(a, locale),
         m.status[LABEL[a.status]],
         next[a.nextStep],
-        m.me.updated.replace('{date}', a.statusChangedAt.toISOString().slice(0, 10)),
+        m.me.updated.replace('{date}', dhakaDay(a.statusChangedAt)),
       ]
         .filter(Boolean)
         .join(' | '),

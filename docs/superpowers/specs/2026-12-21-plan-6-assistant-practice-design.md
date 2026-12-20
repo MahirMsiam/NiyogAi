@@ -121,6 +121,10 @@ Failing-first tests that try to break each guarantee:
 
 `ADR-014`: retrieval is lexical first, embeddings a later adapter; the status "tool" is a code pre-fetch; the `audience` tags are not built (the level is the only filter). `03 §D`: `KnowledgeDocumentPublished` is dropped (indexing is synchronous inside the publish transaction); the `EmployeeCreated → assistant` handler is not needed (the level is read from the user row on each message). `03 §E`: `/assistant/messages` is non-streaming JSON; `/staff/knowledge/{id}/unpublish` added. `04 §A5`: limits become the D7 table, top 3 chunks, public single-turn. `04 §A6`: practice scores synchronously, no job. PRD traceability rows AST-01..06, PRC-01..02, JOB-03 updated on merge.
 
+## Residual risks
+
+A signed-in user who resends an old Idempotency-Key within 24 hours gets the stored answer back even after a level drop or an unpublish; the user already saw that answer, the UI sends fresh keys, and the purge deletes replay bodies after 24 hours. The URL stripper handles a scheme, `www` and a fixed list of TLDs, not every TLD; the prompt forbids links, and answers are plain text that is never rendered as a link.
+
 ## Left to the builder
 
 Names beyond those above; Zod schemas; the exact chunking helper; the lexical rank formula and cut-off (tuned on the seed, kept in config); prompt wording (`assistant.chat.v1`, `practice.feedback.v1`); Bangla and English strings; page layout within `02-design-system.md` (chat panel on the career page, candidate portal and employee page; `/staff/knowledge`; `/practice`); whether the purge job uses pg-boss `schedule` like existing scheduled jobs.
