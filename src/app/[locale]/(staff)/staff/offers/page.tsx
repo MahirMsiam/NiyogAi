@@ -48,6 +48,7 @@ export default async function StaffOffersPage({ params }: PageProps<'/[locale]/s
       cell: (r: (typeof approved)[number]) => (
         <OfferRowActions
           offerId={r.id}
+          version={r.version}
           code={r.candidateCode}
           // Hiding is only a convenience: the service refuses an approval by the drafter or a non-admin.
           canApprove={canApprove && user.role === 'hr_admin' && r.draftedBy !== user.id}

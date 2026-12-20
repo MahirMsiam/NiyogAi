@@ -10,11 +10,13 @@ import { postJson } from '@/ui/post-json';
 /** Approve (shown only to a different hr_admin) and withdraw with a reason. The service checks both again. */
 export function OfferRowActions({
   offerId,
+  version,
   code,
   canApprove,
   ownDraft,
 }: {
   offerId: string;
+  version: number;
   code: string;
   canApprove: boolean;
   ownDraft: boolean;
@@ -40,7 +42,7 @@ export function OfferRowActions({
   return (
     <div className="grid min-w-56 gap-2">
       {canApprove ? (
-        <Button size="sm" loading={busy} onClick={() => send('approve', {})}>
+        <Button size="sm" loading={busy} onClick={() => send('approve', { expectedVersion: version })}>
           {t('approve')}
           <span className="sr-only"> {code}</span>
         </Button>
