@@ -20,6 +20,7 @@ CREATE TABLE "assistant"."practice_sessions" (
 	"question_ids" uuid[] NOT NULL,
 	"retried" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
 	"status" text DEFAULT 'active' NOT NULL,
+	"answering_until" timestamp with time zone,
 	"ratings" jsonb,
 	"feedback" jsonb,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,

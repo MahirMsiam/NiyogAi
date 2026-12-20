@@ -109,6 +109,8 @@ export const practiceSessions = assistant.table(
       .array()
       .notNull()
       .default(sql`'{}'::uuid[]`),
+    /** Set while one answer is being transcribed, so parallel posts cannot each spend speech-to-text budget. */
+    answeringUntil: ts('answering_until'),
     status: text('status').notNull().default('active'),
     ratings: jsonb('ratings'),
     feedback: jsonb('feedback'),
