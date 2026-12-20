@@ -100,6 +100,8 @@ test('E2E-AST candidate: "what is my status?" shows the signed-in candidate thei
   ).toBe(200);
 
   for (const [locale, m] of LOCALES) {
+    // The assistant answers in the signed-in account's own locale, which the seed picks at random.
+    await sql(`UPDATE identity."user" SET locale = $1 WHERE email = $2`, [locale, row!.email]);
     await page.goto(`/${locale}/me/applications`);
     const reply = await ask(page, m, locale === 'bn' ? 'আমার আবেদনের অবস্থা কী?' : "What's my status?");
     const source = reply.getByRole('listitem').first();
