@@ -47,7 +47,7 @@ test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, 
   ] as const) {
     await page.goto(`/${locale}/me/onboarding`);
     await expect(page.getByRole('heading', { level: 1, name: m.documents.title })).toBeVisible();
-    await expect(page.getByText(m.documents.status.needs_review)).toBeVisible();
+    await expect(page.getByText(m.documents.status.needs_review).first()).toBeVisible();
     await expectNoAxeViolations(page);
   }
 
