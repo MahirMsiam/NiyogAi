@@ -27,8 +27,8 @@ export function createPurge(deps: { db: Db; clock: Clock }) {
         and(
           lt(idempotencyKeys.createdAt, new Date(now.getTime() - REPLAY_RETENTION_HOURS * HOUR)),
           or(
-            like(idempotencyKeys.key, '% /api/v1/assistant/%'),
-            like(idempotencyKeys.key, '% /api/v1/practice/%'),
+            like(idempotencyKeys.key, 'POST /api/v1/assistant/%'),
+            like(idempotencyKeys.key, 'POST /api/v1/practice/%'),
           ),
         ),
       );

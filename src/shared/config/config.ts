@@ -66,7 +66,10 @@ const schema = z
     PRACTICE_USER_DAILY: z.coerce.number().int().min(0).default(2),
     PRACTICE_GLOBAL_DAILY: z.coerce.number().int().min(0).default(8),
     /** Where the assistant sends people it cannot answer; dev and test fall back to a fake address. */
-    HR_CONTACT_EMAIL: optionalString,
+    HR_CONTACT_EMAIL: z
+      .email()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     MAINTENANCE: bool,
     MAINTENANCE_NOTICE: optionalString,
     AUDIT_ANCHOR_EMAIL: z.email(),

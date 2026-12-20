@@ -1,6 +1,7 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AccessLevel } from '@/shared/kernel';
+import { chunks, knowledgeDocuments } from './infrastructure/schema';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { ADMIN, buildAssistant } from '../../../tests/helpers/assistant';
 
@@ -68,6 +69,34 @@ describe('the level filter (A1)', () => {
   it('never returns unpublished or edited-since-publish text', async () => {
     for (const q of [UNPUBLISHED, EDITED, 'but now only a draft'])
       expect(await texts(5, q)).not.toMatch(/draftonly|staleversion|only a draft/);
+  });
+  it('filters in the query itself, not only by deleting chunks (backstop)', async () => {
+    const draft = await add('Backstop draft', 'ember tundra signal backstopdraft', 0, 'en', false);
+    const stale = await add('Backstop stale', 'cobalt prairie anchor backstopstale', 0, 'en');
+    const high = await add('Backstop high', 'jade canyon beacon backstophigh', 5, 'en');
+    const row = (documentId: string, content: string, minAccessLevel: number, documentVersion: number) => ({
+      documentId,
+      content,
+      minAccessLevel,
+      documentVersion,
+      lang: 'en' as const,
+    });
+    const [staleDoc] = await t.db.select().from(knowledgeDocuments).where(eq(knowledgeDocuments.id, stale));
+    await t.db
+      .insert(chunks)
+      .values([
+        row(draft, 'ember tundra signal backstopdraft planted', 0, 1),
+        row(stale, 'cobalt prairie anchor backstopstale planted', 0, staleDoc!.version - 1),
+        row(high, 'jade canyon beacon backstophigh planted', 0, 1),
+      ]);
+    const planted = [
+      'ember tundra signal backstopdraft planted',
+      'cobalt prairie anchor backstopstale planted',
+    ];
+    for (const p of planted) expect(await texts(5, p)).not.toContain(p);
+    // The level-0 chunk on a level-5 document is visible to level 5 only because the document is level 5.
+    expect(await texts(0, 'jade canyon beacon backstophigh planted')).not.toContain('backstophigh planted');
+    expect(await texts(5, 'jade canyon beacon backstophigh planted')).toContain('backstophigh planted');
   });
   it('an unpublish removes a document from retrieval at once', async () => {
     const id = await add('Temp', 'quiet glacier ribbon tempdoc', 1, 'en');
