@@ -105,7 +105,10 @@ export const messages = assistant.table(
       .references(() => conversations.id, { onDelete: 'cascade' }),
     role: text('role').notNull(),
     content: text('content').notNull(),
-    chunkIds: text('chunk_ids').array().notNull().default(sql`'{}'`),
+    chunkIds: text('chunk_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
   (t) => [

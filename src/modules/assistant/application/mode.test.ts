@@ -20,7 +20,7 @@ describe('resolveMode', () => {
     },
   );
   it('ignores a level or mode smuggled onto the user object by a caller', () => {
-    const forged = { ...u('candidate', 1), level: 5, mode: 'employee' } as never;
+    const forged = { id: 'u1', role: 'candidate', accessLevel: 1, level: 5, mode: 'employee' } as never;
     expect(resolveMode(forged)).toEqual({ mode: 'candidate', level: 1, userId: 'u1' });
   });
   it('an employee 91 days after joining resolves the same level (AST-06)', () => {

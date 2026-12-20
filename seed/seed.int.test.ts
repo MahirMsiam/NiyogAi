@@ -7,7 +7,7 @@ import { screenings } from '@/modules/evaluation';
 import { verifyChain } from '@/shared/audit';
 import { createDb, createPool } from '@/shared/db/client';
 import { startTestDb, type TestDb } from '../tests/helpers/db';
-import { createAssistant } from '@/modules/assistant';
+import { createAssistantCore } from '@/modules/assistant';
 import { createAuditWriter } from '@/shared/audit';
 import { fixedClock } from '@/shared/kernel';
 import { runSeed } from './index';
@@ -82,7 +82,7 @@ describe('seed', () => {
 
   it('seeds 20 published knowledge documents over levels 0-5 that are retrievable at their level and above only', async () => {
     const clock = fixedClock('2026-11-27T10:00:00.000Z');
-    const { retriever } = createAssistant({
+    const { retriever } = createAssistantCore({
       db: t.db,
       clock,
       audit: createAuditWriter(clock),

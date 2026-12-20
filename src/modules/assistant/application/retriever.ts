@@ -15,4 +15,6 @@ export type RetrievedChunk = {
  */
 export interface Retriever {
   retrieve(level: AccessLevel, query: string, limit?: number): Promise<RetrievedChunk[]>;
+  /** Which of these chunk ids may be shown to this level right now (same filter as `retrieve`). */
+  visibleChunkIds(level: AccessLevel, ids: string[]): Promise<Set<string>>;
 }
