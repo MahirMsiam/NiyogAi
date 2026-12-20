@@ -46,4 +46,7 @@ export const pendingAudio = {
     run<Clip | undefined>('readonly', (s) => s.get(key(applicationId, questionId))),
   delete: (applicationId: string, questionId: string) =>
     run('readwrite', (s) => s.delete(key(applicationId, questionId))),
+  /** Drops every clip whose key starts with the prefix (practice clips are never kept past their session). */
+  deletePrefix: (prefix: string) =>
+    run('readwrite', (s) => s.delete(IDBKeyRange.bound(prefix, prefix + '\uffff'))),
 };

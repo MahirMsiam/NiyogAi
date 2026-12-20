@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { pendingAudio } from '@/ui/pending-audio';
 import { VoiceRecorder } from '@/ui/VoiceRecorder';
 import { sendWithProgress } from '@/ui/send-with-progress';
 
@@ -14,6 +15,9 @@ type Answer =
   | { status: 'retry' | 'busy' | 'unavailable' }
   | { status: 'next'; answered: number }
   | { status: 'scored'; ratings: Ratings; feedback: Feedback };
+
+// The recorder keeps a clip on the device until the upload succeeds; practice clips must not outlive their session.
+const forgetClips = () => void pendingAudio.deletePrefix('practice-').catch(() => undefined);
 
 const extensionOf = (mime: string) => (mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm');
 
@@ -35,6 +39,8 @@ export function PracticeRunner({
   const [result, setResult] = useState<Extract<Answer, { status: 'scored' }> | null>(null);
   const [starting, setStarting] = useState(false);
   const last = useRef<Answer | null>(null);
+
+  useEffect(forgetClips, []);
 
   const labels = {
     listen: a('voice.listen'),
@@ -97,9 +103,20 @@ export function PracticeRunner({
       headers: { 'idempotency-key': key },
       onProgress,
     });
-    last.current = res.ok ? (res.json as Answer) : null;
-    if (!res.ok) setNotice(t('answerError'));
-    return { ok: res.ok };
+    let body = res.ok ? (res.json as Answer) : null;
+    // A proxy timeout can lose the reply to the last answer: ask the server whether it was scored.
+    if (res.status === 409 && index === session!.questions.length - 1) {
+      const view = await fetch(`/api/v1/practice/sessions/${session!.id}`)
+        .then((r) =>
+          r.ok ? (r.json() as Promise<{ status: string; ratings: Ratings; feedback: Feedback }>) : null,
+        )
+        .catch(() => null);
+      if (view?.status === 'scored')
+        body = { status: 'scored', ratings: view.ratings, feedback: view.feedback };
+    }
+    last.current = body;
+    if (!body) setNotice(t('answerError'));
+    return { ok: body !== null };
   }
 
   // Runs when the recorder says the server has the answer; the reply decides what comes next.
@@ -114,6 +131,7 @@ export function PracticeRunner({
       if (r?.status === 'busy') setNotice(t('busy'));
       setAttempt((n) => n + 1);
     }
+    if (r?.status === 'scored' || r?.status === 'unavailable') forgetClips();
     if (r?.status === 'unavailable') setSession(null);
   }
 

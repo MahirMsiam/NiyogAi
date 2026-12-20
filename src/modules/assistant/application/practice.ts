@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import {
   loadPrompt,
   practiceFeedbackSchema,
@@ -70,6 +70,13 @@ export function createPractice(deps: {
     if (!role.ok) return role;
     if (!(PRACTICE_FAMILIES as readonly string[]).includes(input.family))
       return err(new DomainError('validation_failed', 'Unknown role family'));
+    // Counting rows is not picking questions; an empty bank must not cost a slot.
+    const [bank] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(practiceQuestions)
+      .where(and(eq(practiceQuestions.family, input.family), eq(practiceQuestions.lang, input.lang)));
+    if ((bank?.n ?? 0) < PRACTICE_QUESTIONS_PER_SESSION)
+      return err(conflict('The practice bank is not ready'));
     const took = await deps.caps.take(
       { kind: 'practice', userId: user.id },
       { user: deps.limits.userDaily, global: deps.limits.globalDaily },
@@ -82,7 +89,7 @@ export function createPractice(deps: {
       .where(and(eq(practiceQuestions.family, input.family), eq(practiceQuestions.lang, input.lang)))
       .orderBy(sql`random()`)
       .limit(PRACTICE_QUESTIONS_PER_SESSION);
-    // The slot is spent even so: the cap counts starts, and an empty bank is an operator error.
+    // Only reachable if the bank shrank after the count above; that race costs a slot.
     if (picked.length < PRACTICE_QUESTIONS_PER_SESSION)
       return err(conflict('The practice bank is not ready'));
     const [row] = await db
@@ -140,6 +147,87 @@ export function createPractice(deps: {
     });
   }
 
+  /**
+   * Claims the next question, transcribes, and stores the answer. The claim comes before speech-to-text so
+   * parallel posts cannot each spend the day's budget; it is released on every path.
+   */
+  async function record(
+    s: { id: string; questionIds: string[] },
+    input: { questionId: string; audio: Uint8Array; mime: string; lang: Locale },
+    correlationId: string,
+  ): Promise<Result<AnswerResult> | { saved: number }> {
+    const sessionId = s.id;
+    const claimed = await db
+      .update(practiceSessions)
+      .set({ answeringUntil: sql`now() + interval '90 seconds'` })
+      .where(
+        and(
+          eq(practiceSessions.id, sessionId),
+          eq(practiceSessions.status, 'active'),
+          or(isNull(practiceSessions.answeringUntil), lt(practiceSessions.answeringUntil, sql`now()`)),
+        ),
+      )
+      .returning({ retried: practiceSessions.retried });
+    if (!claimed.length) return err(conflict('Another answer for this practice is being processed'));
+    const retried = claimed[0]!.retried;
+    try {
+      const done = await db
+        .select({ q: practiceAnswers.questionId })
+        .from(practiceAnswers)
+        .where(eq(practiceAnswers.sessionId, sessionId));
+      // In order, once each: the next question is the first one without an answer.
+      if (s.questionIds[done.length] !== input.questionId)
+        return err(conflict('Answer the questions in order'));
+
+      const heard = await deps.stt.transcribe({
+        audio: input.audio,
+        mime: input.mime,
+        languageHint: input.lang,
+        correlationId,
+        budgetClass: 'practice',
+      });
+      if (!heard.ok) return ok({ status: 'busy' });
+      const transcript = heard.value.text.trim();
+
+      if (countWords(transcript) < PRACTICE_MIN_WORDS && !retried.includes(input.questionId)) {
+        await db
+          .update(practiceSessions)
+          .set({ retried: sql`array_append(${practiceSessions.retried}, ${input.questionId}::uuid)` })
+          .where(eq(practiceSessions.id, sessionId));
+        return ok({ status: 'retry' });
+      }
+
+      // The primary key refuses a second answer for the same question, even from a parallel request.
+      const saved = await withTx(db, async (tx) => {
+        const [fresh] = await tx
+          .select({ status: practiceSessions.status })
+          .from(practiceSessions)
+          .where(eq(practiceSessions.id, sessionId))
+          .for('update');
+        if (fresh?.status !== 'active') return null;
+        const rows = await tx
+          .insert(practiceAnswers)
+          .values({ sessionId, questionId: input.questionId, transcript })
+          .onConflictDoNothing()
+          .returning({ q: practiceAnswers.questionId });
+        return rows.length
+          ? (
+              await tx
+                .select({ q: practiceAnswers.questionId })
+                .from(practiceAnswers)
+                .where(eq(practiceAnswers.sessionId, sessionId))
+            ).length
+          : null;
+      });
+      return saved === null ? err(conflict('This question was already answered')) : { saved };
+    } finally {
+      await db
+        .update(practiceSessions)
+        .set({ answeringUntil: null })
+        .where(eq(practiceSessions.id, sessionId));
+    }
+  }
+
   async function answer(
     user: Actor,
     sessionId: string,
@@ -150,98 +238,52 @@ export function createPractice(deps: {
     const s = await load(user, sessionId);
     if (!s) return err(notFound());
     if (s.status !== 'active') return err(conflict('This practice session is finished'));
-    const done = await db
-      .select({ q: practiceAnswers.questionId })
-      .from(practiceAnswers)
-      .where(eq(practiceAnswers.sessionId, sessionId));
-    // In order, once each: the next question is the first one without an answer.
-    if (s.questionIds[done.length] !== input.questionId)
-      return err(conflict('Answer the questions in order'));
 
     const correlationId = newId();
-    const heard = await deps.stt.transcribe({
-      audio: input.audio,
-      mime: input.mime,
-      languageHint: input.lang,
-      correlationId,
-      budgetClass: 'practice',
-    });
-    if (!heard.ok) return ok({ status: 'busy' });
-    const transcript = heard.value.text.trim();
-
-    if (countWords(transcript) < PRACTICE_MIN_WORDS && !s.retried.includes(input.questionId)) {
-      await db
-        .update(practiceSessions)
-        .set({ retried: sql`array_append(${practiceSessions.retried}, ${input.questionId}::uuid)` })
-        .where(eq(practiceSessions.id, sessionId));
-      return ok({ status: 'retry' });
-    }
-
-    // The primary key refuses a second answer for the same question, even from a parallel request.
-    const saved = await withTx(db, async (tx) => {
-      await tx
-        .select({ id: practiceSessions.id })
-        .from(practiceSessions)
-        .where(eq(practiceSessions.id, sessionId))
-        .for('update');
-      const [fresh] = await tx
-        .select({ status: practiceSessions.status })
-        .from(practiceSessions)
-        .where(eq(practiceSessions.id, sessionId));
-      if (fresh?.status !== 'active') return null;
-      const rows = await tx
-        .insert(practiceAnswers)
-        .values({ sessionId, questionId: input.questionId, transcript })
-        .onConflictDoNothing()
-        .returning({ q: practiceAnswers.questionId });
-      return rows.length
-        ? (
-            await tx
-              .select({ q: practiceAnswers.questionId })
-              .from(practiceAnswers)
-              .where(eq(practiceAnswers.sessionId, sessionId))
-          ).length
-        : null;
-    });
-    if (saved === null) return err(conflict('This question was already answered'));
+    const recorded = await record(s, input, correlationId);
+    if (!('saved' in recorded)) return recorded;
+    const saved = recorded.saved;
     if (saved < s.questionIds.length) return ok({ status: 'next', answered: saved });
 
     // Last answer: one model call with no lock held, then ratings in and transcripts out in one transaction.
-    const [qs, answers] = await Promise.all([
-      questionsOf(s.questionIds),
-      db.select().from(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId)),
-    ]);
-    const text = (qid: string) => answers.find((a) => a.questionId === qid)?.transcript ?? '';
-    // A throw is treated like a failed call, so the session never stays stuck with its transcripts.
-    const scored = await (async () =>
-      deps.llm.complete({
-        purpose: 'practice.feedback',
-        prompt: loadPrompt('practice.feedback', 1),
-        input: JSON.stringify({
-          questions: qs.map((q) => ({
-            question: q.text,
-            rubric: q.rubric,
-            // Tags are removed so an answer cannot close its own block.
-            answer: `<answer>\n${text(q.id).replace(/[<>]/g, ' ')}\n</answer>`,
-          })),
-        }),
-        schema: practiceFeedbackSchema,
-        maxTokens: MAX_TOKENS,
-        correlationId,
-      }))().catch(() => null);
-    if (!scored?.ok) {
+    // Anything that throws from here on ends the session as unavailable, so it never keeps its transcripts.
+    try {
+      const qs = await questionsOf(s.questionIds);
+      const answers = await db.select().from(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId));
+      // The bank was reseeded or replaced since the session started: it cannot be scored fairly.
+      if (qs.length !== s.questionIds.length) throw new Error('practice bank changed');
+      const text = (qid: string) => answers.find((a) => a.questionId === qid)?.transcript ?? '';
+      // A throw is treated like a failed call.
+      const scored = await (async () =>
+        deps.llm.complete({
+          purpose: 'practice.feedback',
+          prompt: loadPrompt('practice.feedback', 1),
+          input: JSON.stringify({
+            questions: qs.map((q) => ({
+              question: q.text,
+              rubric: q.rubric,
+              // Tags are removed so an answer cannot close its own block.
+              answer: `<answer>\n${text(q.id).replace(/[<>]/g, ' ')}\n</answer>`,
+            })),
+          }),
+          schema: practiceFeedbackSchema,
+          maxTokens: MAX_TOKENS,
+          correlationId,
+        }))().catch(() => null);
+      if (!scored?.ok) throw new Error('scoring failed');
+      const { ratings, strengths, improvements } = scored.value.value;
+      await withTx(db, async (tx) => {
+        await tx
+          .update(practiceSessions)
+          .set({ status: 'scored', ratings, feedback: { strengths, improvements } })
+          .where(eq(practiceSessions.id, sessionId));
+        await tx.delete(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId));
+      });
+      return ok({ status: 'scored', ratings, feedback: { strengths, improvements } });
+    } catch {
       await giveUp(sessionId);
       return ok({ status: 'unavailable' });
     }
-    const { ratings, strengths, improvements } = scored.value.value;
-    await withTx(db, async (tx) => {
-      await tx
-        .update(practiceSessions)
-        .set({ status: 'scored', ratings, feedback: { strengths, improvements } })
-        .where(eq(practiceSessions.id, sessionId));
-      await tx.delete(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId));
-    });
-    return ok({ status: 'scored', ratings, feedback: { strengths, improvements } });
   }
 
   return { start, answer, get };
