@@ -56,9 +56,11 @@ export function CheckInForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      <p className="text-muted-foreground">{t('scale')}</p>
+      <p id="scale" className="text-muted-foreground">
+        {t('scale')}
+      </p>
       {questions.map((q, i) => (
-        <fieldset key={q} className="grid gap-2">
+        <fieldset key={q} className="grid gap-2" aria-describedby="scale">
           <legend className="font-medium">{q}</legend>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((n) => (
