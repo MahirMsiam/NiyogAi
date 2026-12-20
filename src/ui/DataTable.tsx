@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export type Column<T> = { key: string; header: string; cell: (row: T) => ReactNode };
 
-/** Scrolls inside its own container (keyboard-focusable) with a sticky first column (02 §2.4). */
+/** Scrolls inside its own container (keyboard-focusable) with a sticky first column (02 §2.4). `relative` keeps absolutely placed sr-only text clipped, or it widens the page. */
 export function DataTable<T>({
   caption,
   columns,
@@ -19,7 +19,7 @@ export function DataTable<T>({
       role="region"
       aria-label={caption}
       tabIndex={0}
-      className="overflow-x-auto rounded-md border border-border bg-surface"
+      className="relative overflow-x-auto rounded-md border border-border bg-surface"
     >
       <table className="w-full border-collapse text-start text-body-sm">
         <caption className="sr-only">{caption}</caption>
