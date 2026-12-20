@@ -1,6 +1,7 @@
 import type { JobsRuntime } from '@/shared/jobs';
 import { createAcceptance } from './application/acceptance';
 import { createCheckInHandlers } from './application/checkin-handlers';
+import { createCheckIns } from './application/checkins';
 import { createDocumentReview } from './application/document-review';
 import { createDocuments } from './application/documents';
 import { createDrafting, type OnboardingDeps } from './application/drafting';
@@ -26,6 +27,11 @@ export function createOnboarding(deps: OnboardingDeps) {
       verifyNow: verification.verifyNow,
       purgeExpired: retention.purgeExpired,
     },
+    checkIns: {
+      ...createCheckIns(deps),
+      openNow: checkInHandlers.openNow,
+      closeNow: checkInHandlers.closeNow,
+    },
     offers: { ...createDrafting(deps), ...createAcceptance(deps), ...createViews(deps) },
     register: (runtime: JobsRuntime): void => {
       registerOfferHandlers(runtime, deps);
@@ -48,4 +54,5 @@ export type { StaffDocumentRow } from './application/document-review';
 export type { DocumentView } from './application/documents';
 export type { DocumentVerifier, VerifyInput, VerifyResult } from './application/verifier-port';
 export { MAX_DOCUMENT_BYTES } from './domain/document';
+export type { CheckInView, StaffCheckInRow } from './application/checkins';
 export { CHECKIN_DAYS, CHECKIN_NOTICE_VERSION, QUESTION_COUNT } from './domain/checkin';
