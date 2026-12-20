@@ -75,7 +75,7 @@
     },
     "onboarding_welcome": {
       "subject": "Welcome aboard: {jobTitle}",
-      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nUpload your documents here: {portalUrl}"
+      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nCheck-ins: we will ask you four short questions on days 7, 30, 60 and 90. If your answers suggest you may need support, your manager and HR are told your name and the day, and that a follow-up is advised. They never see your answers.\nUpload your documents here: {portalUrl}"
     },
     "document_review": {
       "subject": "A new employee's document needs your review",
@@ -84,6 +84,14 @@
     "document_reupload": {
       "subject": "Please upload a document again",
       "body": "HR could not confirm one of your documents. Please upload a clearer copy, or the correct document.\nYour onboarding page: {portalUrl}"
+    },
+    "checkin_due": {
+      "subject": "Your day-{day} check-in is ready",
+      "body": "It is time for your day-{day} check-in. It takes about two minutes: four questions, each answered from 1 to 5.\nIf your answers suggest you may need support, your manager and HR are told that a follow-up is advised. They do not see your answers.\nOpen your check-in: {portalUrl}"
+    },
+    "checkin_alert": {
+      "subject": "A check-in needs a follow-up",
+      "body": "{employeeName}'s day-{day} check-in needs a follow-up. Please speak with them this week.\nThis message carries no answers. Please keep it confidential."
     }
   },
   "common": {

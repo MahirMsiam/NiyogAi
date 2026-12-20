@@ -85,6 +85,7 @@ afterAll(async () => {
   await t?.stop();
 });
 beforeEach(async () => {
+  await app.query('DELETE FROM onboarding.check_ins');
   await app.query('DELETE FROM onboarding.documents');
   await app.query('DELETE FROM onboarding.employees');
   await app.query('DELETE FROM onboarding.offers');
@@ -218,5 +219,53 @@ describe('onboarding.documents constraints', () => {
     );
     expect(await code(insertDoc(nid()))).toBe('ok');
     expect(await code(insertDoc(nid()))).toBe('23505');
+  });
+});
+
+describe('onboarding.check_ins constraints', () => {
+  let employeeId: string;
+  beforeEach(async () => {
+    const o = await insertOffer(approved());
+    await employee(o, U(10), U(100));
+    employeeId = (await app.query<{ id: string }>('SELECT id FROM onboarding.employees')).rows[0]!.id;
+  });
+  type C = { day: number; status: string; answers: string | null; score: number | null; band: string | null };
+  const open = (over: Partial<C> = {}): C => ({
+    day: 7,
+    status: 'open',
+    answers: null,
+    score: null,
+    band: null,
+    ...over,
+  });
+  const answered = (over: Partial<C> = {}) =>
+    open({ status: 'answered', answers: '[3,3,3,3]', score: 3, band: 'medium', ...over });
+  const insert = (c: C) =>
+    app.query(
+      `INSERT INTO onboarding.check_ins (employee_id, day, due_at, status, answers, score, band, rules_version, answered_at)
+       VALUES ($1, $2, now(), $3, $4::jsonb, $5, $6, CASE WHEN $3 = 'answered' THEN 'v1' END, CASE WHEN $3 = 'answered' THEN now() END)`,
+      [employeeId, c.day, c.status, c.answers, c.score, c.band],
+    );
+
+  it('allows only days 7, 30, 60 and 90, once each per employee', async () => {
+    expect(await code(insert(open({ day: 8 })))).toBe('23514');
+    expect(await code(insert(open({ day: 7 })))).toBe('ok');
+    expect(await code(insert(open({ day: 7 })))).toBe('23505');
+    expect(await code(insert(open({ day: 90 })))).toBe('ok');
+  });
+
+  it('refuses an unknown status or band (23514)', async () => {
+    expect(await code(insert(open({ status: 'closed' })))).toBe('23514');
+    expect(await code(insert(answered({ band: 'severe' })))).toBe('23514');
+  });
+
+  it('keeps answers, score and band together with the answered status (23514)', async () => {
+    expect(await code(insert(answered({ answers: null })))).toBe('23514');
+    expect(await code(insert(answered({ score: null })))).toBe('23514');
+    expect(await code(insert(answered({ band: null })))).toBe('23514');
+    expect(await code(insert(open({ band: 'high' })))).toBe('23514');
+    expect(await code(insert(open({ status: 'missed', answers: '[1,1,1,1]' })))).toBe('23514');
+    expect(await code(insert(answered()))).toBe('ok');
+    expect(await code(insert(open({ day: 30, status: 'missed' })))).toBe('ok');
   });
 });

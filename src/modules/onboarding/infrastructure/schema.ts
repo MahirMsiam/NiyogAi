@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, date, integer, jsonb, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  date,
+  integer,
+  jsonb,
+  numeric,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { onboarding } from '@/shared/db/schemas';
 
 const ts = (n: string) => timestamp(n, { withTimezone: true, mode: 'date' });
@@ -71,6 +81,8 @@ export const employees = onboarding.table(
     location: text('location').notNull(),
     reportingManagerName: text('reporting_manager_name').notNull(),
     reportingManagerEmail: text('reporting_manager_email').notNull(),
+    /** Set once when the four check-ins are scheduled, so a second `EmployeeCreated` schedules nothing. */
+    checkInsScheduledAt: ts('check_ins_scheduled_at'),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
   (t) => [
@@ -134,6 +146,45 @@ export const documents = onboarding.table(
     check(
       'documents_nid_file',
       sql`${t.type} <> 'nid' OR ${t.fileId} IS NOT NULL OR ${t.nidPurgedAt} IS NOT NULL OR ${t.status} = 'replaced'`,
+    ),
+  ],
+);
+
+/**
+ * Check-ins at days 7, 30, 60 and 90: created open when due, answered once (four answers of 1 to 5), or marked
+ * missed. A missed check-in is not a risk signal. The answers are for the employee's own history; no staff route reads them.
+ */
+export const checkIns = onboarding.table(
+  'check_ins',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    employeeId: uuid('employee_id')
+      .notNull()
+      .references(() => employees.id),
+    day: integer('day').notNull(),
+    dueAt: ts('due_at').notNull(),
+    status: text('status').notNull().default('open'),
+    answers: jsonb('answers'),
+    score: numeric('score', { precision: 3, scale: 2, mode: 'number' }),
+    band: text('band'),
+    rulesVersion: text('rules_version'),
+    noticeVersion: text('notice_version'),
+    answeredAt: ts('answered_at'),
+    alertSentAt: ts('alert_sent_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('check_ins_employee_day_uq').on(t.employeeId, t.day),
+    check('check_ins_day', sql`${t.day} IN (7, 30, 60, 90)`),
+    check('check_ins_status', sql`${t.status} IN ('open', 'answered', 'missed')`),
+    check('check_ins_band', sql`${t.band} IS NULL OR ${t.band} IN ('low', 'medium', 'high')`),
+    check(
+      'check_ins_answered',
+      sql`${t.status} <> 'answered' OR (${t.answers} IS NOT NULL AND ${t.score} IS NOT NULL AND ${t.band} IS NOT NULL AND ${t.rulesVersion} IS NOT NULL AND ${t.answeredAt} IS NOT NULL)`,
+    ),
+    check(
+      'check_ins_unanswered_empty',
+      sql`${t.status} = 'answered' OR (${t.answers} IS NULL AND ${t.score} IS NULL AND ${t.band} IS NULL)`,
     ),
   ],
 );

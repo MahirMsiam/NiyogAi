@@ -24,6 +24,8 @@ export const TEMPLATE_PLACEHOLDERS = {
   onboarding_welcome: ['jobTitle', 'joiningDate', 'location', 'managerName', 'managerEmail', 'portalUrl'],
   document_review: ['portalUrl'],
   document_reupload: ['portalUrl'],
+  checkin_due: ['day', 'portalUrl'],
+  checkin_alert: ['employeeName', 'day'],
 } as const;
 
 export type TemplateId = keyof typeof TEMPLATE_PLACEHOLDERS;

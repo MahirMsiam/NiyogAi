@@ -47,6 +47,8 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
   const w = {
     now: new Date('2026-12-20T12:00:00.000Z'),
     expiryDays: 7,
+    /** Overrides for the frozen job config the check-in thresholds come from. */
+    rules: {} as Record<string, unknown>,
     position: {
       positionId: U(950),
       titleBn: 'মেডিক্যাল অফিসার',
@@ -71,7 +73,13 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
   };
   const jobs = {
     getPositionForJob: async () => ({ ...w.position }),
-    getConfigVersion: async () => ({ offerExpiryDays: w.expiryDays }),
+    getConfigVersion: async () => ({
+      offerExpiryDays: w.expiryDays,
+      checkInHighBelow: 2.5,
+      checkInMediumBelow: 3.5,
+      checkInLeaveAtMost: 2,
+      ...w.rules,
+    }),
     getJobTitles: async (ids: string[]) =>
       new Map(ids.map((i) => [i, { titleBn: 'পদ', titleEn: 'Officer' }])),
   } as never;
@@ -186,6 +194,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
   async function reset() {
     w.now = new Date('2026-12-20T12:00:00.000Z');
     w.expiryDays = 7;
+    w.rules = {};
     w.position.salaryMin = 28000;
     w.position.salaryMax = 35000;
     w.position.titleEn = 'Medical Officer';
@@ -194,7 +203,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     const c = new Client({ connectionString: t.migratorUrl });
     await c.connect();
     await c.query(
-      'TRUNCATE onboarding.documents, storage.files, onboarding.employees, onboarding.offers, scheduling.bookings, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE',
+      'TRUNCATE onboarding.check_ins, onboarding.documents, storage.files, onboarding.employees, onboarding.offers, scheduling.bookings, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE',
     );
     await c.query('DELETE FROM pgboss.job');
     await c.end();
