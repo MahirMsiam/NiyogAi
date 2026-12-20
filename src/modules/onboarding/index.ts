@@ -5,6 +5,7 @@ import { createDocuments } from './application/documents';
 import { createDrafting, type OnboardingDeps } from './application/drafting';
 import { registerOfferHandlers } from './application/expiry';
 import { registerGuards } from './application/guards';
+import { createRetention } from './application/retention';
 import { createVerification } from './application/verify';
 import { createViews } from './application/views';
 
@@ -15,13 +16,19 @@ import { createViews } from './application/views';
 export function createOnboarding(deps: OnboardingDeps) {
   registerGuards(deps.pipeline.guards, { clock: deps.clock, identity: deps.identity });
   const verification = createVerification(deps);
+  const retention = createRetention(deps);
   return {
     review: createDocumentReview(deps),
-    documents: { ...createDocuments(deps), verifyNow: verification.verifyNow },
+    documents: {
+      ...createDocuments(deps),
+      verifyNow: verification.verifyNow,
+      purgeExpired: retention.purgeExpired,
+    },
     offers: { ...createDrafting(deps), ...createAcceptance(deps), ...createViews(deps) },
     register: (runtime: JobsRuntime): void => {
       registerOfferHandlers(runtime, deps);
       verification.register(runtime);
+      retention.register(runtime);
     },
   };
 }

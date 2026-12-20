@@ -3,7 +3,7 @@ import type { DocumentVerifier } from '../application/verifier-port';
 
 /** Seeded so a demo and the tests can show a mismatch. Synthetic: these are not real people's numbers. */
 export const SEEDED_MISMATCH_NIDS = ['1111111111', '2222222222222'];
-export const SEEDED_MISMATCH_TITLES = ['forged degree'];
+export const SEEDED_MISMATCH_TITLES = ['forged degree', 'fake diploma'];
 /** A PDF shorter than this has a header and no pages. */
 const EMPTY_PDF_BELOW = 64;
 

@@ -32,14 +32,7 @@ beforeAll(async () => {
   x = createWorld(t, rt);
   rt.registerHandler(
     'test.sink',
-    [
-      'OfferApproved',
-      'OfferExpiryDue',
-      'OfferAccepted',
-      'OfferDeclined',
-      'EmployeeCreated',
-      'DocumentUploaded',
-    ],
+    ['OfferApproved', 'OfferExpiryDue', 'OfferAccepted', 'OfferDeclined', 'EmployeeCreated'],
     async () => {},
   );
   await rt.start({ worker: false });

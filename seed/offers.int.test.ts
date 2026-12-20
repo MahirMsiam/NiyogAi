@@ -38,7 +38,7 @@ describe('offers seed', () => {
   // Runs first, on an empty database: fewer than three waiting applications must be a no-op, not a throw.
   it('skips the examples on a small seed instead of throwing', async () => {
     await expect(
-      seedOffers(createDb(migrator), [], new Date('2026-11-27T10:00:00.000Z')),
+      seedOffers(createDb(migrator), [], new Date('2026-11-27T10:00:00.000Z'), opts().dataEncryptionKey),
     ).resolves.toBeUndefined();
     expect((await counts()).offers).toBe(0);
   });
@@ -66,6 +66,26 @@ describe('offers seed', () => {
       SELECT o.id FROM onboarding.offers o WHERE NOT EXISTS (
         SELECT 1 FROM trust.audit_log l WHERE l.entity_id = o.id::text AND l.action LIKE 'offer.%')`);
     expect(audit).toHaveLength(0);
+  });
+
+  it('gives the hired employee one document in each state, the role of an employee, and no plaintext NID', async () => {
+    await runSeed(opts());
+    const docs = await rows(
+      sql`SELECT type, slot, status, outcome, nid_last4, nid_number_enc FROM onboarding.documents ORDER BY type, slot`,
+    );
+    expect(docs.map((d) => [d.type, d.slot, d.status])).toEqual([
+      ['certificate', 1, 'needs_review'],
+      ['certificate', 2, 'pending'],
+      ['nid', 1, 'verified'],
+    ]);
+    expect(docs[0]!.outcome).toBe('mismatch');
+    expect(docs[2]!.nid_last4).toBe('1098');
+    expect(JSON.stringify(docs)).not.toContain('1987654321098');
+    expect(
+      await rows(
+        sql`SELECT 1 FROM identity."user" u JOIN onboarding.employees e ON e.user_id = u.id WHERE u.role = 'employee'`,
+      ),
+    ).toHaveLength(1);
   });
 
   it('is safe to run twice: same shape, no duplicates', async () => {
