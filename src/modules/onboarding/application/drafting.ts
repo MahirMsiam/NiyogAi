@@ -210,6 +210,12 @@ export function createDrafting(deps: OnboardingDeps) {
       const { subject, position } = found;
       if (!salaryInBand(o.salary, position))
         return err(new DomainError('validation_failed', 'The salary is outside the position band'));
+      if (o.joiningDate <= dhakaDate(deps.clock.now()))
+        return err(
+          new DomainError('validation_failed', 'The joining date must be after today', {
+            reason: 'joining_date_passed',
+          }),
+        );
       if (!subject.known.fullName)
         return err(
           new DomainError('validation_failed', 'The candidate name is unavailable', {

@@ -70,6 +70,8 @@ export function registerGuards(registry: GuardRegistry, deps: Deps): void {
     const o = await openOffer(tx, ctx.applicationId);
     if (!o) return refuse('There is no offer for this application', 'no_offer');
     if (o.status !== 'declined') return refuse('The offer was not declined', 'offer_wrong_state');
+    if (!o.expiresAt || isExpired(deps.clock.now(), o.expiresAt))
+      return refuse('The offer has expired', 'offer_expired');
     return ok(undefined);
   };
 

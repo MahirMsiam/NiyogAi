@@ -172,6 +172,16 @@ describe('approve', () => {
     expect(await x.auditRows('offer.approved')).toHaveLength(1);
   });
 
+  it('refuses at approval when the joining date has passed since the draft', async () => {
+    const { offer, applicationId } = await drafted();
+    x.w.now = new Date('2027-01-15T12:00:00.000Z');
+    const r = await O().approve(ADMIN, { offerId: offer.id, expectedVersion: 1 });
+    expect(code(r)).toBe('validation_failed');
+    expect(reasonOf(r)).toBe('joining_date_passed');
+    expect(await x.statusOf(applicationId)).toBe('selected');
+    expect((await x.offerRows())[0]!.status).toBe('draft');
+  });
+
   it('uses the configured expiry days', async () => {
     x.w.expiryDays = 3;
     const { offer } = await drafted();
