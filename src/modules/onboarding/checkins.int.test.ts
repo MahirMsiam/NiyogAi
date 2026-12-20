@@ -167,7 +167,9 @@ describe('answering a check-in (P4)', () => {
   it('stores the answers, score, band, rules version and notice, and audits the band only', async () => {
     const id = await opened();
     const v = await answerOk(id, [5, 4, 3, 4]);
-    expect(v).toMatchObject({ id, day: 7, status: 'answered', answers: [5, 4, 3, 4] });
+    // Only the id and the status: the idempotency table keeps this body and is never purged.
+    expect(v).toEqual({ id, status: 'answered' });
+    expect((await row(id)).answers).toEqual([5, 4, 3, 4]);
     expect(await row(id)).toMatchObject({
       status: 'answered',
       band: 'low',

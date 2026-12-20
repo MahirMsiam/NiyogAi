@@ -104,7 +104,7 @@ export function createCheckIns(deps: OnboardingDeps) {
     user: SessionUser,
     id: string,
     input: { answers: unknown; understood?: unknown },
-  ): Promise<Result<CheckInView>> {
+  ): Promise<Result<{ id: string; status: CheckInStatus }>> {
     const role = requireRole(user, ['employee']);
     if (!role.ok) return role;
     const emp = await employeeOf(user);
@@ -168,7 +168,8 @@ export function createCheckIns(deps: OnboardingDeps) {
             deps.clock,
           ),
         );
-      return ok(toView(saved!));
+      // No answers in the reply: the idempotency table keeps it and is never purged.
+      return ok({ id: saved!.id, status: saved!.status as CheckInStatus });
     });
   }
 
