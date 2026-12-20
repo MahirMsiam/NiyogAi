@@ -19,8 +19,7 @@ async function signIn(page: Page, baseURL: string) {
 }
 
 async function answerOne(page: Page) {
-  const allow = page.getByRole('button', { name: 'Allow microphone' });
-  if (await allow.isVisible()) await allow.click();
+  await page.getByRole('button', { name: 'Allow microphone' }).click();
   await page.getByRole('button', { name: 'Start recording' }).click();
   await page.waitForTimeout(1200);
   await page.getByRole('button', { name: 'Stop recording' }).click();

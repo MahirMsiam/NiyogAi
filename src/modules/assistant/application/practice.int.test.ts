@@ -18,12 +18,13 @@ import { createPractice } from './practice';
 
 let t: TestDb;
 let said = 'I listen to the patient and stay calm';
-let llmMode: 'ok' | 'fail' = 'ok';
+let llmMode: 'ok' | 'fail' | 'throw' = 'ok';
 const llmInputs: string[] = [];
 const clock = fixedClock('2026-12-21T06:00:00.000Z');
 const llm: LlmPort = {
   async complete(req) {
     llmInputs.push(req.input);
+    if (llmMode === 'throw') throw new Error('boom');
     if (llmMode === 'fail') return err(new DomainError('quota_deferred', 'later'));
     return ok({
       value: req.schema.parse({
@@ -65,6 +66,13 @@ beforeEach(async () => {
   await t.db.delete(practiceSessions);
   await t.db.delete(usageCounters);
 });
+
+const jobsHoldingTranscripts = async () =>
+  (
+    await t.db.execute(
+      sql`SELECT count(*)::int AS n FROM pgboss.job WHERE data::text ILIKE '%patient%' OR data::text ILIKE '%transcript%'`,
+    )
+  ).rows[0]?.n;
 
 async function started(p = build().practice, u = user()) {
   const r = await p.start(u, { family: 'field-counsellor', lang: 'en' });
@@ -165,10 +173,7 @@ describe('answers and scoring (C3)', () => {
     // Practice writes no audit rows.
     expect(await t.db.select().from(auditLog)).toHaveLength(0);
     // No audio and no job: nothing in pgboss holds the transcript.
-    const jobs = await t.db
-      .execute(sql`SELECT count(*)::int AS n FROM pgboss.job WHERE data::text LIKE '%patient%'`)
-      .catch(() => null);
-    if (jobs) expect(jobs.rows[0]?.n).toBe(0);
+    expect(await jobsHoldingTranscripts()).toBe(0);
   });
 
   it('offers one retry for a transcript under 3 words, then accepts the next one', async () => {
@@ -202,11 +207,22 @@ describe('answers and scoring (C3)', () => {
     expect(await t.db.select().from(practiceAnswers)).toHaveLength(0);
     const [s] = await t.db.select().from(practiceSessions);
     expect(s?.status).toBe('unavailable');
+    expect(await jobsHoldingTranscripts()).toBe(0);
     const [user1] = await t.db
       .select()
       .from(usageCounters)
       .where(sql`scope = 'user'`);
     expect(user1?.n).toBe(1);
+  });
+
+  it('treats a throwing model call like a failed one', async () => {
+    const { u, p, id, qs } = await started();
+    llmMode = 'throw';
+    await p.answer(u, id, a(qs[0]!.id));
+    await p.answer(u, id, a(qs[1]!.id));
+    expect(await p.answer(u, id, a(qs[2]!.id))).toEqual(ok({ status: 'unavailable' }));
+    expect(await t.db.select().from(practiceAnswers)).toHaveLength(0);
+    expect((await t.db.select().from(practiceSessions))[0]?.status).toBe('unavailable');
   });
 
   it('charges speech-to-text to the practice class only', async () => {

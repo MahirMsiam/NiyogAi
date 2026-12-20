@@ -212,22 +212,24 @@ export function createPractice(deps: {
       db.select().from(practiceAnswers).where(eq(practiceAnswers.sessionId, sessionId)),
     ]);
     const text = (qid: string) => answers.find((a) => a.questionId === qid)?.transcript ?? '';
-    const scored = await deps.llm.complete({
-      purpose: 'practice.feedback',
-      prompt: loadPrompt('practice.feedback', 1),
-      input: JSON.stringify({
-        questions: qs.map((q) => ({
-          question: q.text,
-          rubric: q.rubric,
-          // Tags are removed so an answer cannot close its own block.
-          answer: `<answer>\n${text(q.id).replace(/[<>]/g, ' ')}\n</answer>`,
-        })),
-      }),
-      schema: practiceFeedbackSchema,
-      maxTokens: MAX_TOKENS,
-      correlationId,
-    });
-    if (!scored.ok) {
+    // A throw is treated like a failed call, so the session never stays stuck with its transcripts.
+    const scored = await (async () =>
+      deps.llm.complete({
+        purpose: 'practice.feedback',
+        prompt: loadPrompt('practice.feedback', 1),
+        input: JSON.stringify({
+          questions: qs.map((q) => ({
+            question: q.text,
+            rubric: q.rubric,
+            // Tags are removed so an answer cannot close its own block.
+            answer: `<answer>\n${text(q.id).replace(/[<>]/g, ' ')}\n</answer>`,
+          })),
+        }),
+        schema: practiceFeedbackSchema,
+        maxTokens: MAX_TOKENS,
+        correlationId,
+      }))().catch(() => null);
+    if (!scored?.ok) {
       await giveUp(sessionId);
       return ok({ status: 'unavailable' });
     }
