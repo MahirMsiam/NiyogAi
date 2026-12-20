@@ -85,6 +85,7 @@ afterAll(async () => {
   await t?.stop();
 });
 beforeEach(async () => {
+  await app.query('DELETE FROM onboarding.documents');
   await app.query('DELETE FROM onboarding.employees');
   await app.query('DELETE FROM onboarding.offers');
 });
@@ -150,5 +151,72 @@ describe('onboarding.employees constraints', () => {
     expect(await code(employee(o2, U(11), U(102), 1))).toBe('23514');
     expect(await code(employee(o2, U(11), U(102), 6))).toBe('23514');
     expect(await code(employee(o2, U(11), U(102), 5))).toBe('ok');
+  });
+});
+
+describe('onboarding.documents constraints', () => {
+  let employeeId: string;
+  beforeEach(async () => {
+    const o = await insertOffer(approved());
+    await employee(o, U(10), U(100));
+    employeeId = (await app.query<{ id: string }>('SELECT id FROM onboarding.employees')).rows[0]!.id;
+  });
+  type D = {
+    type: string;
+    slot: number;
+    status: string;
+    enc: string | null;
+    last4: string | null;
+    file: string | null;
+    purged: boolean;
+  };
+  const nid = (over: Partial<D> = {}): D => ({
+    type: 'nid',
+    slot: 1,
+    status: 'pending',
+    enc: 'ciphertext',
+    last4: '7890',
+    file: U(500),
+    purged: false,
+    ...over,
+  });
+  const insertDoc = (d: D) =>
+    app.query(
+      `INSERT INTO onboarding.documents
+         (employee_id, type, slot, status, mime, nid_number_enc, nid_last4, file_id, nid_purged_at)
+       VALUES ($1, $2, $3, $4, 'application/pdf', $5, $6, $7, CASE WHEN $8::boolean THEN now() END)`,
+      [employeeId, d.type, d.slot, d.status, d.enc, d.last4, d.file, d.purged],
+    );
+
+  it('refuses an unknown type or status (23514)', async () => {
+    expect(await code(insertDoc(nid({ type: 'photo' })))).toBe('23514');
+    expect(await code(insertDoc(nid({ status: 'approved' })))).toBe('23514');
+    expect(await code(insertDoc(nid()))).toBe('ok');
+  });
+
+  it('refuses a slot outside the type (23514)', async () => {
+    expect(await code(insertDoc(nid({ slot: 2 })))).toBe('23514');
+    const cert = (slot: number) => insertDoc(nid({ type: 'certificate', slot, enc: null, last4: null }));
+    expect(await code(cert(0))).toBe('23514');
+    expect(await code(cert(4))).toBe('23514');
+    expect(await code(cert(3))).toBe('ok');
+  });
+
+  it('requires the encrypted number and the scan on a live NID, but not once purged or replaced (23514)', async () => {
+    expect(await code(insertDoc(nid({ enc: null })))).toBe('23514');
+    expect(await code(insertDoc(nid({ file: null })))).toBe('23514');
+    expect(await code(insertDoc(nid({ last4: null })))).toBe('23514');
+    expect(await code(insertDoc(nid({ enc: null, file: null, purged: true })))).toBe('ok');
+    expect(await code(insertDoc(nid({ enc: null, file: null, status: 'replaced' })))).toBe('ok');
+  });
+
+  it('allows one live document per slot and a new one after it is replaced (23505)', async () => {
+    expect(await code(insertDoc(nid()))).toBe('ok');
+    expect(await code(insertDoc(nid()))).toBe('23505');
+    await app.query(
+      `UPDATE onboarding.documents SET status = 'replaced', nid_number_enc = NULL, file_id = NULL`,
+    );
+    expect(await code(insertDoc(nid()))).toBe('ok');
+    expect(await code(insertDoc(nid()))).toBe('23505');
   });
 });

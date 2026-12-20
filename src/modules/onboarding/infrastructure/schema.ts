@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, date, integer, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, date, integer, jsonb, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { onboarding } from '@/shared/db/schemas';
 
 const ts = (n: string) => timestamp(n, { withTimezone: true, mode: 'date' });
@@ -78,5 +78,62 @@ export const employees = onboarding.table(
     uniqueIndex('employees_application_uq').on(t.applicationId),
     uniqueIndex('employees_offer_uq').on(t.offerId),
     check('employees_access_level', sql`${t.accessLevel} BETWEEN 2 AND 5`),
+  ],
+);
+
+/**
+ * Identity and education documents. The NID number and scan are encrypted (AES-256-GCM) and go away on replace
+ * and 90 days after joining (`nid_purged_at`); only the last four digits stay. A replaced row is kept for audit.
+ */
+export const documents = onboarding.table(
+  'documents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    employeeId: uuid('employee_id')
+      .notNull()
+      .references(() => employees.id),
+    type: text('type').notNull(),
+    slot: integer('slot').notNull().default(1),
+    status: text('status').notNull().default('pending'),
+    fileId: uuid('file_id'),
+    fileSha256: text('file_sha256'),
+    mime: text('mime').notNull(),
+    nidNumberEnc: text('nid_number_enc'),
+    nidLast4: text('nid_last4'),
+    nidPurgedAt: ts('nid_purged_at'),
+    claim: jsonb('claim').notNull().default({}),
+    verifier: text('verifier'),
+    outcome: text('outcome'),
+    outcomeReason: text('outcome_reason'),
+    reviewedBy: uuid('reviewed_by'),
+    reviewedAt: ts('reviewed_at'),
+    reviewReason: text('review_reason'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('documents_slot_uq')
+      .on(t.employeeId, t.type, t.slot)
+      .where(sql`${t.status} <> 'replaced'`),
+    check('documents_type', sql`${t.type} IN ('nid', 'certificate')`),
+    check(
+      'documents_status',
+      sql`${t.status} IN ('pending', 'verified', 'needs_review', 'accepted', 'replaced')`,
+    ),
+    check(
+      'documents_outcome',
+      sql`${t.outcome} IS NULL OR ${t.outcome} IN ('match', 'mismatch', 'unreadable')`,
+    ),
+    check(
+      'documents_slot',
+      sql`(${t.type} = 'nid' AND ${t.slot} = 1) OR (${t.type} = 'certificate' AND ${t.slot} BETWEEN 1 AND 3)`,
+    ),
+    check(
+      'documents_nid_number',
+      sql`${t.type} <> 'nid' OR (${t.nidLast4} IS NOT NULL AND (${t.nidNumberEnc} IS NOT NULL OR ${t.nidPurgedAt} IS NOT NULL OR ${t.status} = 'replaced'))`,
+    ),
+    check(
+      'documents_nid_file',
+      sql`${t.type} <> 'nid' OR ${t.fileId} IS NOT NULL OR ${t.nidPurgedAt} IS NOT NULL OR ${t.status} = 'replaced'`,
+    ),
   ],
 );
