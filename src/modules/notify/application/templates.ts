@@ -21,7 +21,9 @@ export const TEMPLATE_PLACEHOLDERS = {
   offer_ready: ['jobTitle', 'expiresAt', 'portalUrl'],
   offer_withdrawn: ['jobTitle', 'portalUrl'],
   offer_expired: ['jobTitle', 'portalUrl'],
-  onboarding_welcome: ['jobTitle', 'joiningDate', 'location', 'managerName', 'managerEmail'],
+  onboarding_welcome: ['jobTitle', 'joiningDate', 'location', 'managerName', 'managerEmail', 'portalUrl'],
+  document_review: ['portalUrl'],
+  document_reupload: ['portalUrl'],
 } as const;
 
 export type TemplateId = keyof typeof TEMPLATE_PLACEHOLDERS;

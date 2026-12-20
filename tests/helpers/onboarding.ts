@@ -79,6 +79,8 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     getRoles: async (ids: string[]) =>
       new Map(ids.filter((i) => w.roles.has(i)).map((i) => [i, w.roles.get(i)!])),
     getEmail: async (id: string) => `${id.slice(-6)}@shapla.test`,
+    emailsWithRole: async (roles: string[]) =>
+      ALL_USERS.filter((u) => roles.includes(u.role)).map((u) => ({ email: u.email, locale: u.locale })),
   } as never;
   const files = createFileStore(t.db);
   const notify = createNotify({ db: t.db, publisher, email: w.port, clock });

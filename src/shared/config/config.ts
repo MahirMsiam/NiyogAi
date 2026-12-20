@@ -29,6 +29,8 @@ const schema = z
       .string()
       .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be base64 of exactly 32 bytes'),
     AI_DATA_CLASS: z.enum(['synthetic', 'real']),
+    /** The adapter that checks NID and certificates. Unset: nothing is verified and uploads wait as pending. */
+    DOCUMENT_VERIFIER: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['fake']).optional()),
     /** Canned AI replies for local and E2E runs; refused outside dev and test. */
     AI_FAKE: bool,
     /** Per-IP auth requests per minute; only dev and test may change the default of 20 (E2E signs in many times from one IP). */
@@ -65,6 +67,15 @@ const schema = z
     path: ['AI_FAKE'],
     message: 'is only allowed when APP_ENV is dev or test',
   })
+  .refine(
+    (c) =>
+      c.DOCUMENT_VERIFIER !== 'fake' ||
+      (['dev', 'test', 'demo'].includes(c.APP_ENV) && c.AI_DATA_CLASS !== 'real'),
+    {
+      path: ['DOCUMENT_VERIFIER'],
+      message: 'fake is only allowed when APP_ENV is dev, test or demo and AI_DATA_CLASS is not real',
+    },
+  )
   .refine((c) => c.AUTH_RATE_LIMIT_PER_MIN === 20 || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
     path: ['AUTH_RATE_LIMIT_PER_MIN'],
     message: 'may only differ from 20 when APP_ENV is dev or test',

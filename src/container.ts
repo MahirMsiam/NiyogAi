@@ -39,7 +39,7 @@ import {
 } from '@/modules/evaluation';
 import { createPauses, type Pauses } from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
-import { createOnboarding, type Onboarding } from '@/modules/onboarding';
+import { createFakeVerifier, createOnboarding, type Onboarding } from '@/modules/onboarding';
 import { composeFeedback } from './container-feedback';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
@@ -227,13 +227,17 @@ function build(): Container {
     appUrl: cfg.APP_URL,
     files,
     dataEncryptionKey: cfg.DATA_ENCRYPTION_KEY,
-    // Nothing is verified until an adapter is configured: the verify job fails, so a document stays pending.
-    verifier: {
-      name: 'none',
-      verify: async () => {
-        throw new Error('No document verifier is configured');
-      },
-    },
+    // Config refuses the fake outside dev, test and demo and with real data. With no adapter the verify job
+    // fails, so a document stays pending and nothing is marked verified.
+    verifier:
+      cfg.DOCUMENT_VERIFIER === 'fake'
+        ? createFakeVerifier()
+        : {
+            name: 'none',
+            verify: async () => {
+              throw new Error('No document verifier is configured');
+            },
+          },
   });
   onboarding.register(runtime);
   identity.register(runtime, audit);

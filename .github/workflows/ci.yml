@@ -22,6 +22,7 @@ env:
   DATABASE_MIGRATOR_URL: postgres://niyog_migrator:niyog_migrator_dev@127.0.0.1:5433/niyog
   AI_DATA_CLASS: synthetic
   AI_FAKE: '1'
+  DOCUMENT_VERIFIER: fake
   SMTP_HOST: 127.0.0.1
   SMTP_PORT: '1025'
   MAIL_FROM: Niyog AI <no-reply@niyog.test>

@@ -128,6 +128,22 @@ describe('identity', () => {
     for (const r of rows.rows) expect(String(r.value)).not.toContain(code);
   });
 
+  it('lists the emails of the users holding the given roles, in email order', async () => {
+    await t.db.execute(sql`INSERT INTO identity."user" (name, email, role, locale) VALUES
+      ('', 'b.admin@staff.test', 'hr_admin', 'en'), ('', 'a.admin@staff.test', 'hr_admin', 'bn'),
+      ('', 'rec@staff.test', 'hr_recruiter', 'en'), ('', 'cand@staff.test', 'candidate', 'en')`);
+    expect(await identity.emailsWithRole(['hr_admin'])).toEqual([
+      { email: 'a.admin@staff.test', locale: 'bn' },
+      { email: 'b.admin@staff.test', locale: 'en' },
+    ]);
+    expect((await identity.emailsWithRole(['hr_admin', 'hr_recruiter'])).map((r) => r.email)).toEqual([
+      'a.admin@staff.test',
+      'b.admin@staff.test',
+      'rec@staff.test',
+    ]);
+    expect(await identity.emailsWithRole([])).toEqual([]);
+  });
+
   describe('staff', () => {
     async function staffSession(role: 'hr_admin' | 'panel') {
       const h = await signIn(`${role}@shapla.test`);

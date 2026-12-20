@@ -47,6 +47,7 @@ export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise
     },
     getEmail: async (id: string) =>
       (await db.select({ e: user.email }).from(user).where(eq(user.id, id)))[0]?.e ?? null,
+    emailsWithRole: async () => [],
   } as never;
   const pipeline = createPipeline({
     db,

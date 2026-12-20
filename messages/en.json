@@ -75,7 +75,15 @@
     },
     "onboarding_welcome": {
       "subject": "Welcome aboard: {jobTitle}",
-      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nA link to upload your documents will follow soon."
+      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nUpload your documents here: {portalUrl}"
+    },
+    "document_review": {
+      "subject": "A new employee's document needs your review",
+      "body": "A document could not be confirmed automatically.\nPlease open the queue and decide: accept it with a reason, or ask the employee for a new upload.\nDocument queue: {portalUrl}"
+    },
+    "document_reupload": {
+      "subject": "Please upload a document again",
+      "body": "HR could not confirm one of your documents. Please upload a clearer copy, or the correct document.\nYour onboarding page: {portalUrl}"
     }
   },
   "common": {

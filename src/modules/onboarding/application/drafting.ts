@@ -21,7 +21,7 @@ export type OnboardingDeps = {
   publisher: EventPublisher;
   notify: Notify;
   jobs: Pick<Jobs, 'getPositionForJob' | 'getConfigVersion' | 'getJobTitles'>;
-  identity: Pick<Identity, 'getEmail' | 'getRoles'>;
+  identity: Pick<Identity, 'getEmail' | 'getRoles' | 'emailsWithRole'>;
   pipeline: Pipeline;
   appUrl: string;
   files: FileStore;

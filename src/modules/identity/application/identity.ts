@@ -67,6 +67,16 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
         .where(inArray(user.id, ids));
       return new Map(rows.map((r) => [r.id, r.role as Role]));
     },
+    /** Email and locale of everyone holding one of the roles, in a fixed order (for staff notices from a job). */
+    async emailsWithRole(roles: Role[]): Promise<{ email: string; locale: Locale }[]> {
+      if (roles.length === 0) return [];
+      const rows = await deps.db
+        .select({ email: user.email, locale: user.locale })
+        .from(user)
+        .where(inArray(user.role, roles))
+        .orderBy(user.email);
+      return rows.map((r) => ({ email: r.email, locale: r.locale as Locale }));
+    },
     /** Registers the job handlers; the audit writer is passed here because the container builds it after identity. */
     register: (runtime: JobsRuntime, audit: AuditWriter) => registerEmployeeHandler(runtime, { audit }),
     /** Records activity for idle tracking (getSessionUser already does this). */
