@@ -67,6 +67,9 @@ export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise
     identity,
     pipeline,
     appUrl: 'http://localhost:3000',
+    files: createFileStore(db),
+    dataEncryptionKey: Buffer.alloc(32).toString('base64'),
+    verifier: { name: 'seed', verify: async () => ({ outcome: 'match', reason: 'seed' }) },
   });
 
   const picked = await db

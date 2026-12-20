@@ -6,11 +6,13 @@ import type { Notify } from '@/modules/notify';
 import type { Pipeline } from '@/modules/pipeline';
 import type { AuditWriter } from '@/shared/audit';
 import { withTx, type Db, type Tx } from '@/shared/db/client';
+import type { FileStore } from '@/shared/storage';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, SYSTEM, type Clock, type Result } from '@/shared/kernel';
 import { expiresAt as expiryOf, salaryInBand, type OfferStatus } from '../domain/offer';
 import { LETTER_VERSION, letterSha256, type LetterInput } from '../domain/letter';
 import { offers } from '../infrastructure/schema';
+import type { DocumentVerifier } from './verifier-port';
 
 export type OnboardingDeps = {
   db: Db;
@@ -22,6 +24,10 @@ export type OnboardingDeps = {
   identity: Pick<Identity, 'getEmail' | 'getRoles'>;
   pipeline: Pipeline;
   appUrl: string;
+  files: FileStore;
+  /** Base64 of 32 bytes: encrypts the NID number and scan. */
+  dataEncryptionKey: string;
+  verifier: DocumentVerifier;
 };
 
 export type OfferView = {

@@ -8,6 +8,8 @@ import { applications, candidates } from '@/modules/pipeline/infrastructure/sche
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import type { JobsRuntime, EventPublisher } from '@/shared/jobs';
 import type { Clock } from '@/shared/kernel';
+import { createFileStore } from '@/shared/storage';
+import type { VerifyInput, VerifyResult } from '@/modules/onboarding';
 import type { TestDb } from './db';
 
 export const U = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -34,7 +36,11 @@ export const PANEL = sessionUser(U(5), 'panel');
 export const SYS = sessionUser(U(6), 'sys_admin');
 export const CAND = sessionUser(U(7), 'candidate');
 export const CAND2 = sessionUser(U(8), 'candidate');
+export const EMP = sessionUser(CAND.id, 'employee');
+export const EMP2 = sessionUser(CAND2.id, 'employee');
 export const ALL_USERS = [HR, HR2, ADMIN, ADMIN2, PANEL, SYS, CAND, CAND2];
+/** A base64 AES key for the tests (32 bytes of 7). */
+export const KEY = Buffer.alloc(32, 7).toString('base64');
 
 /** Everything a test needs around the onboarding module: fake jobs, roles, email, clock and a failing publisher. */
 export function createWorld(t: TestDb, rt: JobsRuntime) {
@@ -52,6 +58,8 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     roles: new Map<string, string>(ALL_USERS.map((u) => [u.id, u.role])),
     failOn: null as string | null,
     port: createFakeEmailPort(),
+    /** What the test verifier answers; a function that throws makes the verifier crash. */
+    verify: ((): VerifyResult => ({ outcome: 'match', reason: 'ok' })) as (i: VerifyInput) => VerifyResult,
   };
   const clock: Clock = { now: () => w.now };
   const audit: AuditWriter = createAuditWriter(clock);
@@ -72,6 +80,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
       new Map(ids.filter((i) => w.roles.has(i)).map((i) => [i, w.roles.get(i)!])),
     getEmail: async (id: string) => `${id.slice(-6)}@shapla.test`,
   } as never;
+  const files = createFileStore(t.db);
   const notify = createNotify({ db: t.db, publisher, email: w.port, clock });
   notify.register(rt);
   const pipeline = createPipeline({
@@ -93,6 +102,9 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     identity,
     pipeline,
     appUrl: 'http://app.test',
+    files,
+    dataEncryptionKey: KEY,
+    verifier: { name: 'test', verify: async (i) => w.verify(i) },
   });
 
   onboarding.register(rt);
@@ -119,6 +131,14 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     });
     if (!a.ok) throw a.error;
     return { applicationId, offerId: a.value.id };
+  }
+
+  /** Accepts an approved offer, so the user becomes an employee (the role changes by an event the test world does not run). */
+  async function hire(user = CAND, fullName = 'Rahim Uddin', jobPostingId: string = JOB) {
+    const { offerId } = await approvedOffer(user.id, fullName, jobPostingId);
+    const r = await onboarding.offers.accept(user, { offerId, fullName, ip: null });
+    if (!r.ok) throw r.error;
+    return { employeeId: r.value.employeeId, offerId };
   }
 
   /** A candidate and one application in the given status. */
@@ -172,7 +192,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     const c = new Client({ connectionString: t.migratorUrl });
     await c.connect();
     await c.query(
-      'TRUNCATE onboarding.employees, onboarding.offers, scheduling.bookings, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE',
+      'TRUNCATE onboarding.documents, storage.files, onboarding.employees, onboarding.offers, scheduling.bookings, notify.emails, pipeline.decisions, pipeline.applications, pipeline.candidates CASCADE',
     );
     await c.query('DELETE FROM pgboss.job');
     await c.end();
@@ -202,6 +222,7 @@ export function createWorld(t: TestDb, rt: JobsRuntime) {
     onboarding,
     seedApp,
     approvedOffer,
+    hire,
     reset,
     rows,
     auditRows,

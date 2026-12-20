@@ -1,5 +1,6 @@
 import type { JobsRuntime } from '@/shared/jobs';
 import { createAcceptance } from './application/acceptance';
+import { createDocuments } from './application/documents';
 import { createDrafting, type OnboardingDeps } from './application/drafting';
 import { registerOfferHandlers } from './application/expiry';
 import { registerGuards } from './application/guards';
@@ -12,6 +13,7 @@ import { createViews } from './application/views';
 export function createOnboarding(deps: OnboardingDeps) {
   registerGuards(deps.pipeline.guards, { clock: deps.clock, identity: deps.identity });
   return {
+    documents: createDocuments(deps),
     offers: { ...createDrafting(deps), ...createAcceptance(deps), ...createViews(deps) },
     register: (runtime: JobsRuntime): void => registerOfferHandlers(runtime, deps),
   };
@@ -20,3 +22,5 @@ export function createOnboarding(deps: OnboardingDeps) {
 export type Onboarding = ReturnType<typeof createOnboarding>;
 export type { OfferView, StaffOfferRow } from './application/drafting';
 export type { OfferStatus } from './domain/offer';
+export type { DocumentView } from './application/documents';
+export type { DocumentVerifier, VerifyInput, VerifyResult } from './application/verifier-port';

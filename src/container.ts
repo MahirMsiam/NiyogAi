@@ -225,6 +225,15 @@ function build(): Container {
     identity,
     pipeline,
     appUrl: cfg.APP_URL,
+    files,
+    dataEncryptionKey: cfg.DATA_ENCRYPTION_KEY,
+    // Nothing is verified until an adapter is configured: the verify job fails, so a document stays pending.
+    verifier: {
+      name: 'none',
+      verify: async () => {
+        throw new Error('No document verifier is configured');
+      },
+    },
   });
   onboarding.register(runtime);
   identity.register(runtime, audit);
