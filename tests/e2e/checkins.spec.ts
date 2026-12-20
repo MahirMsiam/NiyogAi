@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import bn from '../../messages/bn.json';
 import en from '../../messages/en.json';
 import { expectNoAxeViolations } from './helpers/axe';
-import { latestEmail, messageWithSubject, otpFrom } from './helpers/mailpit';
-import { SECRETS, sql, staffSignIn } from './helpers/viva';
+import { messageWithSubject } from './helpers/mailpit';
+import { SECRETS, employeeSignIn, sql, staffSignIn } from './helpers/viva';
 
 // E2E-ONB-05. Needs the compose stack with a worker, `pnpm seed` (the seeded employee with open check-ins on
 // days 7 and 30, staff secrets) and Mailpit. Run on the mobile project. NOT VERIFIED until it is run against the stack.
@@ -26,7 +26,7 @@ test('E2E-ONB-05 check-ins: a low answer sends nothing, a high one alerts the ma
     `SELECT e.id, u.email, c.full_name AS name FROM onboarding.employees e
        JOIN identity."user" u ON u.id = e.user_id
        JOIN pipeline.candidates c ON c.user_id = u.id
-      WHERE u.role = 'employee' LIMIT 1`,
+      WHERE u.role = 'employee' AND u.email LIKE 'seed.%' ORDER BY u.email LIMIT 1`,
   );
   test.skip(!emp, 'no seeded employee (NOT VERIFIED)');
   const checkIn = async (day: number) =>
@@ -47,19 +47,7 @@ test('E2E-ONB-05 check-ins: a low answer sends nothing, a high one alerts the ma
   const alertsBefore = await alerts();
 
   // The seeded employee signs in by e-mail code.
-  await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [emp!.email]);
-  const headers = { origin: baseURL! };
-  const since = new Date(Date.now() - 1000);
-  await page.request.post('/api/auth/email-otp/send-verification-otp', {
-    headers,
-    data: { email: emp!.email, type: 'sign-in' },
-  });
-  const otp = otpFrom((await latestEmail(emp!.email, since)).text);
-  expect(
-    (
-      await page.request.post('/api/auth/sign-in/email-otp', { headers, data: { email: emp!.email, otp } })
-    ).status(),
-  ).toBe(200);
+  await employeeSignIn(page, baseURL!, emp!.email);
 
   // The list and the notice read well in both languages.
   for (const [locale, m] of [
