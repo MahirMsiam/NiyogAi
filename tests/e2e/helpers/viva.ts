@@ -31,13 +31,50 @@ export async function startViva(bookingId: string) {
   );
 }
 
-/** Email code, then the authenticator code. A code is accepted once per 30 s step, so a repeat waits. */
+/**
+ * Email code, then the authenticator code. A code is accepted once per 30 s step, so a repeat waits.
+ * Workers run specs in parallel and several sign in as the same staff user: a new email code replaces the
+ * previous one and the TOTP step is single-use per user, so the whole sign-in holds a per-email DB lock.
+ */
 export async function staffSignIn(
   browser: Browser,
   baseURL: string,
   email: string,
   secret: string,
 ): Promise<Page> {
+  return withLock(`staff-sign-in:${email}`, () => signInLocked(browser, baseURL, email, secret));
+}
+
+/** Runs `fn` while holding a Postgres advisory lock shared by every worker; closing the connection releases it. */
+export async function withLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const lock = new Client({ connectionString: env('DATABASE_MIGRATOR_URL') });
+  await lock.connect();
+  try {
+    await lock.query(`SELECT pg_advisory_lock(hashtext($1))`, [key]);
+    return await fn();
+  } finally {
+    await lock.end();
+  }
+}
+
+/** The seeded employee signs in by email code (one inbox, so concurrent specs take turns). */
+export async function employeeSignIn(page: Page, baseURL: string, email: string): Promise<void> {
+  await withLock(`staff-sign-in:${email}`, async () => {
+    await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [email]);
+    const headers = { origin: baseURL };
+    const since = new Date(Date.now() - 1000);
+    await page.request.post('/api/auth/email-otp/send-verification-otp', {
+      headers,
+      data: { email, type: 'sign-in' },
+    });
+    const otp = otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text);
+    expect(
+      (await page.request.post('/api/auth/sign-in/email-otp', { headers, data: { email, otp } })).status(),
+    ).toBe(200);
+  });
+}
+
+async function signInLocked(browser: Browser, baseURL: string, email: string, secret: string): Promise<Page> {
   // Sign-in codes are capped at 5 per email per hour (a real control); repeated runs would hit it.
   await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [email]);
   const page = await (await browser.newContext({ baseURL })).newPage();
@@ -50,15 +87,31 @@ export async function staffSignIn(
     .fill(otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text));
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/en\/staff\/2fa$/);
+  await submitTotp(page, email, secret);
+  return page;
+}
+
+/** Submits the authenticator code on the 2fa page, never reusing a step the server has already accepted. */
+export async function submitTotp(page: Page, email: string, secret: string): Promise<void> {
   const totp = new TOTP({ secret: Secret.fromBase32(secret), digits: 6, period: 30 });
-  for (let attempt = 0; attempt < 2; attempt++) {
-    await page.getByLabel('Authenticator code', { exact: true }).fill(totp.generate());
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // The server accepts each step once per user, so never submit a step at or below the last one used.
+    const [row] = await sql<{ step: string | null }>(
+      `SELECT m.last_used_step AS step FROM identity.staff_mfa m JOIN identity."user" u ON u.id = m.user_id WHERE u.email = $1`,
+      [email],
+    );
+    const step = Math.max(Math.floor(Date.now() / 30_000), row?.step == null ? 0 : Number(row.step) + 1);
+    const wait = step * 30_000 - Date.now();
+    if (wait > 0) await page.waitForTimeout(wait + 500);
+    await page
+      .getByLabel('Authenticator code', { exact: true })
+      .fill(totp.generate({ timestamp: step * 30_000 }));
     await page.getByRole('button', { name: 'Confirm' }).click();
     try {
       await expect(page).not.toHaveURL(/\/staff\/2fa$/, { timeout: 5000 });
-      return page;
+      return;
     } catch {
-      await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
+      // loop: re-read the last used step
     }
   }
   throw new Error('TOTP was not accepted');
