@@ -48,7 +48,7 @@ export const jobConfigSchema = z
     // Check-in risk band (ONB-05): high below `checkInHighBelow` or a stay answer at most `checkInLeaveAtMost`; medium below `checkInMediumBelow`.
     checkInHighBelow: z.number().min(1).max(5).default(2.5),
     checkInMediumBelow: z.number().min(1).max(5).default(3.5),
-    checkInLeaveAtMost: z.number().int().min(1).max(5).default(2),
+    checkInLeaveAtMost: z.number().int().min(1).max(4).default(2),
   })
   .refine((c) => c.checkInHighBelow < c.checkInMediumBelow, {
     message: 'checkInHighBelow must be below checkInMediumBelow',

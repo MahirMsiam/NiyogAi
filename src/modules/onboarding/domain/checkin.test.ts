@@ -90,4 +90,9 @@ describe('resolveThresholds', () => {
       leaveAtMost: 1,
     });
   });
+
+  it('falls back to the defaults when the stored keys break high < medium', () => {
+    expect(resolveThresholds({ checkInHighBelow: 4, checkInMediumBelow: 3 })).toEqual(T);
+    expect(resolveThresholds({ checkInHighBelow: 3, checkInMediumBelow: 3 })).toEqual(T);
+  });
 });

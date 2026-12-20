@@ -103,6 +103,8 @@ describe('job config', () => {
     expect(validateJobConfig(valid({ checkInMediumBelow: 5.5 })).ok).toBe(false);
     expect(validateJobConfig(valid({ checkInLeaveAtMost: 0 })).ok).toBe(false);
     expect(validateJobConfig(valid({ checkInLeaveAtMost: 2.5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInLeaveAtMost: 5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInLeaveAtMost: 4 })).ok).toBe(true);
     expect(validateJobConfig(valid({ checkInHighBelow: 3.5, checkInMediumBelow: 3.5 })).ok).toBe(false);
     expect(validateJobConfig(valid({ checkInHighBelow: 4, checkInMediumBelow: 3 })).ok).toBe(false);
     expect(validateJobConfig(valid({ checkInHighBelow: 2, checkInMediumBelow: 3 })).ok).toBe(true);

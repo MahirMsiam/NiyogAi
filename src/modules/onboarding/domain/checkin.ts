@@ -23,11 +23,13 @@ const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.i
 /** The thresholds from a frozen job config; a version written before they existed gets the defaults. */
 export function resolveThresholds(config: unknown): Thresholds {
   const c = (config ?? {}) as Record<string, unknown>;
-  return {
+  const t = {
     highBelow: num(c.checkInHighBelow, DEFAULT_THRESHOLDS.highBelow),
     mediumBelow: num(c.checkInMediumBelow, DEFAULT_THRESHOLDS.mediumBelow),
     leaveAtMost: num(c.checkInLeaveAtMost, DEFAULT_THRESHOLDS.leaveAtMost),
   };
+  // A stored config that breaks the rule the schema enforces gets the defaults, not a band that cannot happen.
+  return t.highBelow < t.mediumBelow ? t : DEFAULT_THRESHOLDS;
 }
 
 /** Day 7, 30, 60 and 90 after joining at 09:00 Asia/Dhaka (UTC+6, no DST); dates not after `now` are dropped. */
