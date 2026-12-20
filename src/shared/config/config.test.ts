@@ -38,11 +38,35 @@ describe('parseConfig', () => {
         ...validEnv,
         APP_ENV: 'staging',
         TRUSTED_PROXY_HOPS: '1',
+        HR_CONTACT_EMAIL: 'hr@example.test',
         DATABASE_URL: 'postgres://niyog_app:niyog_app_dev@db:5432/niyog',
       }),
     ).toThrow(/development password/);
-    expect(parseConfig({ ...validEnv, APP_ENV: 'staging', TRUSTED_PROXY_HOPS: '2' }).TRUSTED_PROXY_HOPS).toBe(
-      2,
+    expect(
+      parseConfig({
+        ...validEnv,
+        APP_ENV: 'staging',
+        TRUSTED_PROXY_HOPS: '2',
+        HR_CONTACT_EMAIL: 'hr@example.test',
+      }).TRUSTED_PROXY_HOPS,
+    ).toBe(2);
+  });
+
+  it('defaults the assistant caps and requires HR_CONTACT_EMAIL outside dev and test', () => {
+    const c = parseConfig(validEnv);
+    expect([
+      c.ASSISTANT_CHAT_USER_DAILY,
+      c.ASSISTANT_CHAT_PUBLIC_IP_DAILY,
+      c.ASSISTANT_CHAT_PUBLIC_DAILY,
+    ]).toEqual([20, 10, 30]);
+    expect([c.ASSISTANT_CHAT_GLOBAL_DAILY, c.PRACTICE_USER_DAILY, c.PRACTICE_GLOBAL_DAILY]).toEqual([
+      120, 2, 8,
+    ]);
+    expect(parseConfig({ ...validEnv, PRACTICE_USER_DAILY: '0' }).PRACTICE_USER_DAILY).toBe(0);
+    const staging = { ...validEnv, APP_ENV: 'staging', TRUSTED_PROXY_HOPS: '1' };
+    expect(() => parseConfig(staging)).toThrow(/HR_CONTACT_EMAIL/);
+    expect(parseConfig({ ...staging, HR_CONTACT_EMAIL: 'hr@example.test' }).HR_CONTACT_EMAIL).toBe(
+      'hr@example.test',
     );
   });
 
@@ -57,7 +81,11 @@ describe('parseConfig', () => {
     expect(parseConfig({ ...validEnv, DOCUMENT_VERIFIER: '' }).DOCUMENT_VERIFIER).toBeUndefined();
     expect(parseConfig(fake).DOCUMENT_VERIFIER).toBe('fake');
     expect(parseConfig({ ...fake, APP_ENV: 'test' }).DOCUMENT_VERIFIER).toBe('fake');
-    const deployed = { TRUSTED_PROXY_HOPS: '1', DATABASE_URL: 'postgres://niyog_app:pw@db:5432/niyog' };
+    const deployed = {
+      TRUSTED_PROXY_HOPS: '1',
+      HR_CONTACT_EMAIL: 'hr@example.test',
+      DATABASE_URL: 'postgres://niyog_app:pw@db:5432/niyog',
+    };
     expect(parseConfig({ ...fake, ...deployed, APP_ENV: 'demo' }).DOCUMENT_VERIFIER).toBe('fake');
     expect(() => parseConfig({ ...fake, ...deployed, APP_ENV: 'staging' })).toThrow(/DOCUMENT_VERIFIER/);
     expect(() => parseConfig({ ...fake, AI_DATA_CLASS: 'real' })).toThrow(/DOCUMENT_VERIFIER/);

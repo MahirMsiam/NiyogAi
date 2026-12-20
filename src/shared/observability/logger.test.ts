@@ -15,6 +15,25 @@ function capture() {
 }
 
 describe('logger', () => {
+  it('redacts message content, answers, queries and transcripts but not an error message', () => {
+    const { lines, stream } = capture();
+    const log = createLogger(stream);
+    log.info(
+      {
+        chunk: { content: 'POLICY-BODY' },
+        reply: { answer: 'ANSWER-TEXT' },
+        search: { query: 'QUERY-TEXT' },
+        practice: { transcript: 'SPOKEN-TEXT' },
+      },
+      'asked',
+    );
+    log.error({ err: new Error('plain failure') }, 'failed');
+    const out = lines.join('');
+    for (const secret of ['POLICY-BODY', 'ANSWER-TEXT', 'QUERY-TEXT', 'SPOKEN-TEXT'])
+      expect(out).not.toContain(secret);
+    expect(out).toContain('plain failure');
+  });
+
   it('redacts email and cvText', () => {
     const { lines, stream } = capture();
     const log = createLogger(stream);
