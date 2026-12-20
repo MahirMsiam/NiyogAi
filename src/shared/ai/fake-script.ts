@@ -1,3 +1,4 @@
+import type { AssistantChatReply, PracticeFeedback } from './assistant-schemas';
 import type { Purpose } from './types';
 
 /**
@@ -7,6 +8,8 @@ import type { Purpose } from './types';
 export function fakeScript(purpose: Purpose, input: string): string {
   if (purpose === 'written.score' || purpose === 'voice.score') return fakeAnswers(purpose, input);
   if (purpose === 'feedback.write') return fakeFeedback(input);
+  if (purpose === 'assistant.chat') return fakeChat(input);
+  if (purpose === 'practice.feedback') return fakePracticeFeedback();
   if (purpose !== 'screening.fit') throw new Error(`No fake reply for ${purpose}`);
   const { rubric, redactedCv } = JSON.parse(input) as { rubric: { id: string }[]; redactedCv: string };
   const cv = redactedCv.replace(/^<cv>\n|\n<\/cv>$/g, '');
@@ -83,4 +86,25 @@ function fakeFeedback(input: string): string {
     practiceSuggestions: [isBn ? 'মুখে বলে অনুশীলন করুন।' : 'Practise aloud.'],
     language: isBn ? 'bn' : 'en',
   });
+}
+
+/** The marker the assistant prompt puts before each chunk (and the status block, id `status`). */
+export const CHUNK_MARKER = /\[chunk:([\w-]+)\]/;
+
+/** Cites the first `[chunk:<id>]` found in the input, or answers that it does not know. */
+function fakeChat(input: string): string {
+  const id = CHUNK_MARKER.exec(input)?.[1];
+  const reply: AssistantChatReply = id
+    ? { answer: `Fake answer from ${id}.`, usedChunkIds: [id] }
+    : { answer: 'Fake: I do not know.', usedChunkIds: [] };
+  return JSON.stringify(reply);
+}
+
+function fakePracticeFeedback(): string {
+  const reply: PracticeFeedback = {
+    strengths: ['You stayed on the question.', 'You spoke clearly.'],
+    improvements: ['Add one concrete example.', 'State your reasoning step by step.'],
+    ratings: { relevance: 3, reasoning: 2, example: 2 },
+  };
+  return JSON.stringify(reply);
 }
