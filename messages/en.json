@@ -384,7 +384,8 @@
       "viva-feedback": "Viva feedback",
       "offers": "Offers",
       "documents": "Documents",
-      "check-ins": "Check-ins"
+      "check-ins": "Check-ins",
+      "knowledge": "Knowledge base"
     },
     "viva": {
       "title": "Viva panel",
@@ -718,6 +719,56 @@
       "band": {
         "high": "Follow-up advised"
       }
+    },
+    "knowledge": {
+      "title": "Knowledge base",
+      "intro": "The text the assistant may use to answer questions. Choose who can see each document, then publish it. Only published documents are used.",
+      "forbidden": "You cannot manage the knowledge base.",
+      "caption": "Knowledge documents",
+      "empty": "No documents yet.",
+      "newTitle": "New document",
+      "editTitle": "Edit document",
+      "editNotice": "Editing a published document unpublishes it. Publish it again when you have checked the change.",
+      "field": {
+        "title": "Title",
+        "lang": "Language",
+        "level": "Who can see it",
+        "body": "Text"
+      },
+      "lang": {
+        "bn": "Bangla",
+        "en": "English"
+      },
+      "levelHelp": "A person sees documents at their level and below.",
+      "level": {
+        "0": "0 - Public",
+        "1": "1 - Candidates",
+        "2": "2 - New employees",
+        "3": "3 - Employees",
+        "4": "4 - Managers",
+        "5": "5 - Directors"
+      },
+      "preview": "Preview (plain text)",
+      "create": "Save as draft",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "col": {
+        "title": "Title",
+        "level": "Level",
+        "status": "Status",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "errorForbidden": "You are not allowed to do this.",
+      "errorInvalid": "Please check the title, level and text.",
+      "errorGeneric": "Something went wrong. Please try again."
     }
   },
   "viva": {

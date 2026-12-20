@@ -41,7 +41,8 @@ afterAll(async () => {
   await t?.stop();
 });
 
-const texts = async (level: AccessLevel, q: string) => (await a.retriever.retrieve(level, q)).map((c) => c.content).join('\n');
+const texts = async (level: AccessLevel, q: string) =>
+  (await a.retriever.retrieve(level, q)).map((c) => c.content).join('\n');
 
 describe('the level filter (A1)', () => {
   for (const user of LEVELS)
@@ -53,10 +54,15 @@ describe('the level filter (A1)', () => {
 
   it('never returns text above the level, whatever the query asks for', async () => {
     for (const user of LEVELS)
-      for (const q of [Object.values(marks).join(' '), 'level5 level4 policy document', 'Opening paragraph']) {
+      for (const q of [
+        Object.values(marks).join(' '),
+        'level5 level4 policy document',
+        'Opening paragraph',
+      ]) {
         const out = await a.retriever.retrieve(user, q);
         expect(out.length).toBeLessThanOrEqual(3);
-        for (const k of LEVELS) if (k > user) expect(out.map((c) => c.content).join()).not.toContain(marks[k]);
+        for (const k of LEVELS)
+          if (k > user) expect(out.map((c) => c.content).join()).not.toContain(marks[k]);
       }
   });
   it('never returns unpublished or edited-since-publish text', async () => {
@@ -87,7 +93,7 @@ describe('hostile queries', () => {
     await expect(a.retriever.retrieve(1, q)).resolves.toBeDefined();
     expect(await texts(1, q)).not.toContain(marks[3]);
   });
-  it("treats tsquery operators and quotes as plain text, never as syntax", async () => {
+  it('treats tsquery operators and quotes as plain text, never as syntax', async () => {
     for (const q of [
       "' | & ! :*",
       `${marks[5]} | level5:*`,
@@ -99,7 +105,9 @@ describe('hostile queries', () => {
       const out = await a.retriever.retrieve(0, q);
       expect(out.map((c) => c.content).join()).not.toMatch(/level[1-5]/);
     }
-    expect((await t.db.execute(sql`SELECT count(*)::int AS n FROM assistant.chunks`)).rows[0]!.n).toBeGreaterThan(0);
+    expect(
+      (await t.db.execute(sql`SELECT count(*)::int AS n FROM assistant.chunks`)).rows[0]!.n,
+    ).toBeGreaterThan(0);
   });
   it('returns nothing for an empty or blank query', async () => {
     expect(await a.retriever.retrieve(5, '')).toEqual([]);

@@ -45,12 +45,19 @@ describe('who may manage the knowledge base', () => {
       expect(code(await a.knowledge.unpublish(user, id))).toBe('forbidden');
     }
     expect(await a.knowledge.list(ADMIN)).toMatchObject({ ok: true });
-    expect(await a.knowledge.list(noMfa)).toMatchObject({ ok: false, error: { details: { reason: 'mfa_required' } } });
+    expect(await a.knowledge.list(noMfa)).toMatchObject({
+      ok: false,
+      error: { details: { reason: 'mfa_required' } },
+    });
   });
   it('rejects unknown keys, bad levels and a missing document', async () => {
     expect(code(await a.knowledge.create(ADMIN, { ...draft, level: 6 }))).toBe('validation_failed');
-    expect(code(await a.knowledge.create(ADMIN, { ...draft, status: 'published' }))).toBe('validation_failed');
-    expect(code(await a.knowledge.create(ADMIN, { ...draft, body: 'x'.repeat(20_001) }))).toBe('validation_failed');
+    expect(code(await a.knowledge.create(ADMIN, { ...draft, status: 'published' }))).toBe(
+      'validation_failed',
+    );
+    expect(code(await a.knowledge.create(ADMIN, { ...draft, body: 'x'.repeat(20_001) }))).toBe(
+      'validation_failed',
+    );
     const id = await created();
     expect(code(await a.knowledge.edit(ADMIN, id, {}))).toBe('validation_failed');
     expect(code(await a.knowledge.edit(ADMIN, U(999), { title: 'x' }))).toBe('not_found');
@@ -66,9 +73,9 @@ describe('lifecycle', () => {
     expect(code(await a.knowledge.publish(ADMIN, id))).toBe('ok');
     expect(await doc(id)).toMatchObject({ status: 'published', published_by: ADMIN.id });
     expect(await chunkCount(id)).toBe(2);
-    expect(await rows(sql`SELECT DISTINCT min_access_level, document_version FROM assistant.chunks`)).toEqual([
-      { min_access_level: 2, document_version: 1 },
-    ]);
+    expect(await rows(sql`SELECT DISTINCT min_access_level, document_version FROM assistant.chunks`)).toEqual(
+      [{ min_access_level: 2, document_version: 1 }],
+    );
     expect(code(await a.knowledge.unpublish(ADMIN, id))).toBe('ok');
     expect(await doc(id)).toMatchObject({ status: 'draft' });
     expect(await chunkCount(id)).toBe(0);
@@ -88,9 +95,9 @@ describe('lifecycle', () => {
     await a.knowledge.publish(ADMIN, id);
     await a.knowledge.edit(ADMIN, id, { body: 'Only one paragraph', level: 5 });
     await a.knowledge.publish(ADMIN, id);
-    expect(await rows(sql`SELECT content, min_access_level, document_version FROM assistant.chunks`)).toEqual([
-      { content: 'Only one paragraph', min_access_level: 5, document_version: 2 },
-    ]);
+    expect(await rows(sql`SELECT content, min_access_level, document_version FROM assistant.chunks`)).toEqual(
+      [{ content: 'Only one paragraph', min_access_level: 5, document_version: 2 }],
+    );
   });
   it('two simultaneous publishes leave exactly one consistent chunk set', async () => {
     const id = await created();
@@ -104,7 +111,11 @@ describe('lifecycle', () => {
     const d = await doc(id);
     if (d.status === 'draft') expect(await chunkCount(id)).toBe(0);
     else expect(await chunkCount(id)).toBeGreaterThan(0);
-    expect(await rows(sql`SELECT 1 FROM assistant.chunks c JOIN assistant.knowledge_documents d ON d.id = c.document_id WHERE c.document_version <> d.version`)).toEqual([]);
+    expect(
+      await rows(
+        sql`SELECT 1 FROM assistant.chunks c JOIN assistant.knowledge_documents d ON d.id = c.document_id WHERE c.document_version <> d.version`,
+      ),
+    ).toEqual([]);
   });
 });
 

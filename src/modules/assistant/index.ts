@@ -14,3 +14,7 @@ export function createAssistant(deps: { db: Db; clock: Clock; audit: AuditWriter
 export type Assistant = ReturnType<typeof createAssistant>;
 export type { KnowledgeView } from './application/knowledge';
 export type { RetrievedChunk, Retriever } from './application/retriever';
+export {
+  createInput as knowledgeCreateInput,
+  editInput as knowledgeEditInput,
+} from './application/knowledge';

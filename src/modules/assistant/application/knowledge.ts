@@ -27,8 +27,8 @@ const title = z.string().trim().min(1).max(MAX_TITLE_CHARS);
 const body = z.string().trim().min(1).max(MAX_BODY_CHARS);
 const level = z.number().int().min(0).max(5);
 const lang = z.enum(LANGS);
-const createInput = z.strictObject({ title, lang, body, level });
-const editInput = z
+export const createInput = z.strictObject({ title, lang, body, level });
+export const editInput = z
   .strictObject({ title, lang, body, level })
   .partial()
   .refine((v) => Object.keys(v).length > 0, 'Nothing to change');
@@ -60,7 +60,13 @@ export function createKnowledge(deps: KnowledgeDeps) {
   };
   const actor = (user: SessionUser) => ({ type: 'human' as const, id: user.id });
   const audit = (tx: Tx, user: SessionUser, action: string, id: string, data: Record<string, unknown>) =>
-    deps.audit.append(tx, { actor: actor(user), action, entityType: 'knowledge_document', entityId: id, data });
+    deps.audit.append(tx, {
+      actor: actor(user),
+      action,
+      entityType: 'knowledge_document',
+      entityId: id,
+      data,
+    });
   const locked = async (tx: Tx, id: string) =>
     (await tx.select().from(knowledgeDocuments).where(eq(knowledgeDocuments.id, id)).for('update'))[0];
 
