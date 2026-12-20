@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decrypt, encrypt } from './aead';
+import { decrypt, decryptBytes, encrypt, encryptBytes } from './aead';
 
 const key = Buffer.alloc(32, 7).toString('base64');
 
@@ -18,4 +18,14 @@ describe('aead', () => {
   });
   it('rejects the wrong key', () =>
     expect(() => decrypt(encrypt('s', key), Buffer.alloc(32, 8).toString('base64'))).toThrow());
+
+  it('round-trips bytes, adds exactly 28 bytes and rejects tampering', () => {
+    const plain = Uint8Array.from([0, 255, 1, 2, 3]);
+    const c = encryptBytes(plain, key);
+    expect(c.length).toBe(plain.length + 28);
+    expect([...decryptBytes(c, key)]).toEqual([...plain]);
+    c[c.length - 1]! ^= 1;
+    expect(() => decryptBytes(c, key)).toThrow();
+    expect(() => decryptBytes(new Uint8Array(10), key)).toThrow(/Invalid ciphertext/);
+  });
 });

@@ -6,7 +6,7 @@ import { FORM } from '../../helpers/cv';
 import { CV_LINES, pdf } from '../../helpers/cv-fixtures';
 import { env, insertPublishedJob } from './fixtures';
 import { jobConfig } from './job-config';
-import { latestEmail, otpFrom } from './mailpit';
+import { latestEmail, otpFrom, SIGN_IN_CODE } from './mailpit';
 
 export const SECRETS = '.seed-secrets.json';
 export const CHAIR = 'panel1@shapla.test';
@@ -47,7 +47,7 @@ export async function staffSignIn(
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await page
     .getByLabel('6-digit code', { exact: true })
-    .fill(otpFrom((await latestEmail(email, since)).text));
+    .fill(otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text));
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/en\/staff\/2fa$/);
   const totp = new TOTP({ secret: Secret.fromBase32(secret), digits: 6, period: 30 });
@@ -85,7 +85,7 @@ export async function vivaCase(page: Page, baseURL: string, info: TestInfo, tag:
     headers,
     data: { email, type: 'sign-in' },
   });
-  const otp = otpFrom((await latestEmail(email, since)).text);
+  const otp = otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text);
   expect(
     (await page.request.post('/api/auth/sign-in/email-otp', { headers, data: { email, otp } })).status(),
   ).toBe(200);

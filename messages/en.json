@@ -75,7 +75,15 @@
     },
     "onboarding_welcome": {
       "subject": "Welcome aboard: {jobTitle}",
-      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nA link to upload your documents will follow soon."
+      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nUpload your documents here: {portalUrl}"
+    },
+    "document_review": {
+      "subject": "A new employee's document needs your review",
+      "body": "A document could not be confirmed automatically.\nPlease open the queue and decide: accept it with a reason, or ask the employee for a new upload.\nDocument queue: {portalUrl}"
+    },
+    "document_reupload": {
+      "subject": "Please upload a document again",
+      "body": "HR could not confirm one of your documents. Please upload a clearer copy, or the correct document.\nYour onboarding page: {portalUrl}"
     }
   },
   "common": {
@@ -366,7 +374,8 @@
       "accommodations": "Written requests",
       "viva": "Viva",
       "viva-feedback": "Viva feedback",
-      "offers": "Offers"
+      "offers": "Offers",
+      "documents": "Documents"
     },
     "viva": {
       "title": "Viva panel",
@@ -654,6 +663,35 @@
       "errorConflict": "This offer changed or already exists. Reload the page.",
       "errorForbidden": "You are not allowed to do this.",
       "errorGeneric": "Something went wrong. Please try again."
+    },
+    "documents": {
+      "title": "Documents",
+      "intro": "Documents the system could not confirm. You decide: accept with a reason, or ask the employee for a new copy.",
+      "empty": "Nothing is waiting for review.",
+      "forbidden": "You cannot review documents.",
+      "col": {
+        "employee": "Employee",
+        "document": "Document",
+        "outcome": "What the check said",
+        "uploaded": "Uploaded",
+        "actions": "Actions"
+      },
+      "nid": "NID, ends in {digits}",
+      "certificate": "Certificate: {title} ({year})",
+      "outcome": {
+        "mismatch": "Did not match",
+        "unreadable": "Could not be read"
+      },
+      "view": "Open the file",
+      "viewNote": "Opening a file is logged.",
+      "reasonLabel": "Reason for accepting (at least 10 characters)",
+      "accept": "Accept",
+      "requestNew": "Ask for a new copy",
+      "reasonShort": "Write a reason of at least 10 characters.",
+      "errorConflict": "Someone already handled this document. Reload the page.",
+      "errorForbidden": "You cannot do this.",
+      "errorGeneric": "Something went wrong. Please try again.",
+      "caption": "Documents waiting for review"
     }
   },
   "viva": {
@@ -812,5 +850,42 @@
     "declineConfirm": "Do you really want to decline this offer?",
     "declineYes": "Yes, decline",
     "declineCancel": "Keep the offer"
+  },
+  "documents": {
+    "title": "Your onboarding",
+    "intro": "Upload your documents so HR can confirm them. A person decides every case the system is unsure about.",
+    "checklist": "Documents to upload",
+    "back": "Back to my applications",
+    "nidTitle": "National ID (NID)",
+    "certTitle": "Education certificate {n}",
+    "certHelp": "Add up to three, with the highest degree first.",
+    "status": {
+      "missing": "Not uploaded",
+      "pending": "Being checked",
+      "verified": "Confirmed",
+      "needs_review": "Waiting for HR",
+      "accepted": "Accepted by HR"
+    },
+    "needsNote": "HR is looking at this document. If HR needs a new copy, you will get an email.",
+    "lastDigits": "Ends in {digits}",
+    "download": "Download your copy",
+    "nidNumber": "NID number",
+    "nidHelp": "10, 13 or 17 digits.",
+    "fileLabel": "File",
+    "fileHelp": "PDF, JPEG or PNG, up to 5 MB.",
+    "certName": "Certificate title",
+    "certYear": "Year of passing",
+    "upload": "Upload",
+    "replace": "Upload a new copy",
+    "uploading": "Uploading",
+    "success": "Uploaded. We will check it shortly.",
+    "errorNid": "Check the NID number: it must be 10, 13 or 17 digits.",
+    "errorFile": "Upload a PDF, JPEG or PNG file, up to 5 MB.",
+    "errorClaim": "Give the certificate title and the year.",
+    "errorSession": "Your session ended. Sign in again.",
+    "errorRateLimited": "Too many tries. Wait a minute and try again.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "privacy": "Your NID number and scan are stored encrypted. HR sees only the last four digits unless they open the scan, and every time they do it is logged. Both are deleted 90 days after you join.",
+    "forbidden": "This page is for employees."
   }
 }

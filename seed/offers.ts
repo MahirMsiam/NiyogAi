@@ -2,13 +2,14 @@ import { eq, inArray } from 'drizzle-orm';
 import type { SessionUser } from '@/modules/identity';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { createJobs } from '@/modules/jobs';
-import { createOnboarding } from '@/modules/onboarding';
+import { createFakeVerifier, createOnboarding } from '@/modules/onboarding';
 import { createPipeline } from '@/modules/pipeline';
 import { applications, candidates } from '@/modules/pipeline/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
 import { fixedClock } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
+import { seedDocuments } from './documents';
 import type { SeededJob } from './jobs';
 
 const DAY = 86_400_000;
@@ -32,7 +33,12 @@ const sessionOf = (u: { id: string; email: string; role: string }, locale: 'bn' 
  * its real path is the whole viva. Emails and background events are dropped (no worker during a seed).
  * Run after `seedViva`, which leaves applications in `viva_invited`.
  */
-export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise<void> {
+export async function seedOffers(
+  db: Db,
+  _jobs: SeededJob[],
+  now: Date,
+  dataEncryptionKey: string,
+): Promise<void> {
   const clock = fixedClock(now.toISOString());
   const audit = createAuditWriter(clock);
   const noop = { publish: async () => {} };
@@ -47,6 +53,7 @@ export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise
     },
     getEmail: async (id: string) =>
       (await db.select({ e: user.email }).from(user).where(eq(user.id, id)))[0]?.e ?? null,
+    emailsWithRole: async () => [],
   } as never;
   const pipeline = createPipeline({
     db,
@@ -67,6 +74,9 @@ export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise
     identity,
     pipeline,
     appUrl: 'http://localhost:3000',
+    files: createFileStore(db),
+    dataEncryptionKey,
+    verifier: createFakeVerifier(),
   });
 
   const picked = await db
@@ -124,6 +134,7 @@ export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise
       .select({ jobPostingId: applications.jobPostingId })
       .from(applications)
       .where(eq(applications.id, a.id));
+    const pos = (await jobs.getPositionForJob(row!.jobPostingId))!;
     const offerId = await approved(a.id, row!.jobPostingId);
     if (a !== hired) continue;
     const [u] = await db.select().from(user).where(eq(user.id, a.uid));
@@ -142,5 +153,12 @@ export async function seedOffers(db: Db, _jobs: SeededJob[], now: Date): Promise
       },
     );
     if (!res.ok) throw new Error(`Seeding an offer acceptance failed: ${res.error.message}`);
+    // The role change is an event the seed does not run: do what the identity handler does, so the person can sign in as an employee.
+    await db.update(user).set({ role: 'employee', accessLevel: pos.accessLevel }).where(eq(user.id, a.uid));
+    await seedDocuments(onboarding, {
+      ...sessionOf(u!, u!.locale === 'bn' ? 'bn' : 'en'),
+      role: 'employee',
+      accessLevel: pos.accessLevel,
+    } as SessionUser);
   }
 }

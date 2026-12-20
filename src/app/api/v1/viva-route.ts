@@ -16,6 +16,17 @@ type Args<I> = { c: Container; user: SessionUser; params: Params; input: I; requ
  * Session, rate limit, Zod shape, one service call. Roles, ownership and every business rule live in the
  * service, which answers 403/404/409. `post: true` (POST and DELETE) replays by Idempotency-Key; GET leaves it off.
  */
+/** Session and rate limit, the first two steps of every route here. */
+function signedIn(c: Container, headers: Headers, correlationId: string) {
+  return c.identity.getSessionUser(headers).then((u) => {
+    const user = requireUser(u);
+    if (!user.ok) return { problem: toProblem(user.error, correlationId) };
+    if (!limiter(user.value.id))
+      return { problem: toProblem(new DomainError('rate_limited', 'Too many requests'), correlationId) };
+    return { user: user.value };
+  });
+}
+
 export function vivaRoute<I = undefined, O = unknown>(opts: {
   input?: z.ZodType<I>;
   status?: number;
@@ -25,10 +36,9 @@ export function vivaRoute<I = undefined, O = unknown>(opts: {
   return (request: Request, ctx: { params: Promise<Params> }) =>
     guard(request, async (correlationId) => {
       const c = getContainer();
-      const user = requireUser(await c.identity.getSessionUser(request.headers));
-      if (!user.ok) return toProblem(user.error, correlationId);
-      if (!limiter(user.value.id))
-        return toProblem(new DomainError('rate_limited', 'Too many requests'), correlationId);
+      const session = await signedIn(c, request.headers, correlationId);
+      if (!session.user) return session.problem;
+      const user = { value: session.user };
       const params = await ctx.params;
       const handle = route({
         input: opts.input,
@@ -42,5 +52,33 @@ export function vivaRoute<I = undefined, O = unknown>(opts: {
       return opts.post
         ? c.idempotent(scopedKey(request), user.value.id, () => handle(request))
         : handle(request);
+    });
+}
+
+/** A file download: the service answers the bytes, which are sent as an attachment and never cached. */
+export function vivaFileRoute(
+  run: (a: {
+    c: Container;
+    user: SessionUser;
+    params: Params;
+  }) => Promise<Result<{ bytes: Uint8Array; mime: string }>>,
+) {
+  return (request: Request, ctx: { params: Promise<Params> }) =>
+    guard(request, async (correlationId) => {
+      const c = getContainer();
+      const session = await signedIn(c, request.headers, correlationId);
+      if (!session.user) return session.problem;
+      const r = await run({ c, user: session.user, params: await ctx.params });
+      if (!r.ok) return toProblem(r.error, correlationId);
+      const ext =
+        { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[r.value.mime] ?? 'bin';
+      return new Response(new Uint8Array(r.value.bytes), {
+        headers: {
+          'content-type': r.value.mime,
+          'content-disposition': `attachment; filename="document.${ext}"`,
+          'cache-control': 'private, no-store',
+          'x-content-type-options': 'nosniff',
+        },
+      });
     });
 }

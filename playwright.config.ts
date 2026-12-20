@@ -27,6 +27,6 @@ export default defineConfig({
     // Pino writes to stdout; without this a CI failure inside the app (worker, job retries) is invisible.
     stdout: process.env.CI ? 'pipe' : 'ignore',
     stderr: 'pipe',
-    env: { APP_URL: baseURL, AI_FAKE: '1' },
+    env: { APP_URL: baseURL, AI_FAKE: '1', DOCUMENT_VERIFIER: 'fake' },
   },
 });

@@ -125,6 +125,7 @@ export function createAcceptance(deps: OnboardingDeps) {
             location: o.location,
             managerName: o.reportingManagerName,
             managerEmail: o.reportingManagerEmail,
+            portalUrl: `${deps.appUrl}/${subject.locale}/me/onboarding`,
           },
           idempotencyKey: `onboarding_welcome:${o.id}`,
         });

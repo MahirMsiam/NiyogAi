@@ -216,6 +216,7 @@ Plus `withdrawn` from any non-terminal state (candidate, P1).
 | `VivaRecorded` | scheduling | pipeline |
 | `OfferApproved`, `OfferAccepted`, `OfferDeclined` | onboarding | notify only (onboarding moves the application itself, see section D) |
 | `OfferExpiryDue` | onboarding (delayed event, at `expires_at`) | onboarding (expire the offer if still open) |
+| `DocumentUploaded` | onboarding | onboarding (verify job: the `DocumentVerifier` answers `match`, `mismatch` or `unreadable`; only the last two reach HR, by `document_review` email) |
 | `EmployeeCreated` | onboarding | identity (raise access level, never for staff), assistant (employee mode), onboarding (schedule check-ins) |
 | `CheckInRiskHigh` | onboarding | notify (supervisor alert) |
 | `ReviewRequested`, `ReviewResolved` | pipeline | notify |
@@ -321,6 +322,8 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/staff/applications/{id}/viva-reopen` | POST `{reason}` | HR |
 | `/staff/viva-feedback` | GET (drafts waiting for release) | HR |
 | `/staff/viva-feedback/{applicationId}/release` | POST (replays by `Idempotency-Key`) | HR |
+| `/me/documents` | GET; POST (multipart: type, slot, file, and `nidNumber` or `title` and `year`; `Idempotency-Key`); GET `/{id}/file` (the owner's own download, attachment) | employee |
+| `/staff/documents` | GET `?status=` (default `needs_review`); GET `/{id}/file` (audited as `document.viewed`); POST `/{id}/review` (`accept` with a reason of 10 or more characters, or `request_new`) | HR |
 | `/staff/offers` | GET (open offers), POST (draft), POST `/{id}/approve`, POST `/{id}/withdraw` | HR (GET, draft), HR admin (approve, withdraw) |
 | `/staff/knowledge` | GET, POST, PATCH, POST `/{id}/publish` | HR admin |
 | `/staff/analytics/*` | GET | HR, HR admin |
@@ -345,6 +348,7 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `trust.decline_pauses` | `id, job_posting_id, stage, reason (audit_agreement \| adverse_impact), metric jsonb, started_at, lifted_at, lifted_by, lift_reason` | `UNIQUE(job_posting_id, stage) WHERE lifted_at IS NULL` |
 | `scheduling.bookings` | `slot_id, application_id, status` | `UNIQUE(slot_id) WHERE status='active'`; `UNIQUE(application_id) WHERE status='active'` |
 | `onboarding.offers` | `application_id, salary, status, drafted_by, approved_by, letter_version, accepted_at, accept_name, accept_ip` | `CHECK(approved_by <> drafted_by)`; `UNIQUE(application_id) WHERE status <> 'withdrawn'` |
+| `onboarding.documents` | `employee_id, type (nid/certificate), slot, status, file_id, mime, nid_number_enc, nid_last4, nid_purged_at, claim, outcome, outcome_reason, reviewed_by` | NID number (AES-256-GCM, `DATA_ENCRYPTION_KEY`) and scan (encrypted bytes in `storage.files`) are removed on replace and 90 days after joining; `UNIQUE(employee_id, type, slot) WHERE status <> 'replaced'` |
 | `onboarding.employees` | `user_id, application_id, offer_id, position_title, access_level, joining_date, location, reporting_manager_*` | `UNIQUE(user_id)`, `UNIQUE(application_id)`, `UNIQUE(offer_id)`; `CHECK(access_level BETWEEN 2 AND 5)` |
 | `assistant.chunks` | `document_id, min_access_level, lang, content, embedding vector(384)` | HNSW index on `embedding`; `INDEX(min_access_level)` |
 | `trust.audit_log` | `seq bigserial, occurred_at, actor_type, actor_id, action, entity_type, entity_id, data jsonb, prev_hash, hash` | `UNIQUE(seq)`; trigger rejects UPDATE/DELETE |

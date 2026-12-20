@@ -8,7 +8,7 @@ import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/asse
 import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { redact } from '@/modules/evaluation/screening/domain/redact';
-import { employees, offers } from '@/modules/onboarding/infrastructure/schema';
+import { documents, employees, offers } from '@/modules/onboarding/infrastructure/schema';
 import { bookings, panelScores, vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import { config } from '@/shared/config/config';
@@ -79,6 +79,16 @@ async function wipe(db: Db) {
     const appIds = [...new Set(apps.map((a) => a.id))];
     const fileIds = [...new Set(apps.flatMap((a) => (a.cv ? [a.cv] : [])))];
     if (appIds.length) {
+      const hired = tx
+        .select({ id: employees.id })
+        .from(employees)
+        .where(inArray(employees.applicationId, appIds));
+      const docFiles = await tx
+        .select({ id: documents.fileId })
+        .from(documents)
+        .where(inArray(documents.employeeId, hired));
+      await tx.delete(documents).where(inArray(documents.employeeId, hired));
+      fileIds.push(...docFiles.flatMap((d) => (d.id ? [d.id] : [])));
       await tx.delete(employees).where(inArray(employees.applicationId, appIds));
       await tx.delete(offers).where(inArray(offers.applicationId, appIds));
       const bks = tx
@@ -273,7 +283,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
     .set({ rulesLockedAt: o.now })
     .where(and(inArray(jobPostings.slug, JOB_SLUGS)));
   await seedViva(o.db, jobs, o.now);
-  await seedOffers(o.db, jobs, o.now);
+  await seedOffers(o.db, jobs, o.now, o.dataEncryptionKey);
   return { secrets };
 }
 

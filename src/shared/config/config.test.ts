@@ -51,6 +51,19 @@ describe('parseConfig', () => {
     expect(() => parseConfig({ ...validEnv, APP_ENV: 'demo', AI_FAKE: '1' })).toThrow(/AI_FAKE/);
   });
 
+  it('allows the fake document verifier only in dev, test and demo and never with real data', () => {
+    const fake = { ...validEnv, DOCUMENT_VERIFIER: 'fake' };
+    expect(parseConfig(validEnv).DOCUMENT_VERIFIER).toBeUndefined();
+    expect(parseConfig({ ...validEnv, DOCUMENT_VERIFIER: '' }).DOCUMENT_VERIFIER).toBeUndefined();
+    expect(parseConfig(fake).DOCUMENT_VERIFIER).toBe('fake');
+    expect(parseConfig({ ...fake, APP_ENV: 'test' }).DOCUMENT_VERIFIER).toBe('fake');
+    const deployed = { TRUSTED_PROXY_HOPS: '1', DATABASE_URL: 'postgres://niyog_app:pw@db:5432/niyog' };
+    expect(parseConfig({ ...fake, ...deployed, APP_ENV: 'demo' }).DOCUMENT_VERIFIER).toBe('fake');
+    expect(() => parseConfig({ ...fake, ...deployed, APP_ENV: 'staging' })).toThrow(/DOCUMENT_VERIFIER/);
+    expect(() => parseConfig({ ...fake, AI_DATA_CLASS: 'real' })).toThrow(/DOCUMENT_VERIFIER/);
+    expect(() => parseConfig({ ...validEnv, DOCUMENT_VERIFIER: 'other' })).toThrow(/DOCUMENT_VERIFIER/);
+  });
+
   it('rejects a short BETTER_AUTH_SECRET', () => {
     expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(ConfigError);
     expect(() => parseConfig({ ...validEnv, BETTER_AUTH_SECRET: 'short' })).toThrow(/BETTER_AUTH_SECRET/);
