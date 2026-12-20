@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { requireRole, requireStaff, type SessionUser } from '@/modules/identity';
 import { makeEvent } from '@/shared/jobs';
@@ -63,7 +63,7 @@ export function createCheckIns(deps: OnboardingDeps) {
       await db
         .select({ id: checkIns.id })
         .from(checkIns)
-        .where(and(eq(checkIns.employeeId, employeeId), isNotNull(checkIns.noticeVersion)))
+        .where(and(eq(checkIns.employeeId, employeeId), eq(checkIns.noticeVersion, CHECKIN_NOTICE_VERSION)))
         .limit(1)
     )[0];
 

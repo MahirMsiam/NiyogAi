@@ -255,6 +255,16 @@ describe('answering a check-in (P4)', () => {
     expect((await row(second)).notice_version).toBeNull();
   });
 
+  it('asks again when the notice text is a newer version than the one ticked', async () => {
+    const first = await opened(7);
+    await answerOk(first);
+    await x.rows(sql`UPDATE onboarding.check_ins SET notice_version = 'checkin-notice.v0' WHERE id = ${first}`);
+    const second = await opened(30);
+    const g = await C().getMine(EMP, second);
+    expect(g.ok && g.value.noticeRequired).toBe(true);
+    expect(reason(await C().answer(EMP, second, { answers: LOW }))).toBe('notice_required');
+  });
+
   it('the employee sees their own history, with no score and no band', async () => {
     await opened(7);
     await answerOk((await checkIns())[0]!.id as string);
