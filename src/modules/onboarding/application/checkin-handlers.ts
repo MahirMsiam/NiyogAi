@@ -54,12 +54,15 @@ export function createCheckInHandlers(deps: OnboardingDeps) {
     const [emp] = await tx.select().from(employees).where(eq(employees.id, p.employeeId)).for('update');
     if (!emp) return;
     const dueAt = new Date(p.dueAt);
+    const closesAt = new Date(dueAt.getTime() + CHECKIN_WINDOW_MS);
+    // Delivered after the window: record it as missed, with no mail and no close job.
+    const late = deps.clock.now().getTime() > closesAt.getTime();
     const [row] = await tx
       .insert(checkIns)
-      .values({ employeeId: emp.id, day: p.day, dueAt })
+      .values({ employeeId: emp.id, day: p.day, dueAt, status: late ? 'missed' : 'open' })
       .onConflictDoNothing()
       .returning();
-    if (!row) return;
+    if (!row || late) return;
     const who = await whoIs(deps, emp);
     if (who.to)
       await deps.notify.enqueueEmail(tx, {
@@ -70,7 +73,7 @@ export function createCheckInHandlers(deps: OnboardingDeps) {
         idempotencyKey: `checkin_due:${row.id}`,
       });
     await deps.publisher.publish(tx, makeEvent('CheckInClosed', SYSTEM, { checkInId: row.id }, deps.clock), {
-      startAfter: new Date(dueAt.getTime() + CHECKIN_WINDOW_MS),
+      startAfter: closesAt,
     });
   }
 

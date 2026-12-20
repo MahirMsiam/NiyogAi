@@ -103,6 +103,14 @@ describe('scheduling the check-ins (P4)', () => {
     );
   });
 
+  it('records a CheckInDue delivered after its window as missed, with no mail and no close job', async () => {
+    x.w.now = new Date(dueAt(7).getTime() + 7 * DAY + 1000);
+    await open(dueEvent(7, dueAt(7)));
+    expect(await checkIns()).toMatchObject([{ day: 7, status: 'missed' }]);
+    expect(await x.emails('checkin_due')).toHaveLength(0);
+    expect(await x.queued('CheckInClosed')).toHaveLength(0);
+  });
+
   it('does nothing for an employee that does not exist', async () => {
     await open(
       makeEvent(
