@@ -87,6 +87,12 @@ async function signInLocked(browser: Browser, baseURL: string, email: string, se
     .fill(otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text));
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/en\/staff\/2fa$/);
+  await submitTotp(page, email, secret);
+  return page;
+}
+
+/** Submits the authenticator code on the 2fa page, never reusing a step the server has already accepted. */
+export async function submitTotp(page: Page, email: string, secret: string): Promise<void> {
   const totp = new TOTP({ secret: Secret.fromBase32(secret), digits: 6, period: 30 });
   for (let attempt = 0; attempt < 3; attempt++) {
     // The server accepts each step once per user, so never submit a step at or below the last one used.
@@ -103,7 +109,7 @@ async function signInLocked(browser: Browser, baseURL: string, email: string, se
     await page.getByRole('button', { name: 'Confirm' }).click();
     try {
       await expect(page).not.toHaveURL(/\/staff\/2fa$/, { timeout: 5000 });
-      return page;
+      return;
     } catch {
       // loop: re-read the last used step
     }
