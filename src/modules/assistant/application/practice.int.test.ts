@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeSttTransport, createSttGateway, type LlmPort } from '@/shared/ai';
+import { auditLog } from '@/shared/audit/schema';
 import { DomainError, err, fixedClock, newId, ok } from '@/shared/kernel';
 import { STT_PROVIDER } from '../../../../ai.config';
 import { PRACTICE_BANK, seedPracticeBank } from '../../../../seed/practice-bank';
@@ -150,6 +151,8 @@ describe('answers and scoring (C3)', () => {
     expect(await t.db.select().from(practiceAnswers)).toHaveLength(0);
     const got = await p.get(u, id);
     expect(got).toMatchObject({ ok: true, value: { status: 'scored', answered: 3, feedback: { strengths: ['Clear.', 'Calm.'] } } });
+    // Practice writes no audit rows.
+    expect(await t.db.select().from(auditLog)).toHaveLength(0);
     // No audio and no job: nothing in pgboss holds the transcript.
     const jobs = await t.db.execute(sql`SELECT count(*)::int AS n FROM pgboss.job WHERE data::text LIKE '%patient%'`).catch(() => null);
     if (jobs) expect(jobs.rows[0]?.n).toBe(0);

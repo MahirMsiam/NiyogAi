@@ -24,6 +24,7 @@ import { renderCv } from './cv-render';
 import { seedJobs } from './jobs';
 import { SEED_STAFF, upsertStaff } from './staff';
 import { seedOffers } from './offers';
+import { seedPracticeBank } from './practice-bank';
 import { seedViva } from './viva';
 
 const ALLOWED_ENVS = ['dev', 'test', 'demo'];
@@ -285,6 +286,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
     .where(and(inArray(jobPostings.slug, JOB_SLUGS)));
   await seedViva(o.db, jobs, o.now);
   await seedOffers(o.db, jobs, o.now, o.dataEncryptionKey);
+  await seedPracticeBank(o.db);
   return { secrets };
 }
 

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { idempotencyKeys } from '@/shared/http/schema';
 import { newId } from '@/shared/kernel';
 import { startTestDb, type TestDb } from '../../../../tests/helpers/db';
-import { usageCounters } from '../infrastructure/schema';
+import { practiceAnswers, practiceSessions, usageCounters } from '../infrastructure/schema';
 import { createPurge } from './purge';
 
 let t: TestDb;
@@ -45,5 +45,25 @@ describe('assistant.purge', () => {
       'POST /api/v1/assistant/messages fresh',
       'POST /api/v1/staff/jobs old',
     ]);
+  });
+
+  it('removes practice sessions after 30 days and leftover transcripts after a day', async () => {
+    const user = newId();
+    const mk = async (days: number) =>
+      (
+        await t.db
+          .insert(practiceSessions)
+          .values({ userId: user, family: 'field-counsellor', questionIds: [newId()], createdAt: ago(days * 24) })
+          .returning({ id: practiceSessions.id })
+      )[0]!.id;
+    const [old, fresh] = [await mk(31), await mk(2)];
+    await t.db.insert(practiceAnswers).values([
+      { sessionId: old, questionId: newId(), transcript: 'x', createdAt: ago(31 * 24) },
+      { sessionId: fresh, questionId: newId(), transcript: 'stale', createdAt: ago(25) },
+      { sessionId: fresh, questionId: newId(), transcript: 'recent', createdAt: ago(1) },
+    ]);
+    await createPurge({ db: t.db, clock: { now: () => NOW } }).purgeExpired();
+    expect((await t.db.select().from(practiceSessions)).map((s) => s.id)).toEqual([fresh]);
+    expect((await t.db.select().from(practiceAnswers)).map((a) => a.transcript)).toEqual(['recent']);
   });
 });
