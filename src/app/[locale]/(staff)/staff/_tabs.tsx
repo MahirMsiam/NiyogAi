@@ -9,6 +9,7 @@ const TABS = [
   'offers',
   'viva-feedback',
   'documents',
+  'check-ins',
 ] as const;
 
 /** Links between the staff review lists. */

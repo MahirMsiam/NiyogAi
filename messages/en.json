@@ -75,7 +75,7 @@
     },
     "onboarding_welcome": {
       "subject": "Welcome aboard: {jobTitle}",
-      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nUpload your documents here: {portalUrl}"
+      "body": "Welcome! You accepted the {jobTitle} position.\nJoining date: {joiningDate}\nLocation: {location}\nReporting manager: {managerName} ({managerEmail})\nPlease bring your national ID, original certificates and two passport-size photographs on your first day.\nDay one: report to your manager, collect your access card, and meet your team.\nCheck-ins: we will ask you four short questions on days 7, 30, 60 and 90. If your answers suggest you may need support, your manager and HR are told your name and the day, and that a follow-up is advised. They never see your answers.\nUpload your documents here: {portalUrl}"
     },
     "document_review": {
       "subject": "A new employee's document needs your review",
@@ -84,6 +84,14 @@
     "document_reupload": {
       "subject": "Please upload a document again",
       "body": "HR could not confirm one of your documents. Please upload a clearer copy, or the correct document.\nYour onboarding page: {portalUrl}"
+    },
+    "checkin_due": {
+      "subject": "Your day-{day} check-in is ready",
+      "body": "It is time for your day-{day} check-in. It takes about two minutes: four questions, each answered from 1 to 5.\nIf your answers suggest you may need support, your manager and HR are told that a follow-up is advised. They do not see your answers.\nOpen your check-in: {portalUrl}"
+    },
+    "checkin_alert": {
+      "subject": "A check-in needs a follow-up",
+      "body": "{employeeName}'s day-{day} check-in needs a follow-up. Please speak with them this week.\nThis message carries no answers. Please keep it confidential."
     }
   },
   "common": {
@@ -375,7 +383,8 @@
       "viva": "Viva",
       "viva-feedback": "Viva feedback",
       "offers": "Offers",
-      "documents": "Documents"
+      "documents": "Documents",
+      "check-ins": "Check-ins"
     },
     "viva": {
       "title": "Viva panel",
@@ -692,6 +701,23 @@
       "errorForbidden": "You cannot do this.",
       "errorGeneric": "Something went wrong. Please try again.",
       "caption": "Documents waiting for review"
+    },
+    "checkins": {
+      "title": "Check-ins",
+      "intro": "Employees whose check-in suggests a follow-up. Please speak with them. You see the day and the result only; their answers stay private to them.",
+      "empty": "No follow-ups are waiting.",
+      "forbidden": "You cannot view check-ins.",
+      "caption": "Check-ins that need a follow-up",
+      "day": "Day {day}",
+      "col": {
+        "employee": "Employee",
+        "day": "Check-in",
+        "band": "Result",
+        "answered": "Answered"
+      },
+      "band": {
+        "high": "Follow-up advised"
+      }
     }
   },
   "viva": {
@@ -887,5 +913,39 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "privacy": "Your NID number and scan are stored encrypted. HR sees only the last four digits unless they open the scan, and every time they do it is logged. Both are deleted 90 days after you join.",
     "forbidden": "This page is for employees."
+  },
+  "checkins": {
+    "title": "Check-ins",
+    "intro": "A short check-in on days 7, 30, 60 and 90 helps us support you. Each one takes about two minutes.",
+    "none": "Your first check-in will appear here on day 7.",
+    "day": "Day {day} check-in",
+    "status": {
+      "open": "Waiting for you",
+      "answered": "Answered",
+      "missed": "Missed"
+    },
+    "answerNow": "Answer",
+    "view": "View",
+    "back": "Back to onboarding",
+    "forbidden": "You cannot open this page.",
+    "notFound": "This check-in was not found.",
+    "noticeTitle": "What is shared",
+    "notice": "If your answers suggest you may need support, your manager and HR are told your name and the day of this check-in, and that a follow-up is advised. They never see your answers. Missing a check-in is not reported as a concern.",
+    "understand": "I understand what is shared",
+    "scale": "From 1 (strongly disagree) to 5 (strongly agree)",
+    "q1": "I understand what is expected of me in my role.",
+    "q2": "I get the support I need from my manager and team.",
+    "q3": "My workload, hours and conditions are manageable.",
+    "q4": "I see myself still working here in six months.",
+    "submit": "Send my answers",
+    "pickAll": "Answer all four questions.",
+    "errorNotice": "Tick the box to confirm you understand what is shared.",
+    "errorClosed": "This check-in is already answered or closed.",
+    "errorSession": "Your session has ended. Please sign in again.",
+    "errorRateLimited": "Too many attempts. Please wait a moment.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "yourAnswers": "Your answers",
+    "answeredNote": "Thank you. Your answers are saved.",
+    "missedNote": "This check-in was not answered in time and has closed. Nothing is reported about this."
   }
 }

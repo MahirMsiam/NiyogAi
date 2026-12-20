@@ -9,6 +9,7 @@ import { createAuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
 import { fixedClock } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
+import { seedCheckIns } from './checkins';
 import { seedDocuments } from './documents';
 import type { SeededJob } from './jobs';
 
@@ -155,10 +156,12 @@ export async function seedOffers(
     if (!res.ok) throw new Error(`Seeding an offer acceptance failed: ${res.error.message}`);
     // The role change is an event the seed does not run: do what the identity handler does, so the person can sign in as an employee.
     await db.update(user).set({ role: 'employee', accessLevel: pos.accessLevel }).where(eq(user.id, a.uid));
-    await seedDocuments(onboarding, {
+    const employee = {
       ...sessionOf(u!, u!.locale === 'bn' ? 'bn' : 'en'),
       role: 'employee',
       accessLevel: pos.accessLevel,
-    } as SessionUser);
+    } as SessionUser;
+    await seedDocuments(onboarding, employee);
+    await seedCheckIns(db, onboarding, employee, now);
   }
 }

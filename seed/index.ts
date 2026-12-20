@@ -8,7 +8,7 @@ import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/asse
 import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { redact } from '@/modules/evaluation/screening/domain/redact';
-import { documents, employees, offers } from '@/modules/onboarding/infrastructure/schema';
+import { checkIns, documents, employees, offers } from '@/modules/onboarding/infrastructure/schema';
 import { bookings, panelScores, vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import { config } from '@/shared/config/config';
@@ -87,6 +87,7 @@ async function wipe(db: Db) {
         .select({ id: documents.fileId })
         .from(documents)
         .where(inArray(documents.employeeId, hired));
+      await tx.delete(checkIns).where(inArray(checkIns.employeeId, hired));
       await tx.delete(documents).where(inArray(documents.employeeId, hired));
       fileIds.push(...docFiles.flatMap((d) => (d.id ? [d.id] : [])));
       await tx.delete(employees).where(inArray(employees.applicationId, appIds));

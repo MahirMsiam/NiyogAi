@@ -88,6 +88,19 @@ describe('offers seed', () => {
     ).toHaveLength(1);
   });
 
+  it('gives the hired employee a check-in in each state, with no answers outside the answered one', async () => {
+    await runSeed(opts());
+    const cis = await rows(
+      sql`SELECT day, status, band, answers IS NOT NULL AS has_answers FROM onboarding.check_ins ORDER BY day`,
+    );
+    expect(cis).toEqual([
+      { day: 7, status: 'open', band: null, has_answers: false },
+      { day: 30, status: 'open', band: null, has_answers: false },
+      { day: 60, status: 'answered', band: 'medium', has_answers: true },
+      { day: 90, status: 'missed', band: null, has_answers: false },
+    ]);
+  });
+
   it('is safe to run twice: same shape, no duplicates', async () => {
     await runSeed(opts());
     expect(await counts()).toEqual({ offers: 2, employees: 1, selected: 1, offered: 1, hired: 1 });

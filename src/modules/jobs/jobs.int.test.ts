@@ -120,13 +120,14 @@ describe('jobs', () => {
     const c = new Client({ connectionString: t.migratorUrl });
     await c.connect();
     await c.query(
-      `UPDATE jobs.job_config_versions SET config = config - 'offerExpiryDays' - 'vivaBookingWindowDays' WHERE id = $1`,
+      `UPDATE jobs.job_config_versions SET config = config - 'offerExpiryDays' - 'vivaBookingWindowDays' - 'checkInHighBelow' - 'checkInMediumBelow' - 'checkInLeaveAtMost' WHERE id = $1`,
       [v.value.id],
     );
     await c.end();
     const got = await jobs.getConfigVersion(v.value.id);
     expect(got!.offerExpiryDays).toBe(7);
     expect(got!.vivaBookingWindowDays).toBe(7);
+    expect([got!.checkInHighBelow, got!.checkInMediumBelow, got!.checkInLeaveAtMost]).toEqual([2.5, 3.5, 2]);
   });
 
   it('publish appends an audit entry and getJobForApplication returns the current version', async () => {

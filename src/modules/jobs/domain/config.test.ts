@@ -90,4 +90,23 @@ describe('job config', () => {
     expect(validateJobConfig(valid({ offerExpiryDays: 1 })).ok).toBe(true);
     expect(validateJobConfig(valid({ offerExpiryDays: 30 })).ok).toBe(true);
   });
+
+  it('defaults the check-in thresholds (2.5, 3.5, 2), so an older frozen version still parses', () => {
+    const r = validateJobConfig(valid());
+    expect(
+      r.ok && [r.value.checkInHighBelow, r.value.checkInMediumBelow, r.value.checkInLeaveAtMost],
+    ).toEqual([2.5, 3.5, 2]);
+  });
+
+  it('bounds the check-in thresholds 1-5 and needs high below medium', () => {
+    expect(validateJobConfig(valid({ checkInHighBelow: 0.5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInMediumBelow: 5.5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInLeaveAtMost: 0 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInLeaveAtMost: 2.5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInLeaveAtMost: 5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInLeaveAtMost: 4 })).ok).toBe(true);
+    expect(validateJobConfig(valid({ checkInHighBelow: 3.5, checkInMediumBelow: 3.5 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInHighBelow: 4, checkInMediumBelow: 3 })).ok).toBe(false);
+    expect(validateJobConfig(valid({ checkInHighBelow: 2, checkInMediumBelow: 3 })).ok).toBe(true);
+  });
 });

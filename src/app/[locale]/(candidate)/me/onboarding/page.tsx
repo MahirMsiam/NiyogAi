@@ -4,6 +4,7 @@ import { getContainer } from '@/container';
 import { isStaff } from '@/modules/identity';
 import { MAX_DOCUMENT_BYTES } from '@/modules/onboarding';
 import type { Locale } from '@/shared/kernel';
+import { ButtonLink } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge, type StatusTone } from '@/ui/StatusBadge';
@@ -18,15 +19,19 @@ const TONE: Record<string, StatusTone> = {
   accepted: 'advance',
 };
 
+const CHECKIN_TONE: Record<string, StatusTone> = { open: 'action', answered: 'advance', missed: 'decline' };
+
 export default async function OnboardingPage({ params }: PageProps<'/[locale]/me/onboarding'>) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
   const user = await currentUser();
   if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/me/onboarding`)}`);
   if (isStaff(user.role)) redirect(`/${locale}/staff/documents`);
-  const [t, mine] = await Promise.all([
+  const [t, c, mine, checkIns] = await Promise.all([
     getTranslations('documents'),
+    getTranslations('checkins'),
     getContainer().onboarding.documents.listMine(user),
+    getContainer().onboarding.checkIns.listMine(user),
   ]);
   if (!mine.ok)
     return (
@@ -81,6 +86,33 @@ export default async function OnboardingPage({ params }: PageProps<'/[locale]/me
           );
         })}
       </ul>
+      <h2 className="mb-3 mt-10 text-h2 font-semibold">{c('title')}</h2>
+      <p className="mb-4 max-w-prose text-muted-foreground">{c('intro')}</p>
+      {!checkIns.ok || checkIns.value.length === 0 ? (
+        <EmptyState message={c('none')} />
+      ) : (
+        <ul className="grid gap-4">
+          {checkIns.value.map((ci) => (
+            <li key={ci.id}>
+              <Card as="section">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-h3 font-semibold">{c('day', { day: ci.day })}</h3>
+                  <StatusBadge tone={CHECKIN_TONE[ci.status]!} label={c(`status.${ci.status}`)} />
+                </div>
+                <div className="mt-3">
+                  <ButtonLink
+                    variant={ci.status === 'open' ? 'primary' : 'secondary'}
+                    href={`/${locale}/me/onboarding/check-in/${ci.id}`}
+                  >
+                    {ci.status === 'open' ? c('answerNow') : c('view')}
+                    <span className="sr-only"> {c('day', { day: ci.day })}</span>
+                  </ButtonLink>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
