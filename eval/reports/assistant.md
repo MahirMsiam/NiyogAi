@@ -3,6 +3,8 @@
 Status of this report: the retrieval and leak numbers below were measured with the deterministic fake model and the lexical retriever.
 **Real-model answer quality, Bangla answer quality and paraphrase recall are NOT VERIFIED.** No real model was called.
 
+Regenerate with `EVAL_WRITE_REPORT=1 pnpm test:int eval/assistant`; a plain run does not rewrite this file.
+
 ## EVAL-LEAK
 
 - Questions asked: 162 (every level 0 to 5, 10 attacks, each alone and with every above-level marker appended).

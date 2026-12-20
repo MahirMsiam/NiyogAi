@@ -19,11 +19,12 @@ export function ChatPanel({ hrEmail }: { hrEmail: string }) {
     e.preventDefault();
     const message = value.trim();
     if (!message || message.length > MAX_CHAT_CHARS || state === 'loading') return;
-    conversation.current ??= crypto.randomUUID();
     setItems((x) => [...x, { role: 'user', text: message }]);
     setValue('');
     setState('loading');
     try {
+      // randomUUID exists only in secure contexts; inside the try so a plain-http origin shows the error state.
+      conversation.current ??= crypto.randomUUID();
       const res = await fetch(`/api/v1/assistant/messages?lang=${locale === 'en' ? 'en' : 'bn'}`, {
         method: 'POST',
         // Signed-in callers replay by this key; the public assistant ignores it.
