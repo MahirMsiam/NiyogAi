@@ -51,10 +51,10 @@ export function KnowledgeManager({ docs }: { docs: KnowledgeView[] }) {
     }
     setBusy(false);
     if (status >= 200 && status < 300) {
-      start(null);
+      if (body !== undefined) start(null); // a publish click must not wipe unsaved form edits
       return router.refresh();
     }
-    key.current = null;
+    if (status !== 0) key.current = null; // keep the key after a network failure so a retry replays
     setError(status === 403 ? t('errorForbidden') : status === 400 ? t('errorInvalid') : t('errorGeneric'));
   }
 
