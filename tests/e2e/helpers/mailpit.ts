@@ -42,3 +42,26 @@ export async function emailWithSubject(to: string, since: Date, subject: RegExp)
   }
   throw new Error(`No email to ${to} matching ${subject} within 30 s`);
 }
+
+/** Like `emailWithSubject`, but returns the subject and the text, so a test can check what the body leaves out. */
+export async function messageWithSubject(
+  to: string,
+  since: Date,
+  subject: RegExp,
+): Promise<{ subject: string; text: string }> {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
+    const { messages } = (await res.json()) as { messages: Summary[] };
+    const m = messages.find((x) => new Date(x.Created) >= since && subject.test(x.Subject));
+    if (m) {
+      const full = (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as {
+        Subject: string;
+        Text: string;
+      };
+      return { subject: full.Subject, text: full.Text };
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No email to ${to} matching ${subject} within 30 s`);
+}

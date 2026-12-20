@@ -217,8 +217,9 @@ Plus `withdrawn` from any non-terminal state (candidate, P1).
 | `OfferApproved`, `OfferAccepted`, `OfferDeclined` | onboarding | notify only (onboarding moves the application itself, see section D) |
 | `OfferExpiryDue` | onboarding (delayed event, at `expires_at`) | onboarding (expire the offer if still open) |
 | `DocumentUploaded` | onboarding | onboarding (verify job: the `DocumentVerifier` answers `match`, `mismatch` or `unreadable`; only the last two reach HR, by `document_review` email) |
+| `CheckInDue` (delayed, days 7, 30, 60, 90 after joining at 09:00 Asia/Dhaka), `CheckInClosed` (delayed, due + 7 days) | onboarding | onboarding (open the check-in and mail the employee `checkin_due`; mark an unanswered one `missed`, with no alert) |
 | `EmployeeCreated` | onboarding | identity (raise access level, never for staff), assistant (employee mode), onboarding (schedule check-ins) |
-| `CheckInRiskHigh` | onboarding | notify (supervisor alert) |
+| `CheckInRiskHigh` | onboarding | onboarding (`checkin_alert` email to the reporting manager and every `hr_admin`: name and day only, never answers, score or band; once per check-in) |
 | `ReviewRequested`, `ReviewResolved` | pipeline | notify |
 | `JobPublished` | jobs | trust (read model), P1 talent-pool matching |
 | `KnowledgeDocumentPublished` | assistant | assistant (re-index) |
@@ -324,6 +325,8 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `/staff/viva-feedback/{applicationId}/release` | POST (replays by `Idempotency-Key`) | HR |
 | `/me/documents` | GET; POST (multipart: type, slot, file, and `nidNumber` or `title` and `year`; `Idempotency-Key`); GET `/{id}/file` (the owner's own download, attachment) | employee |
 | `/staff/documents` | GET `?status=` (default `needs_review`); GET `/{id}/file` (audited as `document.viewed`); POST `/{id}/review` (`accept` with a reason of 10 or more characters, or `request_new`) | HR |
+| `/me/check-ins` | GET (own); GET `/{id}` (own, with the notice state); POST `/{id}` `{answers: [4 integers 1..5], understood}` (once, while open; replays by `Idempotency-Key`) | employee |
+| `/staff/check-ins` | GET `?band=` (default `high`; name, day and band only, no answers or score) | HR |
 | `/staff/offers` | GET (open offers), POST (draft), POST `/{id}/approve`, POST `/{id}/withdraw` | HR (GET, draft), HR admin (approve, withdraw) |
 | `/staff/knowledge` | GET, POST, PATCH, POST `/{id}/publish` | HR admin |
 | `/staff/analytics/*` | GET | HR, HR admin |
@@ -349,6 +352,7 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `scheduling.bookings` | `slot_id, application_id, status` | `UNIQUE(slot_id) WHERE status='active'`; `UNIQUE(application_id) WHERE status='active'` |
 | `onboarding.offers` | `application_id, salary, status, drafted_by, approved_by, letter_version, accepted_at, accept_name, accept_ip` | `CHECK(approved_by <> drafted_by)`; `UNIQUE(application_id) WHERE status <> 'withdrawn'` |
 | `onboarding.documents` | `employee_id, type (nid/certificate), slot, status, file_id, mime, nid_number_enc, nid_last4, nid_purged_at, claim, outcome, outcome_reason, reviewed_by` | NID number (AES-256-GCM, `DATA_ENCRYPTION_KEY`) and scan (encrypted bytes in `storage.files`) are removed on replace and 90 days after joining; `UNIQUE(employee_id, type, slot) WHERE status <> 'replaced'` |
+| `onboarding.check_ins` | `employee_id, day (7/30/60/90), due_at, status (open/answered/missed), answers, score, band, rules_version, notice_version, answered_at, alert_sent_at` | `UNIQUE(employee_id, day)`; answers, score and band exist only when `answered`; thresholds come from the job config version frozen on the application (`checkInHighBelow`, `checkInMediumBelow`, `checkInLeaveAtMost`) |
 | `onboarding.employees` | `user_id, application_id, offer_id, position_title, access_level, joining_date, location, reporting_manager_*` | `UNIQUE(user_id)`, `UNIQUE(application_id)`, `UNIQUE(offer_id)`; `CHECK(access_level BETWEEN 2 AND 5)` |
 | `assistant.chunks` | `document_id, min_access_level, lang, content, embedding vector(384)` | HNSW index on `embedding`; `INDEX(min_access_level)` |
 | `trust.audit_log` | `seq bigserial, occurred_at, actor_type, actor_id, action, entity_type, entity_id, data jsonb, prev_hash, hash` | `UNIQUE(seq)`; trigger rejects UPDATE/DELETE |
