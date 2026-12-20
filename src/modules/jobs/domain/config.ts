@@ -27,24 +27,33 @@ const thresholds = z
   .object({ advanceMin: z.number().int().min(0).max(100), declineBelow: z.number().int().min(0).max(100) })
   .refine((t) => t.declineBelow <= t.advanceMin, 'declineBelow must not exceed advanceMin');
 
-export const jobConfigSchema = z.object({
-  eligibility: z.object({
-    minEducationLevel: z.enum(EDUCATION_LEVELS),
-    allowedSubjects: z.array(z.string().min(1)).max(50),
-    minExperienceYears: z.number().min(0).max(50),
-    maxAgeYears: z.number().int().min(18).max(70).optional(),
-  }),
-  screeningRubric: rubric,
-  screeningThresholds: thresholds,
-  assessmentThresholds: thresholds,
-  stageWeights: z
-    .object({ s1: z.number().int().min(0), s2: z.number().int().min(0), s3: z.number().int().min(0) })
-    .refine((w) => sumIs100([w.s1, w.s2, w.s3]), 'stage weights must sum to 100'),
-  assessmentWindowDays: z.number().int().min(1).max(30),
-  // Older stored configs lack this field.
-  vivaBookingWindowDays: z.number().int().min(1).max(30).default(7),
-  offerExpiryDays: z.number().int().min(1).max(30).default(7),
-});
+export const jobConfigSchema = z
+  .object({
+    eligibility: z.object({
+      minEducationLevel: z.enum(EDUCATION_LEVELS),
+      allowedSubjects: z.array(z.string().min(1)).max(50),
+      minExperienceYears: z.number().min(0).max(50),
+      maxAgeYears: z.number().int().min(18).max(70).optional(),
+    }),
+    screeningRubric: rubric,
+    screeningThresholds: thresholds,
+    assessmentThresholds: thresholds,
+    stageWeights: z
+      .object({ s1: z.number().int().min(0), s2: z.number().int().min(0), s3: z.number().int().min(0) })
+      .refine((w) => sumIs100([w.s1, w.s2, w.s3]), 'stage weights must sum to 100'),
+    assessmentWindowDays: z.number().int().min(1).max(30),
+    // Older stored configs lack this field.
+    vivaBookingWindowDays: z.number().int().min(1).max(30).default(7),
+    offerExpiryDays: z.number().int().min(1).max(30).default(7),
+    // Check-in risk band (ONB-05): high below `checkInHighBelow` or a stay answer at most `checkInLeaveAtMost`; medium below `checkInMediumBelow`.
+    checkInHighBelow: z.number().min(1).max(5).default(2.5),
+    checkInMediumBelow: z.number().min(1).max(5).default(3.5),
+    checkInLeaveAtMost: z.number().int().min(1).max(5).default(2),
+  })
+  .refine((c) => c.checkInHighBelow < c.checkInMediumBelow, {
+    message: 'checkInHighBelow must be below checkInMediumBelow',
+    path: ['checkInHighBelow'],
+  });
 
 export type JobConfig = z.infer<typeof jobConfigSchema>;
 export type EligibilityRules = JobConfig['eligibility'];
@@ -61,6 +70,9 @@ export const TEMPLATE_DEFAULTS = {
   assessmentWindowDays: 5,
   vivaBookingWindowDays: 7,
   offerExpiryDays: 7,
+  checkInHighBelow: 2.5,
+  checkInMediumBelow: 3.5,
+  checkInLeaveAtMost: 2,
 } as const;
 
 export function invalid(message: string, issues: z.core.$ZodIssue[]) {
