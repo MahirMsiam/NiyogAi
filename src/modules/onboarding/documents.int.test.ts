@@ -188,13 +188,14 @@ describe('upload (P1, P2)', () => {
     expect(await fileCount()).toBe(1);
   });
 
-  it('keeps the old certificate file when a certificate is replaced', async () => {
+  it('deletes the old certificate file when a certificate is replaced, keeping the row and hash', async () => {
     await certUpload();
     await certUpload({ claim: { title: 'MSc', year: 2022 } });
     const [first] = await docs();
     expect(first!.status).toBe('replaced');
-    expect(first!.file_id).not.toBeNull();
-    expect(await fileCount()).toBe(2);
+    expect(first!.file_id).toBeNull();
+    expect(first!.file_sha256).not.toBeNull();
+    expect(await fileCount()).toBe(1);
   });
 
   it('allows up to three certificates side by side', async () => {

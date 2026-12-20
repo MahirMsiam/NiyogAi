@@ -132,6 +132,11 @@ export function createDocuments(deps: OnboardingDeps) {
       if (old) {
         await tx.update(documents).set({ status: 'replaced' }).where(eq(documents.id, old.id));
         await purgeNid(tx, deps, old);
+        if (old.type === 'certificate' && old.fileId) {
+          // The row and file_sha256 stay for audit; the file itself is not kept.
+          await tx.update(documents).set({ fileId: null }).where(eq(documents.id, old.id));
+          await deps.files.delete(tx, old.fileId);
+        }
       }
       const stored = await deps.files.put(tx, {
         ownerModule: 'onboarding',
