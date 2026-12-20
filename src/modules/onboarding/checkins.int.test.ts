@@ -348,6 +348,16 @@ describe('the alert (P5, P6)', () => {
     expect(await x.auditRows('checkin.alert_sent')).toHaveLength(1);
   });
 
+  it('mails one address once when the manager is also an hr_admin, whatever the letter case', async () => {
+    await x.rows(
+      sql`UPDATE onboarding.employees SET reporting_manager_email = ${ADMIN.email.toUpperCase()} WHERE id = ${employeeId}`,
+    );
+    const id = await opened();
+    await answerOk(id, HIGH);
+    await raise(id);
+    expect((await alertMails()).map((m) => m.to)).toEqual([ADMIN.email, ADMIN2.email]);
+  });
+
   it('carries the name and the day, and none of the answers, the score or the band', async () => {
     const id = await opened();
     await answerOk(id, HIGH);
