@@ -93,5 +93,5 @@ test('E2E-FBK-05 not_selected report: HR releases a draft and only then the cand
       .filter({ hasText: /Knowledge|Communication|Problem solving|Fit with the role/ }),
   ).toHaveCount(4);
   await expect(page.getByText(SENTINEL)).toHaveCount(0);
-  await emailWithSubject(email, since, /Your feedback is ready/);
+  await emailWithSubject(email, since, /Your feedback is ready|আপনার ফিডব্যাক প্রস্তুত/);
 });
