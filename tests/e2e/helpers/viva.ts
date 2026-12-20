@@ -31,13 +31,28 @@ export async function startViva(bookingId: string) {
   );
 }
 
-/** Email code, then the authenticator code. A code is accepted once per 30 s step, so a repeat waits. */
+/**
+ * Email code, then the authenticator code. A code is accepted once per 30 s step, so a repeat waits.
+ * Workers run specs in parallel and several sign in as the same staff user: a new email code replaces the
+ * previous one and the TOTP step is single-use per user, so the whole sign-in holds a per-email DB lock.
+ */
 export async function staffSignIn(
   browser: Browser,
   baseURL: string,
   email: string,
   secret: string,
 ): Promise<Page> {
+  const lock = new Client({ connectionString: env('DATABASE_MIGRATOR_URL') });
+  await lock.connect();
+  try {
+    await lock.query(`SELECT pg_advisory_lock(hashtext($1))`, [`staff-sign-in:${email}`]);
+    return await signInLocked(browser, baseURL, email, secret);
+  } finally {
+    await lock.end(); // closing the connection releases the session lock
+  }
+}
+
+async function signInLocked(browser: Browser, baseURL: string, email: string, secret: string): Promise<Page> {
   // Sign-in codes are capped at 5 per email per hour (a real control); repeated runs would hit it.
   await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [email]);
   const page = await (await browser.newContext({ baseURL })).newPage();
