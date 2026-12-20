@@ -66,14 +66,24 @@ async function signInLocked(browser: Browser, baseURL: string, email: string, se
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/en\/staff\/2fa$/);
   const totp = new TOTP({ secret: Secret.fromBase32(secret), digits: 6, period: 30 });
-  for (let attempt = 0; attempt < 2; attempt++) {
-    await page.getByLabel('Authenticator code', { exact: true }).fill(totp.generate());
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // The server accepts each step once per user, so never submit a step at or below the last one used.
+    const [row] = await sql<{ step: string | null }>(
+      `SELECT m.last_used_step AS step FROM identity.staff_mfa m JOIN identity."user" u ON u.id = m.user_id WHERE u.email = $1`,
+      [email],
+    );
+    const step = Math.max(Math.floor(Date.now() / 30_000), row?.step == null ? 0 : Number(row.step) + 1);
+    const wait = step * 30_000 - Date.now();
+    if (wait > 0) await page.waitForTimeout(wait + 500);
+    await page
+      .getByLabel('Authenticator code', { exact: true })
+      .fill(totp.generate({ timestamp: step * 30_000 }));
     await page.getByRole('button', { name: 'Confirm' }).click();
     try {
       await expect(page).not.toHaveURL(/\/staff\/2fa$/, { timeout: 5000 });
       return page;
     } catch {
-      await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 500);
+      // loop: re-read the last used step
     }
   }
   throw new Error('TOTP was not accepted');
