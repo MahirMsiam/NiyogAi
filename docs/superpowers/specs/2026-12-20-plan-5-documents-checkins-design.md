@@ -15,7 +15,7 @@ A new hire (`employee`, created by Plan 4) must hand over identity and education
 | P2 | The NID number and the NID scan are encrypted at the application level (AES-256-GCM, `DATA_ENCRYPTION_KEY`). No response, log line or audit entry holds the full number; HR sees the last four digits. | 03 §F |
 | P3 | The verifier is a port. Its outcome is `match`, `mismatch` or `unreadable`. Only `mismatch` and `unreadable` reach HR; a person resolves each one (accept with a reason, or ask for a new upload). The verifier never rejects. A fake verifier cannot start outside `dev`, `test` or `demo`, nor with `AI_DATA_CLASS=real`. | ONB-04, ADR-012 |
 | P4 | Each check-in (day 7, 30, 60, 90) is created once per employee and answered once; an answer after it closed is refused. | ONB-05 |
-| P5 | The score is rule-based and deterministic: same answers, same band. An alert is sent only for the `high` band, once per check-in, and carries the employee's name, the day and the band, **never answers**. | ONB-05 |
+| P5 | The score is rule-based and deterministic: same answers, same band. An alert is sent only for the `high` band, once per check-in, and carries the employee's name and the day only, **never the answers, the score or the band**. | ONB-05 |
 | P6 | The employee is told in advance, in the welcome email and again before their first check-in, that a high result alerts their manager and HR, and what is shared. | ONB-05, J5 |
 
 ## Goals, non-goals, anti-goals
