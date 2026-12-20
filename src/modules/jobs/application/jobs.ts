@@ -6,7 +6,7 @@ import { withTx } from '@/shared/db/client';
 import { makeEvent, type EventPublisher } from '@/shared/jobs';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import type { Role } from '@/modules/identity';
-import { invalid, validateJobConfig, type JobConfig } from '../domain/config';
+import { invalid, jobConfigSchema, validateJobConfig, type JobConfig } from '../domain/config';
 import { jobConfigVersions, jobPostings, positions } from '../infrastructure/schema';
 import { questionReader } from './questions';
 
@@ -239,7 +239,9 @@ export function createJobs(deps: { db: Db; clock: Clock; audit: AuditWriter; pub
         .select({ config: jobConfigVersions.config })
         .from(jobConfigVersions)
         .where(eq(jobConfigVersions.id, id));
-      return row?.config ?? null;
+      // Older stored versions lack newer fields (offerExpiryDays, vivaBookingWindowDays): apply the schema defaults.
+      const parsed = jobConfigSchema.safeParse(row?.config);
+      return parsed.success ? parsed.data : (row?.config ?? null);
     },
 
     /** The position behind a job: title, access level and salary band. null if unknown or malformed. */

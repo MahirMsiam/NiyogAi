@@ -113,6 +113,22 @@ describe('jobs', () => {
     expect(forApply).toBeNull(); // still draft
   });
 
+  it('a stored version that predates a newer field gets its default', async () => {
+    const id = await draftJob();
+    const v = await jobs.setJobConfig(admin, id, config);
+    if (!v.ok) throw new Error('config failed');
+    const c = new Client({ connectionString: t.migratorUrl });
+    await c.connect();
+    await c.query(
+      `UPDATE jobs.job_config_versions SET config = config - 'offerExpiryDays' - 'vivaBookingWindowDays' WHERE id = $1`,
+      [v.value.id],
+    );
+    await c.end();
+    const got = await jobs.getConfigVersion(v.value.id);
+    expect(got!.offerExpiryDays).toBe(7);
+    expect(got!.vivaBookingWindowDays).toBe(7);
+  });
+
   it('publish appends an audit entry and getJobForApplication returns the current version', async () => {
     const id = await draftJob();
     const v = await jobs.setJobConfig(admin, id, config);
