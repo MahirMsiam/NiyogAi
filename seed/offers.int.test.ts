@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, createPool } from '@/shared/db/client';
 import { startTestDb, type TestDb } from '../tests/helpers/db';
 import { runSeed } from './index';
+import { seedOffers } from './offers';
 
 let t: TestDb;
 let migrator: ReturnType<typeof createPool>;
@@ -34,6 +35,14 @@ const counts = async () => ({
 });
 
 describe('offers seed', () => {
+  // Runs first, on an empty database: fewer than three waiting applications must be a no-op, not a throw.
+  it('skips the examples on a small seed instead of throwing', async () => {
+    await expect(
+      seedOffers(createDb(migrator), [], new Date('2026-11-27T10:00:00.000Z')),
+    ).resolves.toBeUndefined();
+    expect((await counts()).offers).toBe(0);
+  });
+
   it('leaves one selected, one offered and one hired application', async () => {
     await runSeed(opts());
     expect(await counts()).toEqual({ offers: 2, employees: 1, selected: 1, offered: 1, hired: 1 });
