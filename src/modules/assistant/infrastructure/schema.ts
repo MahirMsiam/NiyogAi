@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   primaryKey,
   text,
   timestamp,
@@ -77,4 +78,55 @@ export const usageCounters = assistant.table(
     check('usage_counters_scope', sql`${t.scope} IN ('user', 'ip', 'public', 'global')`),
     check('usage_counters_kind', sql`${t.kind} IN ('chat', 'practice')`),
   ],
+);
+
+/** The practice bank: separate from the live voice bank, content-only rubric. */
+export const practiceQuestions = assistant.table(
+  'practice_questions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    family: text('family').notNull(),
+    lang: text('lang').notNull(),
+    text: text('text').notNull(),
+    rubric: jsonb('rubric').notNull(),
+  },
+  (t) => [
+    check('practice_questions_lang', sql`${t.lang} IN ('bn', 'en')`),
+    index('practice_questions_family_idx').on(t.family, t.lang),
+  ],
+);
+
+/** One mock interview. No application id and no audio anywhere (design A8). */
+export const practiceSessions = assistant.table(
+  'practice_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    family: text('family').notNull(),
+    questionIds: uuid('question_ids').array().notNull(),
+    /** Questions whose first answer was too short; each gets one retry. */
+    retried: uuid('retried').array().notNull().default(sql`'{}'::uuid[]`),
+    status: text('status').notNull().default('active'),
+    ratings: jsonb('ratings'),
+    feedback: jsonb('feedback'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('practice_sessions_status', sql`${t.status} IN ('active', 'scored', 'unavailable')`),
+    index('practice_sessions_created_idx').on(t.createdAt),
+  ],
+);
+
+/** Transcripts live here only until the scoring transaction deletes them. */
+export const practiceAnswers = assistant.table(
+  'practice_answers',
+  {
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => practiceSessions.id, { onDelete: 'cascade' }),
+    questionId: uuid('question_id').notNull(),
+    transcript: text('transcript').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.questionId] }), index('practice_answers_created_idx').on(t.createdAt)],
 );
