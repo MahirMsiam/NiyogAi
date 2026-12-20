@@ -36,7 +36,7 @@ test('E2E-JOB-03 knowledge: hr_admin edits a published document, which unpublish
   await row.getByRole('button', { name: new RegExp(`^${en.staff.knowledge.edit}`) }).click();
   await expect(hr.getByText(en.staff.knowledge.editNotice)).toBeVisible();
   await hr
-    .getByLabel(en.staff.knowledge.field.body)
+    .getByRole('textbox', { name: en.staff.knowledge.field.body, exact: true })
     .fill('Casual leave is five days a year.\n\n<img src=x onerror=alert(1)>');
   // The preview is plain text: the markup is shown, not run.
   await expect(hr.getByTestId('kb-preview-body')).toContainText('<img src=x onerror=alert(1)>');
