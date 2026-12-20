@@ -370,7 +370,7 @@ describe('conversations belong to their owner', () => {
     expect(await count('conversations')).toBe(0);
   });
 
-  it('signed-in turns are stored with the cited chunk ids, two rows per answer', async () => {
+  it('signed-in turns are stored with every chunk handed to the model, two rows per answer', async () => {
     const h = chatHarness(t);
     const convo = crypto.randomUUID();
     await h.ask(CAND, 'How to apply: choose an open job on the careers page', { conversationId: convo });
@@ -380,7 +380,7 @@ describe('conversations belong to their owner', () => {
       )
     ).rows as { role: string; chunk_ids: string[] }[];
     expect(rows.map((r) => r.role)).toEqual(['user', 'assistant']);
-    expect(rows[1]!.chunk_ids).toHaveLength(1);
+    expect(rows[1]!.chunk_ids).toHaveLength(2); // both retrieved chunks, though one was cited
   });
 });
 
