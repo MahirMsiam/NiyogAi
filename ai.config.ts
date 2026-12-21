@@ -42,7 +42,7 @@ const PROVIDERS: ProviderConfig[] = [
 ];
 
 /**
- * Local fallback, dev only, at most 2 GB (qwen3:1.7b ≈ 1.4 GB). Its memory limits are Ollama
+ * Local model, opt-in (dev only, when OLLAMA_BASE_URL is set), at most 2 GB (qwen3:1.7b ≈ 1.4 GB). Its memory limits are Ollama
  * server settings, not request fields: see .env.example.
  */
 const ollama = (baseUrl: string): ProviderConfig => ({

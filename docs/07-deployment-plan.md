@@ -114,7 +114,7 @@ A free uptime monitor on `/health` every 5 min. The admin metrics page (ADR-016)
 
 | ID | Situation | Steps |
 |---|---|---|
-| R1 | AI quota exhausted | Confirm on the admin page → nothing to do if before reset (jobs are deferred) → for a live demo, switch the purpose route to a fallback provider in config and redeploy, or use the local Ollama profile |
+| R1 | AI quota exhausted | Confirm on the admin page → nothing to do if before reset (jobs are deferred) → for a live demo, switch the purpose route to a fallback provider in config and redeploy, or use the fake transport for a synthetic-data demo |
 | R2 | AI provider down | The gateway falls back automatically; if all providers are down, jobs defer; post a banner via `MAINTENANCE_NOTICE` if > 2 h |
 | R3 | Stuck application alert | Open the stuck-items queue → retry the job or let HR decide manually → find the cause in the logs by correlation ID |
 | R4 | Audit verify broken | Stop writes (`MAINTENANCE=1`) → identify the first bad `seq` → compare with the last anchor → restore from backup if needed → incident note |
