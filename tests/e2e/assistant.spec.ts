@@ -30,7 +30,8 @@ const LEAVE_Q = {
 };
 const LEAVE_TITLE = { en: 'Leave policy', bn: 'ছুটির নীতি' };
 
-const resetCaps = () => sql(`DELETE FROM assistant.usage_counters`);
+// Chat counters only: practice.spec.ts counts practice starts in the same table while this runs in parallel.
+const resetCaps = () => sql(`DELETE FROM assistant.usage_counters WHERE kind = 'chat'`);
 
 /** Types a question, sends it and waits for the next assistant reply; returns that reply's element. */
 async function ask(page: Page, m: typeof en, question: string) {
