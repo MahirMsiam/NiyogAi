@@ -11,8 +11,14 @@ export type AssistantChatReply = z.infer<typeof assistantChatReplySchema>;
 const rating = z.number().int().min(0).max(4);
 export const practiceFeedbackSchema = z.object({
   // A small model writes three points now and then: keep the first two instead of failing the whole session.
-  strengths: z.array(z.string().min(1).max(400)).min(2).transform((a) => a.slice(0, 2)),
-  improvements: z.array(z.string().min(1).max(400)).min(2).transform((a) => a.slice(0, 2)),
+  strengths: z
+    .array(z.string().min(1).max(400))
+    .min(2)
+    .transform((a) => a.slice(0, 2)),
+  improvements: z
+    .array(z.string().min(1).max(400))
+    .min(2)
+    .transform((a) => a.slice(0, 2)),
   ratings: z.object({ relevance: rating, reasoning: rating, example: rating }),
 });
 export type PracticeFeedback = z.infer<typeof practiceFeedbackSchema>;

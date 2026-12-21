@@ -18,6 +18,11 @@ export function stripUrls(answer: string): string {
  */
 export function validCitations(used: string[], allowed: ReadonlySet<string>): string[] {
   // A small model often copies the mark, "chunk:ID" or "[chunk:ID]", instead of the bare id. The id must still be one we handed out.
-  const bare = used.map((id) => id.trim().replace(/^\[?chunk:/i, '').replace(/\]$/, ''));
+  const bare = used.map((id) =>
+    id
+      .trim()
+      .replace(/^\[?chunk:/i, '')
+      .replace(/\]$/, ''),
+  );
   return [...new Set(bare.filter((id) => allowed.has(id)))];
 }

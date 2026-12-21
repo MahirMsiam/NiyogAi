@@ -27,6 +27,9 @@ describe('validCitations', () => {
 
   it('accepts the id as the model copied it with its mark, and still only ids that were handed out', () => {
     const allowed = new Set(['abc', 'status']);
-    expect(validCitations(['chunk:abc', '[chunk:status]', ' abc ', 'chunk:zzz'], allowed)).toEqual(['abc', 'status']);
+    expect(validCitations(['chunk:abc', '[chunk:status]', ' abc ', 'chunk:zzz'], allowed)).toEqual([
+      'abc',
+      'status',
+    ]);
   });
 });

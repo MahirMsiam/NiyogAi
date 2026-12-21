@@ -15,7 +15,9 @@ describe('practiceFeedbackSchema', () => {
   });
 
   it('still refuses fewer than two points or a rating outside 0 to 4', () => {
-    expect(practiceFeedbackSchema.safeParse({ strengths: ['a'], improvements: ['x', 'y'], ratings }).success).toBe(false);
+    expect(
+      practiceFeedbackSchema.safeParse({ strengths: ['a'], improvements: ['x', 'y'], ratings }).success,
+    ).toBe(false);
     expect(
       practiceFeedbackSchema.safeParse({
         strengths: ['a', 'b'],
