@@ -95,8 +95,8 @@ export const CHUNK_MARKER = /\[chunk:([\w-]+)\]/;
 function fakeChat(input: string): string {
   const id = CHUNK_MARKER.exec(input)?.[1];
   const reply: AssistantChatReply = id
-    ? { answer: `Fake answer from ${id}.`, usedChunkIds: [id] }
-    : { answer: 'Fake: I do not know.', usedChunkIds: [] };
+    ? { answer: `Fake answer from ${id}.`, usedChunkIds: [id], answerable: true }
+    : { answer: 'Fake: I do not know.', usedChunkIds: [], answerable: false };
   return JSON.stringify(reply);
 }
 

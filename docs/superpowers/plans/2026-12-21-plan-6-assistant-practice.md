@@ -182,3 +182,8 @@ After PR 1 merges, PRs 2 and 3 share no tables or tasks: build them in parallel 
 ## Left open after this plan (state in the PRs)
 
 AST-07 Ask HR queue; markdown and links (needs a sanitizer decision); an embeddings adapter (exact level filter required); real HR content replacing the synthetic knowledge and practice banks; raising the real-quota caps (D7); the leftovers carried from Plans 4–5.
+
+## Audit follow-up (2026-12-22)
+
+- The per-instance rate limiter now fails closed: with 10,000 live keys in one window, new keys get 429 (sign-in included) until windows expire. Real fix: shared store, IPv6 keyed by /64. NOT VERIFIED under load.
+- `answerable` (prompt v2) defaults to true: a model that omits it keeps the old behaviour. Real-model compliance NOT VERIFIED.

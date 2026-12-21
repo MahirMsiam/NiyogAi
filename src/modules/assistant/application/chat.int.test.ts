@@ -145,6 +145,21 @@ describe('answers come from retrieved sources only (A3)', () => {
     expect(r2.ok && r2.value.answer).not.toContain('Secret');
   });
 
+  it('treats answerable:false as "I do not know" even with a valid citation', async () => {
+    const h = chatHarness(t, {
+      script: (_p, input) =>
+        JSON.stringify({
+          answer: 'This is not provided in the sources.',
+          usedChunkIds: [/\[chunk:([\w-]+)\]/.exec(input)![1]],
+          answerable: false,
+        }),
+    });
+    const r = await h.ask(null, 'How to apply: choose an open job on the careers page');
+    expect(h.rec.calls).toHaveLength(1); // the model was called, so this is not the no-chunks path
+    expect(r.ok && r.value).toMatchObject({ sources: [] });
+    expect(r.ok && r.value.answer).toContain('I do not know');
+  });
+
   it('strips web addresses and email addresses from the answer', async () => {
     const h = chatHarness(t, {
       script: (_p, input) =>

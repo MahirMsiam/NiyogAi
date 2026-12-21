@@ -56,7 +56,7 @@ describe('buildChatInput', () => {
   });
 
   it('keeps the worst case near 2,500 input tokens by the gateway estimate (chars / 3)', () => {
-    const system = loadPrompt('assistant.chat', 1).system;
+    const system = loadPrompt('assistant.chat', 2).system;
     const s = buildChatInput({
       statusLines: Array.from({ length: 20 }, () => 'ক'.repeat(2000)),
       sources: Array.from({ length: 10 }, (_, i) => src(i, 5000)),

@@ -19,4 +19,15 @@ describe('rate limiter', () => {
     t = 60_001;
     expect(allow('k')).toBe(true);
   });
+
+  it('keeps live counters when full and refuses new keys instead of resetting', () => {
+    let t = 0;
+    const allow = createRateLimiter({ limit: 1, windowMs: 60_000, maxKeys: 2, now: () => t });
+    expect(allow('a')).toBe(true);
+    expect(allow('b')).toBe(true);
+    expect(allow('c')).toBe(false); // full of live windows: refuse, do not clear
+    expect(allow('a')).toBe(false); // a's counter survived
+    t = 60_001;
+    expect(allow('c')).toBe(true); // expired windows are dropped to make room
+  });
 });
