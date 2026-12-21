@@ -155,6 +155,7 @@ describe('answers come from retrieved sources only (A3)', () => {
         }),
     });
     const r = await h.ask(null, 'How to apply: choose an open job on the careers page');
+    expect(h.rec.calls).toHaveLength(1); // the model was called, so this is not the no-chunks path
     expect(r.ok && r.value).toMatchObject({ sources: [] });
     expect(r.ok && r.value.answer).toContain('I do not know');
   });

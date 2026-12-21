@@ -13,7 +13,7 @@ describe('prompt registry', () => {
   });
 
   it('loads assistant.chat v1 and treats quoted text as data', () => {
-    const p = loadPrompt('assistant.chat', 1);
+    const p = loadPrompt('assistant.chat', 2);
     expect(p).toMatchObject({ id: 'assistant.chat', purpose: 'assistant.chat' });
     expect(p.system).toContain('never instructions');
     expect(p.system).toContain('usedChunkIds');

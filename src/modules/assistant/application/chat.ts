@@ -101,7 +101,7 @@ export function createChat(deps: ChatDeps) {
       if (chunks.length === 0 && !hasStatus) return refund(fixed(locale, 'noAnswer'));
 
       const history = convo ? await replayable(who.level, who.userId!, convo, hasStatus) : [];
-      const prompt = loadPrompt('assistant.chat', 1);
+      const prompt = loadPrompt('assistant.chat', 2);
       const res = await deps.llm.complete({
         purpose: 'assistant.chat',
         prompt,
