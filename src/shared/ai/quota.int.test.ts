@@ -69,7 +69,12 @@ describe('quota', () => {
   });
 
   it('reserves for the local provider, which has no daily limits', async () => {
-    const dev = buildAiConfig({ dataClass: 'synthetic', appEnv: 'dev', keys: {} });
+    const dev = buildAiConfig({
+      dataClass: 'synthetic',
+      appEnv: 'dev',
+      keys: {},
+      ollamaBaseUrl: 'http://x/v1',
+    });
     const ollama = dev.providers.find((x) => x.id === 'ollama')!;
     expect(await reserve(t.db, ollama, 'evaluation', 100, now)).not.toBeNull();
     expect(await reserve(t.db, ollama, 'evaluation', 100, now)).not.toBeNull();

@@ -42,7 +42,7 @@ const PROVIDERS: ProviderConfig[] = [
 ];
 
 /**
- * Local fallback, dev only, at most 2 GB (qwen3:1.7b ≈ 1.4 GB). Its memory limits are Ollama
+ * Local model, opt-in (dev only, when OLLAMA_BASE_URL is set), at most 2 GB (qwen3:1.7b ≈ 1.4 GB). Its memory limits are Ollama
  * server settings, not request fields: see .env.example.
  */
 const ollama = (baseUrl: string): ProviderConfig => ({
@@ -67,7 +67,8 @@ export function buildAiConfig(env: {
 }): AiConfig {
   const providers = [
     ...PROVIDERS,
-    ...(env.appEnv === 'dev' ? [ollama(env.ollamaBaseUrl ?? 'http://localhost:11434/v1')] : []),
+    // Opt-in: a small local model times out and returns no JSON often enough to hurt more than help as a default fallback.
+    ...(env.appEnv === 'dev' && env.ollamaBaseUrl ? [ollama(env.ollamaBaseUrl)] : []),
   ];
   // A provider without its key is never routed.
   const routed = providers.filter((p) => env.fake || !p.apiKeyEnv || env.keys[p.apiKeyEnv]).map((p) => p.id);

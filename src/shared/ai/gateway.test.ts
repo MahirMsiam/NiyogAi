@@ -161,10 +161,12 @@ describe('AI config', () => {
     expect(validateAiConfig({ ...c, providers: [] }, 'synthetic').ok).toBe(false);
   });
 
-  it('routes only providers that have a key, and Ollama only in dev', () => {
+  it('routes only providers that have a key, and Ollama only in dev when its URL is set', () => {
     const none = buildAiConfig({ dataClass: 'synthetic', appEnv: 'demo', keys: {} });
     expect(none.routes['screening.fit']).toEqual([]);
-    const dev = buildAiConfig({ dataClass: 'synthetic', appEnv: 'dev', keys: { GEMINI_API_KEY: 'm' } });
+    const base = { dataClass: 'synthetic', appEnv: 'dev', keys: { GEMINI_API_KEY: 'm' } } as const;
+    expect(buildAiConfig(base).routes['screening.fit']).toEqual(['gemini-flash-lite']); // opt-in only
+    const dev = buildAiConfig({ ...base, ollamaBaseUrl: 'http://localhost:11434/v1' });
     expect(dev.routes['screening.fit']).toEqual(['gemini-flash-lite', 'ollama']);
     expect(validateAiConfig(dev, 'synthetic').ok).toBe(true);
   });
