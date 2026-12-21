@@ -16,11 +16,23 @@ const WATCH_MS = 20;
 
 const failed = (reason: ExtractReason): Extracted => ({ text: '', ok: false, reason });
 
+let tail: Promise<unknown> = Promise.resolve();
+/**
+ * One at a time per process: the RSS watcher below measures the whole process, so two parallel
+ * extractions would charge each other's memory and reject a normal CV as too_large.
+ * shortcut: serial per process; a child process with an OS memory limit removes the need.
+ */
+export function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const run = tail.then(fn, fn);
+  tail = run.catch(() => undefined);
+  return run;
+}
+
 /** Parses a hostile file safely: its own thread, a memory cap and a hard time limit. */
-export function extractText(
-  file: { bytes: Uint8Array; mime: string },
-  timeoutMs = TIMEOUT_MS,
-): Promise<Extracted> {
+export const extractText = (file: { bytes: Uint8Array; mime: string }, timeoutMs = TIMEOUT_MS) =>
+  serial(() => extractOne(file, timeoutMs));
+
+function extractOne(file: { bytes: Uint8Array; mime: string }, timeoutMs = TIMEOUT_MS): Promise<Extracted> {
   // Loaded by path, like prompts/: Node strips the types itself, and a bundler leaves it alone.
   const script = path.resolve('src/modules/evaluation/screening/application/extract-worker.ts');
   const worker = new Worker(/* turbopackIgnore: true */ script, {
