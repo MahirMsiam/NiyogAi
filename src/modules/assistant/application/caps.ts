@@ -32,6 +32,17 @@ type Slot = { scope: 'user' | 'ip' | 'public' | 'global'; key: string; cap: numb
 
 class Refused extends Error {}
 
+function slotsFor(who: CapWho, caps: CapLimits): Slot[] {
+  const slots: Slot[] = [];
+  if (who.userId !== undefined && caps.user !== undefined)
+    slots.push({ scope: 'user', key: who.userId, cap: caps.user });
+  if (who.ip !== undefined && caps.ip !== undefined)
+    slots.push({ scope: 'ip', key: ipKey(who.ip), cap: caps.ip });
+  if (who.pub && caps.pub !== undefined) slots.push({ scope: 'public', key: '*', cap: caps.pub });
+  slots.push({ scope: 'global', key: '*', cap: caps.global });
+  return slots;
+}
+
 /**
  * Daily caps for the assistant and practice (design D7). Every slot is one conditional upsert, so
  * concurrent callers cannot pass a cap; the slots are taken in one transaction in a fixed order and a
@@ -40,14 +51,18 @@ class Refused extends Error {}
  */
 export function createCaps(db: Db) {
   return {
+    /** Gives back the slots a `take` charged, when no model answer was produced. Never goes below 0. */
+    async release(who: CapWho, caps: CapLimits, now: Date): Promise<void> {
+      const day = dhakaDay(now);
+      await db.transaction(async (tx) => {
+        for (const s of slotsFor(who, caps))
+          await tx.execute(sql`
+            UPDATE assistant.usage_counters SET n = n - 1
+            WHERE scope = ${s.scope} AND key = ${s.key} AND day = ${day}::date AND kind = ${who.kind} AND n > 0`);
+      });
+    },
     async take(who: CapWho, caps: CapLimits, now: Date): Promise<boolean> {
-      const slots: Slot[] = [];
-      if (who.userId !== undefined && caps.user !== undefined)
-        slots.push({ scope: 'user', key: who.userId, cap: caps.user });
-      if (who.ip !== undefined && caps.ip !== undefined)
-        slots.push({ scope: 'ip', key: ipKey(who.ip), cap: caps.ip });
-      if (who.pub && caps.pub !== undefined) slots.push({ scope: 'public', key: '*', cap: caps.pub });
-      slots.push({ scope: 'global', key: '*', cap: caps.global });
+      const slots = slotsFor(who, caps);
       const day = dhakaDay(now);
       try {
         await db.transaction(async (tx) => {

@@ -3,13 +3,14 @@ import type { SessionUser } from '@/modules/identity';
 import type { Pipeline } from '@/modules/pipeline';
 import { assistantChatReplySchema, loadPrompt, type LlmPort } from '@/shared/ai';
 import { DomainError, err, newId, ok, type Clock, type Locale, type Result } from '@/shared/kernel';
+import { logger } from '@/shared/observability/logger';
 import { getCorrelationId } from '@/shared/observability/request-context';
 import bn from '../../../../messages/bn.json';
 import en from '../../../../messages/en.json';
 import { stripUrls, validCitations } from '../domain/answer';
 import { MAX_MESSAGE_CHARS, MAX_OUTPUT_TOKENS, buildChatInput, type ChatTurn } from '../domain/chat-input';
 import type { ConversationRepo } from '../infrastructure/conversation-repo';
-import type { CapLimits, Caps } from './caps';
+import type { CapLimits, CapWho, Caps } from './caps';
 import { resolveMode } from './mode';
 import type { Retriever } from './retriever';
 import { statusLines, statusSourceTitle } from './status-block';
@@ -76,12 +77,20 @@ export function createChat(deps: ChatDeps) {
         if (!dev) return err(new DomainError('forbidden', 'The request has no usable client address'));
         ip = 'unknown';
       }
-      const admitted = await deps.caps.take(
-        who.userId ? { kind: 'chat', userId: who.userId } : { kind: 'chat', ip: ip!, pub: true },
-        deps.limits,
-        deps.clock.now(),
-      );
+      const capWho: CapWho = who.userId
+        ? { kind: 'chat', userId: who.userId }
+        : { kind: 'chat', ip: ip!, pub: true };
+      const takenAt = deps.clock.now();
+      const admitted = await deps.caps.take(capWho, deps.limits, takenAt);
       if (!admitted) return fixed(locale, 'overCap');
+      // The cap guards the model budget, so a turn that never reached the model gives its slot back (same
+      // instant as `take`, so the same Dhaka day). A call that reached it, even a failed one, stays charged.
+      const refund = async (reply: Result<ChatReply>) => {
+        await deps.caps
+          .release(capWho, deps.limits, takenAt)
+          .catch((e: unknown) => logger.warn({ errorType: (e as Error)?.name }, 'cap release failed'));
+        return reply;
+      };
 
       // Built by code from the session's own applications, before and independent of the message text (A5).
       const apps = who.mode === 'candidate' ? await deps.pipeline.getApplicationsForUser(who.userId!) : [];
@@ -89,7 +98,7 @@ export function createChat(deps: ChatDeps) {
       const hasStatus = status.length > 0;
 
       const chunks = await deps.retriever.retrieve(who.level, req.message, 3);
-      if (chunks.length === 0 && !hasStatus) return fixed(locale, 'noAnswer');
+      if (chunks.length === 0 && !hasStatus) return refund(fixed(locale, 'noAnswer'));
 
       const history = convo ? await replayable(who.level, who.userId!, convo, hasStatus) : [];
       const prompt = loadPrompt('assistant.chat', 1);
@@ -101,7 +110,12 @@ export function createChat(deps: ChatDeps) {
         maxTokens: MAX_OUTPUT_TOKENS,
         correlationId: getCorrelationId(),
       });
-      if (!res.ok) return fixed(locale, 'tryLater'); // quota_deferred, timeout, invalid_output, exhausted: nothing stored
+      if (!res.ok) {
+        // quota_deferred means no provider was called; timeout, invalid_output and exhausted may have cost tokens.
+        const fresh = res.error.code === 'quota_deferred';
+        const reply = fixed(locale, 'tryLater'); // nothing is stored
+        return fresh ? refund(reply) : reply;
+      }
 
       const allowed = new Set([...chunks.map((c) => c.id), ...(hasStatus ? ['status'] : [])]);
       const used = validCitations(res.value.value.usedChunkIds, allowed);

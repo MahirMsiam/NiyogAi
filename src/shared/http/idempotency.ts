@@ -19,8 +19,8 @@ const TTL_MS = 24 * 60 * 60 * 1000;
 /**
  * Replays the first successful response for 24 h (03 §E). Keys are per user, so nobody can read
  * another's response. Failures are not stored, so they can be retried.
- * shortcut: two simultaneous requests both run (the command must be safe to repeat) and expired
- * rows stay until reused; add a reservation row and a purge job when either matters.
+ * shortcut: two simultaneous requests both run (the command must be safe to repeat); add a
+ * reservation row when that matters. Expired rows go in the nightly assistant.purge.
  */
 export function createIdempotency(db: Db, clock: Clock) {
   return async (key: string | null, userId: string, fn: () => Promise<Response>): Promise<Response> => {

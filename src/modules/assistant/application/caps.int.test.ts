@@ -60,6 +60,19 @@ describe('caps.take', () => {
     expect(await n('global', '*', '2026-12-21', 'practice')).toBeUndefined();
   });
 
+  it('release gives back every slot a take charged and never goes below 0', async () => {
+    const c = createCaps(t.db);
+    const who = { kind: 'chat', userId: 'rel' } as const;
+    const lim = { user: 2, global: 1000 };
+    const before = await n('global', '*', '2026-12-21');
+    expect(await c.take(who, lim, NOON)).toBe(true);
+    await c.release(who, lim, NOON);
+    expect(await n('user', 'rel', '2026-12-21')).toBe(0);
+    expect(await n('global', '*', '2026-12-21')).toBe(before);
+    await c.release(who, lim, NOON);
+    expect(await n('user', 'rel', '2026-12-21')).toBe(0);
+  });
+
   const DAY25 = at('2026-12-25T06:00:00Z'); // its own day: the global slot is shared by every test
   it('releases the other slots when one is refused', async () => {
     const c = createCaps(t.db);
