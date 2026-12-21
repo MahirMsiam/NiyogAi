@@ -46,8 +46,8 @@ function extractOne(file: { bytes: Uint8Array; mime: string }, timeoutMs = TIMEO
     };
     const done = (result: Extracted) => {
       stop();
-      resolve(result);
-      void worker.terminate();
+      // Free the queue slot only once the worker is gone, so the next CV's RSS baseline is clean.
+      void worker.terminate().finally(() => resolve(result));
     };
     const timer = setTimeout(() => done(failed('timeout')), timeoutMs);
     const ceiling = process.memoryUsage.rss() + MAX_RSS_GROWTH;
