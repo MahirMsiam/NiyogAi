@@ -67,7 +67,8 @@ export function buildAiConfig(env: {
 }): AiConfig {
   const providers = [
     ...PROVIDERS,
-    ...(env.appEnv === 'dev' ? [ollama(env.ollamaBaseUrl ?? 'http://localhost:11434/v1')] : []),
+    // Opt-in: a small local model times out and returns no JSON often enough to hurt more than help as a default fallback.
+    ...(env.appEnv === 'dev' && env.ollamaBaseUrl ? [ollama(env.ollamaBaseUrl)] : []),
   ];
   // A provider without its key is never routed.
   const routed = providers.filter((p) => env.fake || !p.apiKeyEnv || env.keys[p.apiKeyEnv]).map((p) => p.id);

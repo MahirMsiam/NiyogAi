@@ -95,7 +95,7 @@ A failure rolls back automatically (§7).
 | `GROQ_API_KEY` | Demo/staging | Yes | Free-tier key |
 | `GEMINI_API_KEY` | Optional | Yes | Fallback |
 | `OPENROUTER_API_KEY` | Optional | Yes | Fallback |
-| `OLLAMA_BASE_URL` | Optional | No | Local models in dev |
+| `OLLAMA_BASE_URL` | Optional | No | Local models, opt-in in dev only |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Yes | `SMTP_PASS` yes | Mailpit in dev |
 | `EMAIL_ALLOWLIST` | Staging | No | Comma-separated addresses that may receive real mail |
 | `SENTRY_DSN` | Optional | Yes | — |
