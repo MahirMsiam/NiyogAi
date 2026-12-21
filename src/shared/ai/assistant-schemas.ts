@@ -4,6 +4,8 @@ import { z } from 'zod';
 export const assistantChatReplySchema = z.object({
   answer: z.string().min(1).max(1200),
   usedChunkIds: z.array(z.string().min(1).max(100)).max(4),
+  // false when the sources do not hold the answer; a cited "not provided" must not pass as a sourced answer.
+  answerable: z.boolean().default(true),
 });
 export type AssistantChatReply = z.infer<typeof assistantChatReplySchema>;
 

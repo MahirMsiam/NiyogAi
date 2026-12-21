@@ -120,7 +120,7 @@ export function createChat(deps: ChatDeps) {
       const allowed = new Set([...chunks.map((c) => c.id), ...(hasStatus ? ['status'] : [])]);
       const used = validCitations(res.value.value.usedChunkIds, allowed);
       const answer = stripUrls(res.value.value.answer);
-      if (used.length === 0 || !answer) return fixed(locale, 'noAnswer');
+      if (used.length === 0 || !answer || !res.value.value.answerable) return fixed(locale, 'noAnswer');
 
       const title = new Map(chunks.map((c) => [c.id, c.title]));
       const sources = used.map((id) => ({
