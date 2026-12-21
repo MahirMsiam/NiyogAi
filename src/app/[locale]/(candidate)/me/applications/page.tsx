@@ -6,6 +6,7 @@ import { MAX_CV_BYTES } from '@/modules/pipeline';
 import type { Locale } from '@/shared/kernel';
 import { ButtonLink } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { ChatPanel } from '@/ui/ChatPanel';
 import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { Stepper, type StepState } from '@/ui/Stepper';
@@ -111,6 +112,9 @@ export default async function MyApplicationsPage({ params }: PageProps<'/[locale
           })}
         </ul>
       )}
+      <div className="mt-10">
+        <ChatPanel hrEmail={getContainer().assistant.hrContact} />
+      </div>
     </>
   );
 }

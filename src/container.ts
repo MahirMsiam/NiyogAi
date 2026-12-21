@@ -242,7 +242,23 @@ function build(): Container {
           },
   });
   onboarding.register(runtime);
-  const assistant = createAssistant({ db, clock, audit, minScore: cfg.ASSISTANT_MIN_SCORE });
+  const assistant = createAssistant({
+    db,
+    clock,
+    audit,
+    minScore: cfg.ASSISTANT_MIN_SCORE,
+    llm,
+    pipeline,
+    limits: {
+      user: cfg.ASSISTANT_CHAT_USER_DAILY,
+      ip: cfg.ASSISTANT_CHAT_PUBLIC_IP_DAILY,
+      pub: cfg.ASSISTANT_CHAT_PUBLIC_DAILY,
+      global: cfg.ASSISTANT_CHAT_GLOBAL_DAILY,
+    },
+    // Dev and test have no real HR address; this one can never receive mail.
+    hrContact: cfg.HR_CONTACT_EMAIL ?? 'hr@shapla.invalid',
+    appEnv: cfg.APP_ENV,
+  });
   assistant.register(runtime);
   identity.register(runtime, audit);
   const idempotent = createIdempotency(db, clock);

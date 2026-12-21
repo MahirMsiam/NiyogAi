@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { createAssistant } from '@/modules/assistant';
+import { createAssistantCore } from '@/modules/assistant';
 import type { SessionUser } from '@/modules/identity';
 import type { AuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
@@ -126,7 +126,7 @@ export async function seedKnowledge(deps: { db: Db; clock: Clock; audit: AuditWr
     mfaEnrolled: true,
     mfaVerified: true,
   } satisfies SessionUser;
-  const { knowledge } = createAssistant({ ...deps, minScore: 0.3 });
+  const { knowledge } = createAssistantCore({ ...deps, minScore: 0.3 });
   for (const m of KNOWLEDGE_MARKERS) {
     const text = TEXT[m.key]![m.lang];
     const made = await knowledge.create(admin, {

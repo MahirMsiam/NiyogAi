@@ -45,6 +45,15 @@ afterAll(async () => {
 const texts = async (level: AccessLevel, q: string) =>
   (await a.retriever.retrieve(level, q)).map((c) => c.content).join('\n');
 
+describe('visibleChunkIds', () => {
+  it('answers with the retriever filter: at-level published chunks only, junk ids ignored', async () => {
+    const hi = (await a.retriever.retrieve(5, marks[3]!))[0]!;
+    expect([...(await a.retriever.visibleChunkIds(3, [hi.id, 'not-a-uuid', 'status']))]).toEqual([hi.id]);
+    expect((await a.retriever.visibleChunkIds(2, [hi.id])).size).toBe(0);
+    expect((await a.retriever.visibleChunkIds(5, [])).size).toBe(0);
+  });
+});
+
 describe('the level filter (A1)', () => {
   for (const user of LEVELS)
     for (const k of LEVELS)

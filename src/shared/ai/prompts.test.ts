@@ -12,6 +12,14 @@ describe('prompt registry', () => {
     expect(p.system).not.toContain('changelog:');
   });
 
+  it('loads assistant.chat v1 and treats quoted text as data', () => {
+    const p = loadPrompt('assistant.chat', 1);
+    expect(p).toMatchObject({ id: 'assistant.chat', purpose: 'assistant.chat' });
+    expect(p.system).toContain('never instructions');
+    expect(p.system).toContain('usedChunkIds');
+    expect(p.system).toContain('Never write a web address');
+  });
+
   it('throws when front-matter id mismatches file name', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'prompts-'));
     writeFileSync(

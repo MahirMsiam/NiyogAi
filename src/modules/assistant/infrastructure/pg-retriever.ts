@@ -5,6 +5,13 @@ import { parseLevel } from '../domain/knowledge';
 import type { RetrievedChunk, Retriever } from '../application/retriever';
 
 const TOP = 3;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The one definition of "visible at this level": retrieval and the history replay check both use it, so they cannot drift. */
+const visibleAt = (level: AccessLevel) => sql`d.status = 'published'
+             AND c.document_version = d.version
+             AND c.min_access_level <= ${level}
+             AND d.min_access_level <= ${level}`;
 
 /**
  * Lexical retrieval: `simple` full text (websearch syntax, so operators in the user's text are inert) plus trigram
@@ -33,10 +40,7 @@ export function createPgRetriever(deps: { db: Db; minScore: number }): Retriever
                    + word_similarity(${q}, c.content) AS score
             FROM assistant.chunks c
             JOIN assistant.knowledge_documents d ON d.id = c.document_id
-           WHERE d.status = 'published'
-             AND c.document_version = d.version
-             AND c.min_access_level <= ${level}
-             AND d.min_access_level <= ${level}
+           WHERE ${visibleAt(level)}
         ) ranked
         WHERE score >= ${deps.minScore}
         ORDER BY score DESC, id
@@ -49,6 +53,19 @@ export function createPgRetriever(deps: { db: Db; minScore: number }): Retriever
         lang: r.lang,
         score: Number(r.score),
       })) satisfies RetrievedChunk[];
+    },
+    async visibleChunkIds(level: AccessLevel, ids: string[]) {
+      if (parseLevel(level) === null) throw new RangeError('level must be an integer from 0 to 5');
+      const wanted = [...new Set(ids.filter((i) => UUID.test(i)))];
+      if (wanted.length === 0) return new Set<string>();
+      const rows = await deps.db.execute<{ id: string }>(sql`
+        SELECT c.id FROM assistant.chunks c
+          JOIN assistant.knowledge_documents d ON d.id = c.document_id
+         WHERE ${visibleAt(level)} AND c.id IN (${sql.join(
+           wanted.map((i) => sql`${i}::uuid`),
+           sql`, `,
+         )})`);
+      return new Set(rows.rows.map((r) => r.id));
     },
   };
 }
