@@ -58,9 +58,23 @@ const schema = z
     SENTRY_DSN: optionalString,
     /** Reverse proxies in front of the app: the client IP is that many entries from the end of x-forwarded-for. */
     TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).optional(),
+    /** Daily assistant and practice caps (Asia/Dhaka day); 0 refuses everything for that slot. */
+    ASSISTANT_CHAT_USER_DAILY: z.coerce.number().int().min(0).default(20),
+    ASSISTANT_CHAT_PUBLIC_IP_DAILY: z.coerce.number().int().min(0).default(10),
+    ASSISTANT_CHAT_PUBLIC_DAILY: z.coerce.number().int().min(0).default(30),
+    ASSISTANT_CHAT_GLOBAL_DAILY: z.coerce.number().int().min(0).default(120),
+    PRACTICE_USER_DAILY: z.coerce.number().int().min(0).default(2),
+    PRACTICE_GLOBAL_DAILY: z.coerce.number().int().min(0).default(8),
+    /** Where the assistant sends people it cannot answer; dev and test fall back to a fake address. */
+    HR_CONTACT_EMAIL: z
+      .email()
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     MAINTENANCE: bool,
     MAINTENANCE_NOTICE: optionalString,
     AUDIT_ANCHOR_EMAIL: z.email(),
+    /** Lowest rank (full-text plus word similarity) at which a knowledge chunk counts as an answer source. */
+    ASSISTANT_MIN_SCORE: z.coerce.number().min(0).max(2).default(0.3),
     LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
   })
   .refine((c) => !c.AI_FAKE || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
@@ -83,6 +97,10 @@ const schema = z
   .refine((c) => c.TRUSTED_PROXY_HOPS !== undefined || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
     path: ['TRUSTED_PROXY_HOPS'],
     message: 'is required outside dev and test: the sign-in rate limit keys on the client IP',
+  })
+  .refine((c) => c.HR_CONTACT_EMAIL !== undefined || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {
+    path: ['HR_CONTACT_EMAIL'],
+    message: 'is required outside dev and test: the assistant shows it when it cannot answer',
   })
   // The repo's sample passwords must never reach a deployed database.
   .refine(

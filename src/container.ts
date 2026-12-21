@@ -40,6 +40,7 @@ import {
 import { createPauses, type Pauses } from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
 import { createFakeVerifier, createOnboarding, type Onboarding } from '@/modules/onboarding';
+import { createAssistant, type Assistant } from '@/modules/assistant';
 import { composeFeedback } from './container-feedback';
 import { createIdempotency } from '@/shared/http/idempotency';
 import { createFileStore } from '@/shared/storage';
@@ -65,6 +66,7 @@ export type Container = {
   pauses: Pauses;
   scheduling: Scheduling;
   onboarding: Onboarding;
+  assistant: Assistant;
   auditSampling: AuditSampling;
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
@@ -240,6 +242,8 @@ function build(): Container {
           },
   });
   onboarding.register(runtime);
+  const assistant = createAssistant({ db, clock, audit, minScore: cfg.ASSISTANT_MIN_SCORE });
+  assistant.register(runtime);
   identity.register(runtime, audit);
   const idempotent = createIdempotency(db, clock);
   return {
@@ -267,6 +271,7 @@ function build(): Container {
     pauses,
     scheduling,
     onboarding,
+    assistant,
     auditSampling,
     staffQueue: staff,
     reviewRequests,
