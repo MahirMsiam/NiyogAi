@@ -248,6 +248,8 @@ function build(): Container {
     audit,
     minScore: cfg.ASSISTANT_MIN_SCORE,
     llm,
+    stt,
+    practiceLimits: { userDaily: cfg.PRACTICE_USER_DAILY, globalDaily: cfg.PRACTICE_GLOBAL_DAILY },
     pipeline,
     limits: {
       user: cfg.ASSISTANT_CHAT_USER_DAILY,

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { createAssistant } from '@/modules/assistant';
-import type { LlmPort } from '@/shared/ai';
+import type { LlmPort, SttPort } from '@/shared/ai';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import { fixedClock } from '@/shared/kernel';
 import { sessionUser, U } from './onboarding';
@@ -32,6 +32,13 @@ export function buildAssistant(
           throw new Error('No model in this test');
         },
       } as LlmPort),
+    // The chat tests never reach practice.
+    stt: {
+      transcribe: async () => {
+        throw new Error('No speech-to-text in this test');
+      },
+    } as unknown as SttPort,
+    practiceLimits: { userDaily: 2, globalDaily: 200 },
     pipeline: over.pipeline ?? { getApplicationsForUser: async () => [] },
     limits: over.limits ?? { user: 20, ip: 10, pub: 30, global: 120 },
     hrContact: over.hrContact ?? 'hr@shapla.invalid',

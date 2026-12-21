@@ -28,9 +28,10 @@ export default async function OnboardingPage({ params }: PageProps<'/[locale]/me
   const user = await currentUser();
   if (!user) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/me/onboarding`)}`);
   if (isStaff(user.role)) redirect(`/${locale}/staff/documents`);
-  const [t, c, mine, checkIns] = await Promise.all([
+  const [t, c, tp, mine, checkIns] = await Promise.all([
     getTranslations('documents'),
     getTranslations('checkins'),
+    getTranslations('practice'),
     getContainer().onboarding.documents.listMine(user),
     getContainer().onboarding.checkIns.listMine(user),
   ]);
@@ -53,6 +54,11 @@ export default async function OnboardingPage({ params }: PageProps<'/[locale]/me
       <h1 className="text-h1 font-bold">{t('title')}</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">{t('intro')}</p>
       <p className="mt-2 max-w-prose text-body-sm text-muted-foreground">{t('privacy')}</p>
+      <div className="mt-3">
+        <ButtonLink variant="secondary" href={`/${locale}/practice`}>
+          {tp('link')}
+        </ButtonLink>
+      </div>
       <h2 className="mb-3 mt-8 text-h2 font-semibold">{t('checklist')}</h2>
       <ul className="grid gap-4">
         {slots.map(({ type, slot }) => {

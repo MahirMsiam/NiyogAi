@@ -124,6 +124,7 @@ Failing-first tests that try to break each guarantee:
 ## Residual risks
 
 A signed-in user who resends an old Idempotency-Key within 24 hours gets the stored answer back even after a level drop or an unpublish; the user already saw that answer, the UI sends fresh keys, and the purge deletes replay bodies after 24 hours. The URL stripper handles a scheme, `www` and a fixed list of TLDs, not every TLD; the prompt forbids links, and answers are plain text that is never rendered as a link.
+- The practice bank is loaded only by `pnpm seed` (dev, test, demo), so staging and production need it loaded before practice is offered.
 
 ## Left to the builder
 

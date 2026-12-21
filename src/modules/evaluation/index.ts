@@ -72,7 +72,7 @@ export {
   type StageView,
 } from './assessment/application/attempts';
 export { STAGE_MINUTES, type Stage } from './assessment/domain/timer';
-export { MAX_AUDIO_BYTES } from './assessment/application/audio';
+export { MAX_AUDIO_BYTES, sniffAudio } from './assessment/application/audio';
 export type { AssessmentReviewReason } from './assessment/infrastructure/schema';
 export type { FeedbackReport } from './feedback/domain/template-report';
 export type { FeedbackStage } from './feedback/infrastructure/schema';

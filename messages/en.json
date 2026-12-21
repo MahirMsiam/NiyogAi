@@ -999,6 +999,41 @@
     "answeredNote": "Thank you. Your answers are saved.",
     "missedNote": "This check-in was not answered in time and has closed. Nothing is reported about this."
   },
+  "practice": {
+    "title": "Practice interview",
+    "intro": "Try a short mock interview. Pick a role, then answer three questions by speaking. You get feedback straight away. It has no effect on any application.",
+    "notice": "Do not say your name, phone number, address or any other personal details. This is a practice tool for sample data only.",
+    "kept": "Your recordings are not stored. Your spoken answers are deleted as soon as your feedback is ready.",
+    "pick": "Choose a role to practise for",
+    "family": {
+      "medical-information-officer": "Medical Information Officer",
+      "field-counsellor": "Field Counsellor",
+      "production-officer": "Production Officer"
+    },
+    "start": "Start practising",
+    "needsPermission": "You will answer by speaking, so we need your microphone. Your recording is not stored.",
+    "overCap": "You have used today's practice sessions, or practice is full for today. Please try again tomorrow.",
+    "startError": "We could not start the practice. Please try again.",
+    "question": "Question {n, number} of {total, number}",
+    "retry": "We could not hear enough in that recording. Please record this answer once more.",
+    "busy": "The speech service is busy right now. Please try again in a little while.",
+    "answerError": "We could not save that answer. Please try again.",
+    "unavailable": "We could not prepare your feedback this time. Please try again later. Nothing you said was kept.",
+    "feedbackTitle": "Your feedback",
+    "feedbackNote": "This feedback is about what you said, not how you speak.",
+    "strengths": "What worked well",
+    "improvements": "What to try next time",
+    "ratings": "Your ratings",
+    "rating": {
+      "relevance": "Answered the question",
+      "reasoning": "Gave reasons",
+      "example": "Gave an example"
+    },
+    "ratingValue": "{n, number} out of 4",
+    "again": "Practise again",
+    "link": "Practice interview",
+    "forbidden": "Practice is for candidates and employees."
+  },
   "assistant": {
     "title": "Ask the assistant",
     "intro": "Ask about hiring, joining and working at Shapla Pharma. The assistant reads company information and, if you are a candidate, your own application status. It cannot change anything.",

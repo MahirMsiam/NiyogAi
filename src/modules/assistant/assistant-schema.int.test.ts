@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 
 describe('assistant schema', () => {
-  it('has the five tables and the pg_trgm extension, created by the migrator', async () => {
+  it('has its tables and the pg_trgm extension, created by the migrator', async () => {
     const tables = await app.query<{ t: string }>(
       `SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'assistant' ORDER BY 1`,
     );
@@ -34,6 +34,9 @@ describe('assistant schema', () => {
       'conversations',
       'knowledge_documents',
       'messages',
+      'practice_answers',
+      'practice_questions',
+      'practice_sessions',
       'usage_counters',
     ]);
     const ext = await app.query(`SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'`);
