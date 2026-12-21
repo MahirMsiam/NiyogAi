@@ -176,22 +176,39 @@ describe('a model failure is a friendly answer and stores nothing', () => {
     expect(await count('conversations')).toBe(0);
   });
 
-  it('a failed model call or a no-match question gives the cap slot back', async () => {
+  describe('cap slots', () => {
     const counter = async () =>
       Number(
         (
           await t.db.execute(
-            sql`SELECT coalesce(sum(n),0)::int AS n FROM assistant.usage_counters WHERE kind = 'chat'`,
+            sql`SELECT coalesce(sum(n),0)::int AS n FROM assistant.usage_counters WHERE kind = 'chat' AND scope = 'user'`,
           )
         ).rows[0]!.n,
       );
-    const down = chatHarness(t, {
-      llm: { complete: async () => err(new DomainError('conflict', 'down', { kind: 'timeout' })) },
+    it('are given back when no provider was called (quota deferred, or nothing retrieved)', async () => {
+      const deferred = chatHarness(t, {
+        llm: {
+          complete: async () => err(new DomainError('quota_deferred', 'used up', { retryAt: new Date() })),
+        },
+      });
+      await deferred.ask(CAND, APPLY);
+      expect(await counter()).toBe(0);
+      await chatHarness(t).ask(CAND, NOBODY);
+      expect(await counter()).toBe(0);
     });
-    await down.ask(CAND, APPLY);
-    expect(await counter()).toBe(0);
-    await chatHarness(t).ask(null, NOBODY);
-    expect(await counter()).toBe(0);
+    it('stay charged when the call reached a provider and failed, or the citations were bad', async () => {
+      const timeout = chatHarness(t, {
+        llm: { complete: async () => err(new DomainError('conflict', 'timeout', { kind: 'timeout' })) },
+      });
+      await timeout.ask(CAND, APPLY);
+      expect(await counter()).toBe(1);
+      await chatHarness(t, { script: () => 'not json at all' }).ask(CAND, APPLY);
+      expect(await counter()).toBe(2);
+      await chatHarness(t, {
+        script: () => JSON.stringify({ answer: 'A', usedChunkIds: ['made-up'] }),
+      }).ask(CAND, APPLY);
+      expect(await counter()).toBe(3);
+    });
   });
 
   it('an invalid reply through the real gateway ends the same way', async () => {

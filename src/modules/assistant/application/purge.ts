@@ -19,7 +19,8 @@ export const CHAT_RETENTION_DAYS = 30;
 export const PRACTICE_RETENTION_DAYS = 30;
 
 /**
- * Deletes what the assistant and practice only need for a short while (design A6). * Chat turns and conversations go after 30 days (04 section 5), practice sessions too.
+ * Deletes what the assistant and practice only need for a short while (design A6).
+ * Chat turns and conversations go after 30 days (04 section 5), practice sessions too.
  */
 export function createPurge(deps: { db: Db; clock: Clock }) {
   async function purgeAll(tx: Tx): Promise<void> {

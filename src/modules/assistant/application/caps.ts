@@ -32,12 +32,6 @@ type Slot = { scope: 'user' | 'ip' | 'public' | 'global'; key: string; cap: numb
 
 class Refused extends Error {}
 
-/**
- * Daily caps for the assistant and practice (design D7). Every slot is one conditional upsert, so
- * concurrent callers cannot pass a cap; the slots are taken in one transaction in a fixed order and a
- * refusal rolls all of them back. The transaction commits before `take` returns, so callers run the
- * slow model call afterwards with no lock held.
- */
 function slotsFor(who: CapWho, caps: CapLimits): Slot[] {
   const slots: Slot[] = [];
   if (who.userId !== undefined && caps.user !== undefined)
@@ -49,6 +43,12 @@ function slotsFor(who: CapWho, caps: CapLimits): Slot[] {
   return slots;
 }
 
+/**
+ * Daily caps for the assistant and practice (design D7). Every slot is one conditional upsert, so
+ * concurrent callers cannot pass a cap; the slots are taken in one transaction in a fixed order and a
+ * refusal rolls all of them back. The transaction commits before `take` returns, so callers run the
+ * slow model call afterwards with no lock held.
+ */
 export function createCaps(db: Db) {
   return {
     /** Gives back the slots a `take` charged, when no model answer was produced. Never goes below 0. */

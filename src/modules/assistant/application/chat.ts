@@ -3,6 +3,7 @@ import type { SessionUser } from '@/modules/identity';
 import type { Pipeline } from '@/modules/pipeline';
 import { assistantChatReplySchema, loadPrompt, type LlmPort } from '@/shared/ai';
 import { DomainError, err, newId, ok, type Clock, type Locale, type Result } from '@/shared/kernel';
+import { logger } from '@/shared/observability/logger';
 import { getCorrelationId } from '@/shared/observability/request-context';
 import bn from '../../../../messages/bn.json';
 import en from '../../../../messages/en.json';
@@ -79,11 +80,15 @@ export function createChat(deps: ChatDeps) {
       const capWho: CapWho = who.userId
         ? { kind: 'chat', userId: who.userId }
         : { kind: 'chat', ip: ip!, pub: true };
-      const admitted = await deps.caps.take(capWho, deps.limits, deps.clock.now());
+      const takenAt = deps.clock.now();
+      const admitted = await deps.caps.take(capWho, deps.limits, takenAt);
       if (!admitted) return fixed(locale, 'overCap');
-      // The cap guards the model budget, so a turn that never produced a model answer gives its slot back.
+      // The cap guards the model budget, so a turn that never reached the model gives its slot back (same
+      // instant as `take`, so the same Dhaka day). A call that reached it, even a failed one, stays charged.
       const refund = async (reply: Result<ChatReply>) => {
-        await deps.caps.release(capWho, deps.limits, deps.clock.now()).catch(() => undefined);
+        await deps.caps
+          .release(capWho, deps.limits, takenAt)
+          .catch((e: unknown) => logger.warn({ errorType: (e as Error)?.name }, 'cap release failed'));
         return reply;
       };
 
@@ -105,7 +110,12 @@ export function createChat(deps: ChatDeps) {
         maxTokens: MAX_OUTPUT_TOKENS,
         correlationId: getCorrelationId(),
       });
-      if (!res.ok) return refund(fixed(locale, 'tryLater')); // quota_deferred, timeout, invalid_output, exhausted: nothing stored
+      if (!res.ok) {
+        // quota_deferred means no provider was called; timeout, invalid_output and exhausted may have cost tokens.
+        const fresh = res.error.code === 'quota_deferred';
+        const reply = fixed(locale, 'tryLater'); // nothing is stored
+        return fresh ? refund(reply) : reply;
+      }
 
       const allowed = new Set([...chunks.map((c) => c.id), ...(hasStatus ? ['status'] : [])]);
       const used = validCitations(res.value.value.usedChunkIds, allowed);
