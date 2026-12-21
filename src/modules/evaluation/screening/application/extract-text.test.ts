@@ -11,7 +11,8 @@ describe('serial', () => {
           log.push(`start ${name}`);
           setTimeout(() => {
             log.push(`end ${name}`);
-            fail ? reject(new Error(name)) : resolve(name);
+            if (fail) reject(new Error(name));
+            else resolve(name);
           }, ms);
         });
     const [a, b, c] = [serial(task('a', 20, true)), serial(task('b', 1)), serial(task('c', 1))];
