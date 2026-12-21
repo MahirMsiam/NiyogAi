@@ -9,7 +9,7 @@ import en from '../../../../messages/en.json';
 import { stripUrls, validCitations } from '../domain/answer';
 import { MAX_MESSAGE_CHARS, MAX_OUTPUT_TOKENS, buildChatInput, type ChatTurn } from '../domain/chat-input';
 import type { ConversationRepo } from '../infrastructure/conversation-repo';
-import type { CapLimits, Caps } from './caps';
+import type { CapLimits, CapWho, Caps } from './caps';
 import { resolveMode } from './mode';
 import type { Retriever } from './retriever';
 import { statusLines, statusSourceTitle } from './status-block';
@@ -76,12 +76,16 @@ export function createChat(deps: ChatDeps) {
         if (!dev) return err(new DomainError('forbidden', 'The request has no usable client address'));
         ip = 'unknown';
       }
-      const admitted = await deps.caps.take(
-        who.userId ? { kind: 'chat', userId: who.userId } : { kind: 'chat', ip: ip!, pub: true },
-        deps.limits,
-        deps.clock.now(),
-      );
+      const capWho: CapWho = who.userId
+        ? { kind: 'chat', userId: who.userId }
+        : { kind: 'chat', ip: ip!, pub: true };
+      const admitted = await deps.caps.take(capWho, deps.limits, deps.clock.now());
       if (!admitted) return fixed(locale, 'overCap');
+      // The cap guards the model budget, so a turn that never produced a model answer gives its slot back.
+      const refund = async (reply: Result<ChatReply>) => {
+        await deps.caps.release(capWho, deps.limits, deps.clock.now()).catch(() => undefined);
+        return reply;
+      };
 
       // Built by code from the session's own applications, before and independent of the message text (A5).
       const apps = who.mode === 'candidate' ? await deps.pipeline.getApplicationsForUser(who.userId!) : [];
@@ -89,7 +93,7 @@ export function createChat(deps: ChatDeps) {
       const hasStatus = status.length > 0;
 
       const chunks = await deps.retriever.retrieve(who.level, req.message, 3);
-      if (chunks.length === 0 && !hasStatus) return fixed(locale, 'noAnswer');
+      if (chunks.length === 0 && !hasStatus) return refund(fixed(locale, 'noAnswer'));
 
       const history = convo ? await replayable(who.level, who.userId!, convo, hasStatus) : [];
       const prompt = loadPrompt('assistant.chat', 1);
@@ -101,7 +105,7 @@ export function createChat(deps: ChatDeps) {
         maxTokens: MAX_OUTPUT_TOKENS,
         correlationId: getCorrelationId(),
       });
-      if (!res.ok) return fixed(locale, 'tryLater'); // quota_deferred, timeout, invalid_output, exhausted: nothing stored
+      if (!res.ok) return refund(fixed(locale, 'tryLater')); // quota_deferred, timeout, invalid_output, exhausted: nothing stored
 
       const allowed = new Set([...chunks.map((c) => c.id), ...(hasStatus ? ['status'] : [])]);
       const used = validCitations(res.value.value.usedChunkIds, allowed);

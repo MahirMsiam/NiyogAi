@@ -22,7 +22,7 @@ beforeAll(async () => {
 afterAll(() => t?.stop());
 
 describe('assistant.purge', () => {
-  it('removes old counters and old assistant or practice replays, and keeps the rest', async () => {
+  it('removes old counters and replays of every route older than a day, and keeps the rest', async () => {
     const user = newId();
     await t.db.insert(usageCounters).values([
       { scope: 'user', key: 'old', day: '2026-12-13', kind: 'chat', n: 3 },
@@ -42,6 +42,7 @@ describe('assistant.purge', () => {
         row('POST /api/v1/practice/sessions old', 25),
         row('POST /api/v1/assistant/messages fresh', 23),
         row('POST /api/v1/staff/jobs old', 25),
+        row('POST /api/v1/staff/jobs fresh', 23),
       ]);
     await createPurge({ db: t.db, clock: { now: () => NOW } }).purgeExpired();
     const counters = await t.db.select().from(usageCounters);
@@ -49,7 +50,7 @@ describe('assistant.purge', () => {
     const kept = await t.db.select().from(idempotencyKeys).where(eq(idempotencyKeys.userId, user));
     expect(kept.map((k) => k.key).sort()).toEqual([
       'POST /api/v1/assistant/messages fresh',
-      'POST /api/v1/staff/jobs old',
+      'POST /api/v1/staff/jobs fresh',
     ]);
   });
 

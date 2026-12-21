@@ -176,6 +176,24 @@ describe('a model failure is a friendly answer and stores nothing', () => {
     expect(await count('conversations')).toBe(0);
   });
 
+  it('a failed model call or a no-match question gives the cap slot back', async () => {
+    const counter = async () =>
+      Number(
+        (
+          await t.db.execute(
+            sql`SELECT coalesce(sum(n),0)::int AS n FROM assistant.usage_counters WHERE kind = 'chat'`,
+          )
+        ).rows[0]!.n,
+      );
+    const down = chatHarness(t, {
+      llm: { complete: async () => err(new DomainError('conflict', 'down', { kind: 'timeout' })) },
+    });
+    await down.ask(CAND, APPLY);
+    expect(await counter()).toBe(0);
+    await chatHarness(t).ask(null, NOBODY);
+    expect(await counter()).toBe(0);
+  });
+
   it('an invalid reply through the real gateway ends the same way', async () => {
     const h = chatHarness(t, { script: () => 'not json at all' });
     const r = await h.ask(null, 'How to apply: choose an open job on the careers page');
