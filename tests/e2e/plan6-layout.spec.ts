@@ -50,7 +50,7 @@ test('Plan 6 pages fit a phone and pass axe in both locales', async ({ page, bro
   expect(
     (await page.request.post('/api/auth/sign-in/email-otp', { headers, data: { email, otp } })).status(),
   ).toBe(200);
-  await sql(`DELETE FROM assistant.usage_counters`);
+  await sql(`DELETE FROM assistant.usage_counters WHERE kind = 'chat'`);
   await checked(page, '/practice');
   await checked(page, '/jobs');
   await page.goto('/en/jobs');
