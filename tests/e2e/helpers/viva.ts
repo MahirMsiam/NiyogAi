@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
 import { Secret, TOTP } from 'otpauth';
 import { Client } from 'pg';
 import { eventually } from '../../helpers/eventually';
@@ -6,7 +6,7 @@ import { FORM } from '../../helpers/cv';
 import { CV_LINES, pdf } from '../../helpers/cv-fixtures';
 import { env, insertPublishedJob } from './fixtures';
 import { jobConfig } from './job-config';
-import { latestEmail, otpFrom, SIGN_IN_CODE } from './mailpit';
+import { afterLastCode, latestEmail, otpFrom, SIGN_IN_CODE } from './mailpit';
 
 export const SECRETS = '.seed-secrets.json';
 export const CHAIR = 'panel1@shapla.test';
@@ -57,12 +57,18 @@ export async function withLock<T>(key: string, fn: () => Promise<T>): Promise<T>
   }
 }
 
+/** A `test` that runs one at a time across workers and projects: for specs that change the one seeded employee. */
+export const oneAtATime = (key: string) =>
+  test.extend<{ turn: void }>({
+    turn: [({}, run) => withLock(key, () => run()), { auto: true, timeout: 300_000 }],
+  });
+
 /** The seeded employee signs in by email code (one inbox, so concurrent specs take turns). */
 export async function employeeSignIn(page: Page, baseURL: string, email: string): Promise<void> {
   await withLock(`staff-sign-in:${email}`, async () => {
     await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [email]);
     const headers = { origin: baseURL };
-    const since = new Date(Date.now() - 1000);
+    const since = await afterLastCode(email);
     await page.request.post('/api/auth/email-otp/send-verification-otp', {
       headers,
       data: { email, type: 'sign-in' },
@@ -78,7 +84,7 @@ async function signInLocked(browser: Browser, baseURL: string, email: string, se
   // Sign-in codes are capped at 5 per email per hour (a real control); repeated runs would hit it.
   await sql(`DELETE FROM identity.otp_sends WHERE email = $1`, [email]);
   const page = await (await browser.newContext({ baseURL })).newPage();
-  const since = new Date(Date.now() - 1000);
+  const since = await afterLastCode(email);
   await page.goto('/en/staff/sign-in');
   await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
