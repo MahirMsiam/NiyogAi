@@ -1,6 +1,6 @@
 # Plan 7 — Analytics and Fairness Monitor: Implementation Plan
 
-**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D11 in the design doc.** This plan builds the defaults. D1 has none: Task A2 needs an explicit A or B before it starts. The steps show A, and B is one marked step in A2.
+**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D12 in the design doc.** This plan builds the defaults. D1 has none: Task A2 needs an explicit A or B before it starts. The steps show A, and B is one marked step in A2.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development (recommended) or superpowers:executing-plans. Steps use checkbox syntax. Read `node_modules/next/dist/docs/` before any page or route code (see `AGENTS.md`).
 
@@ -14,16 +14,16 @@
 
 | PR | Tasks | Migration | Delivers |
 |---|---|---|---|
-| 1. Fairness core and pause | A1 → A2 → A3 → A4 | `0031_fairness_analytics` | TRU-03 (calculation), TRU-05, DEC-07 trigger |
+| 1. Fairness core and pause | A1 → A2 → A3 → A4 → A5 | `0031_fairness_analytics` | TRU-03 (calculation), TRU-05, DEC-07 trigger, `consent.v2` (D12) |
 | 2. Dashboard | B1, then B2–B4 in parallel, then B5 and B6 in parallel, then B7 | none | ANL-01..03, DEC-06, DEC-07 (display), TRU-03 (screen, mapping editor) |
 
 PR 2 starts from merged PR 1. A2 needs nothing from A1, so those two can also run in parallel. B1 goes first because B2's test compares numbers on seed data. B2–B4 touch different files, except `src/container.ts` and `src/modules/trust/index.ts`: keep both lines when merging. Only B5 and B6 touch `messages/*.json`; use separate key groups (`staff.dashboard`, `staff.overrides`, `staff.groups`).
 
 ## Global constraints
 
-- Module rules: `domain/` imports only `shared/kernel`; modules import each other only through `index.ts`; `pipeline` never imports `trust`. `trust` reads other schemas **only through the three views**. `pnpm depcruise` stays clean.
+- Module rules: `domain/` imports only `shared/kernel`; modules import each other only through `index.ts`; `pipeline` never imports `trust`. `trust` reads other schemas **only through the four views**. `pnpm depcruise` stays clean.
 - Every service function starts with `requireStaff`, then `requireRole`, before any query.
-- Nothing outside `src/modules/trust` reads `trust.application_groups`. No group name, count or rate in the audit log, a pause metric or a log line.
+- Nothing outside `src/modules/trust` reads `trust.application_groups` or `trust.unmapped_universities`. No group name, count or rate in the audit log, a pause metric or a log line.
 - Semgrep: only the tagged `sql` template with bound values; no `sql.raw`; no `dangerouslySetInnerHTML`; no `process.env` outside `src/shared/config`.
 - Every UI string in both `messages/bn.json` and `messages/en.json`. Bangla is not HR-reviewed; say so in the PR.
 - Conventional Commits by the configured git user, **with no AI attribution**.
@@ -37,7 +37,7 @@ PR 2 starts from merged PR 1. A2 needs nothing from A1, so those two can also ru
 4. **0.8 in floating point:** 12/25 ÷ 15/25 is 0.7999…, which must not warn (A2).
 5. **A purged candidate counted as "not stated"** (A1).
 6. **Group names in the pause metric** (A3).
-7. **A fairness lift resetting agreement history** (A3).
+7. **One cause hiding the other:** a fairness lift that resets agreement history, or a fairness pause that stops an agreement pause from starting (A3).
 8. **Seeds that insert decisions without matching statuses, or the reverse** (B1).
 
 ---
@@ -46,16 +46,18 @@ PR 2 starts from merged PR 1. A2 needs nothing from A1, so those two can also ru
 
 ### Task A1: Migration 0031, mapping tables and views (TRU-03, F1)
 
-**Files:** create `drizzle/0031_fairness_analytics.sql`; modify `drizzle/meta/_journal.json`, `src/modules/trust/infrastructure/schema.ts`, `src/shared/db/upgrade.int.test.ts`; create `src/modules/trust/fairness-schema.int.test.ts`.
+**Files:** create `drizzle/0031_fairness_analytics.sql`; modify `drizzle/meta/_journal.json`, `src/modules/trust/infrastructure/schema.ts`, `src/shared/db/upgrade.int.test.ts`, `seed/candidates.ts` (export `NU_COLLEGES`, line 46); create `src/modules/trust/fairness-schema.int.test.ts`.
 
 - [ ] **Tests first** (`fairness-schema.int.test.ts`, connected as `niyog_app`):
   - 64 districts, exactly the names in `DISTRICTS`, over 8 divisions with 6 Barishal, 11 Chattogram, 13 Dhaka, 10 Khulna, 4 Mymensingh, 8 Rajshahi, 8 Rangpur and 4 Sylhet.
   - Every spelling in `seed/data/bd-universities.json` and the four `NU_COLLEGES` in `seed/candidates.ts` map to a type.
   - `university_key`: case, extra spaces, `Govt.` against `Govt`, `-` against a space, and the two Unicode forms of `য়` give the same key. "Islamic University" and "International Islamic University Chittagong" keep different types.
   - `stage_outcomes`: borderline then human decline → `first_outcome = 'decline'`, `entered_at` = the borderline time. Decline then overturned → still `decline`. Only borderline → null.
-  - `application_groups`: null and `prefer_not` → `not_stated`; an unknown university → `unmapped`; an application with a null `candidate_id` has **no row**.
-  - `niyog_app` can select all three views, cannot delete from either mapping table and cannot insert a district.
-- [ ] Write the migration. Table DDL can come from `pnpm db:generate`; the function, views, seed rows and grants are written by hand. Journal entry: `idx` 31, tag `0031_fairness_analytics`, `when` **1798524402056** (must be greater than 1798438002056 or Drizzle skips it). If another migration has merged first, renumber and use a later `when`.
+  - `application_groups`: null and `prefer_not` → `not_stated`; an unknown university → `unmapped`; an application with a null `candidate_id`, or one under `consent.v1`, has **no row**.
+  - `unmapped_universities`: two spellings of one unknown name give one row; a mapped name, a name made only of punctuation and a name used only under `consent.v1` give none.
+  - `decline_pauses`: one active pause per cause is allowed for a job and stage; a second one of the same cause is refused.
+  - `niyog_app` can select all four views, cannot delete from either mapping table and cannot insert a district.
+- [ ] Write the whole migration **by hand**, as `0024_onboarding.sql` was. **Do not run `pnpm db:generate`:** the snapshots in `drizzle/meta` stop at 0021, so it would emit 0022–0030 again and edit the journal. Add the journal entry by hand too, in the shape of entry 30, with no snapshot file: `idx` 31, tag `0031_fairness_analytics`, `when` **1798524402056** (must be greater than 1798438002056 or Drizzle skips it). If another migration has merged first, renumber and use a later `when`.
 
 ```sql
 CREATE FUNCTION trust.university_key(name text) RETURNS text
@@ -99,7 +101,20 @@ SELECT a.id AS application_id,
 FROM pipeline.applications a
 JOIN pipeline.candidates c ON c.id = a.candidate_id
 LEFT JOIN trust.district_divisions dd ON dd.district = c.district
-LEFT JOIN trust.university_types ut ON ut.name_key = trust.university_key(c.university);--> statement-breakpoint
+LEFT JOIN trust.university_types ut ON ut.name_key = trust.university_key(c.university)
+-- consent.v1 does not tell the candidate about this comparison (D12).
+WHERE a.consent_version <> 'consent.v1';--> statement-breakpoint
+CREATE VIEW trust.unmapped_universities AS
+SELECT trust.university_key(c.university) AS name_key, min(btrim(c.university)) AS name
+FROM pipeline.applications a
+JOIN pipeline.candidates c ON c.id = a.candidate_id
+LEFT JOIN trust.university_types ut ON ut.name_key = trust.university_key(c.university)
+WHERE ut.id IS NULL AND trust.university_key(c.university) <> '' AND a.consent_version <> 'consent.v1'
+GROUP BY 1;--> statement-breakpoint
+-- One active pause per cause, so that one cause cannot hide the other.
+DROP INDEX trust.decline_pauses_active_uq;--> statement-breakpoint
+CREATE UNIQUE INDEX decline_pauses_active_uq ON trust.decline_pauses (job_posting_id, stage, reason)
+  WHERE lifted_at IS NULL;--> statement-breakpoint
 REVOKE DELETE ON trust.district_divisions, trust.university_types FROM niyog_app;--> statement-breakpoint
 REVOKE INSERT ON trust.district_divisions FROM niyog_app;
 ```
@@ -120,7 +135,7 @@ REVOKE INSERT ON trust.district_divisions FROM niyog_app;
   - **public:** every other name in the file
 
   These types come from general knowledge. **Mark them NOT VERIFIED until HR checks them against the UGC list.**
-- [ ] Drizzle schema: both tables, and the views as `trust.view(name, {...}).existing()` so `drizzle-kit` does not manage them. Then run `pnpm db:generate` once and discard any new file it wants to create for them.
+- [ ] Drizzle schema, matching the SQL by hand: both tables, the views as `trust.view(name, {...}).existing()`, and `reason` added to `decline_pauses_active_uq` (`schema.ts:23`).
 - [ ] `upgrade.int.test.ts` expects 31 applied migrations at lines 185 and 203: make it 32, and check the other cases in that file.
 - [ ] **Accept when** the schema and upgrade tests pass. Commit `feat(trust): fairness mappings and analytics views`.
 
@@ -131,7 +146,6 @@ REVOKE INSERT ON trust.district_divisions FROM niyog_app;
 ```ts
 export const MIN_GROUP = 10;
 export const COHORT_STEP = 10;
-export const RATIO_LIMIT = 0.8;
 export const DIMENSIONS = {
   gender: ['female', 'male', 'other', 'not_stated'],
   division: ['Barishal', 'Chattogram', 'Dhaka', 'Khulna', 'Mymensingh', 'Rajshahi', 'Rangpur', 'Sylhet'],
@@ -150,9 +164,11 @@ export type GroupLine = {
 };
 export type Comparison = {
   lines: Record<Dimension, GroupLine[]>;
+  limit: number; // 0.8 by default
   breach: { dimension: Dimension; ratio: number } | null;
 };
-export function compare(counts: GroupCount[]): Comparison;
+/** limitPct: a multiple of 5, from FAIRNESS_RATIO_LIMIT_PCT. */
+export function compare(counts: GroupCount[], limitPct: number): Comparison;
 ```
 
 - [ ] **Tests first (UNIT-FAIR):**
@@ -160,19 +176,28 @@ export function compare(counts: GroupCount[]): Comparison;
   - A group of 9 with a 100% rate is never the reference and shows only `too_few`. A group with nobody gives the same line as a group of 9.
   - One group of 10 or more, or nobody passed → `no_ratio`, no breach.
   - Every group of the dimension is always listed, in the fixed order. `unmapped` adds a last line: `not_compared` with a size range from 10 up, otherwise `too_few`; it is never the reference and never a breach.
+  - With `limitPct` 90, 12/25 against 15/25 warns. The cases above use 80.
   - `breach` holds the lowest ratio over all dimensions. Tied top rates are both `highest`.
   - For every `n` from 10 to 99 and every `passed`: no displayed pair (`size`, `ratePct`) fits fewer than 5 real counts.
-- [ ] Implement. Compare in whole numbers: warn when `5 * p * bestN < 4 * bestP * n`. Shown ratio: `Math.floor((20 * p * bestN) / (n * bestP)) / 20`.
-- [ ] **Only if the owner chose D1 = B:** a breach also needs `(bestRate - rate) / sqrt(q * (1 - q) * (1/n + 1/bestN)) >= 3`, where `q` is the pooled rate. Warning lines do not change. Test: 7/10 against 9/10 warns without a breach; 60/200 against 120/200 is a breach. Update the text of TRU-05 and DEC-07 in the PRD in the same commit.
+- [ ] Implement. Compare in whole numbers: warn when `100 * p * bestN < limitPct * bestP * n`. Shown ratio: `Math.floor((20 * p * bestN) / (n * bestP)) / 20`.
+- [ ] **Only if the owner chose D1 = B:** warning lines do not change, but `breach` does. Look at **every pair** of compared groups in a dimension. A pair counts when the lower rate is below the limit against the higher one, by the same whole-number test, **and** `(high - low) / sqrt(q * (1 - q) * (1/nLow + 1/nHigh)) >= 3`, where `q` is the pooled rate. `breach` is the lowest ratio **among the pairs that count**, rounded down like the shown ratio. Update the text of TRU-05 and DEC-07 in the PRD in the same commit. Tests:
+  - 7/10 against 9/10 warns without a breach. 60/200 against 120/200 is a breach of 0.5.
+  - **A noisy group with the lowest ratio:** 90/100, 6/10 and 68/100. The 6/10 group has the lowest ratio (0.67) at only 2.7 standard errors, so the breach is 0.75, from 68/100.
+  - **A noisy reference:** 9/10, 320/400 and 232/400. The third group is a breach of 0.70 against the second, although it is only 2.0 standard errors below the first.
 - [ ] Commit `feat(trust): adverse-impact comparison`.
 
 ### Task A3: Counting, hourly check, pause (TRU-05, DEC-07, F1, F3–F5)
 
-**Files:** create `src/modules/trust/application/fairness.ts`, `src/modules/trust/fairness.int.test.ts`, `src/modules/trust/guarantees.test.ts`; modify `application/pauses.ts`, `index.ts`, `src/container.ts`, `src/modules/pipeline/audit-sampling.int.test.ts`.
+**Files:** create `src/modules/trust/application/fairness.ts`, `src/modules/trust/fairness.int.test.ts`, `src/modules/trust/guarantees.test.ts`; modify `application/pauses.ts`, `index.ts`, `src/container.ts`, `src/shared/config/config.ts` and its test, `.env.example`, `docs/03-architecture.md`, `src/modules/pipeline/audit-sampling.int.test.ts`.
 
 ```ts
 export type FairnessStage = 'screening' | 'assessment' | 'viva';
-export function createFairness(deps: { db: Db; pauses: Pauses }): {
+export function createFairness(deps: {
+  db: Db;
+  pauses: Pauses;
+  jobs: Pick<Jobs, 'getJobTitles'>;
+  limitPct: number;
+}): {
   /** hr_admin only. Whole job, one entry per stage. */
   forJob(user: SessionUser, jobPostingId: string): Promise<Result<Record<FairnessStage, Comparison>>>;
   /** One cron tick. Returns how many pauses it asked for. */
@@ -201,16 +226,27 @@ GROUP BY 1, 2
 
 - [ ] **Tests first (INT-FAIR, INT-PAUSE-01).** Build applications, candidates and decisions with a small factory; the seed is too random for this.
   - **Definition:** one case per row of the "Pass, and who is counted" table in the design.
-  - **F3:** with 40 decided, `forJob` output is identical after 9 more decisions and after one overturned decline; it can change at 50.
-  - The output contains no key holding an exact count, and an extra argument changes nothing. A malformed or unknown job id gives `not_found`.
+  - **F3.** Build 40 counted applications: 9 women, 10 of gender "other" with 5 passed, 21 men. The output must stay identical after (a) 9 more decisions, all women, which would show the group of 9 if the whole-tens cut were missing; and (b) overturning one decline in the group of exactly 10, which would show 60% instead of 50% if the latest decision were used. After one more decision (50 in all) the output **must differ** and show the women.
+  - The output contains no key holding an exact count, and an extra argument changes nothing.
+  - A malformed or unknown job id gives `not_found`. A known job with no applications gives `ok`, with every group `too_few`.
   - **Pause:** a breach at screening pauses screening only, writes one audit entry and leaves the chain intact. The metric has exactly the keys `dimension`, `ratio`, `limit`. The next would-be decline is held as `decline_paused` and an advance still advances.
   - A viva breach never pauses. A job and stage with no counted decision in the last 24 hours is skipped.
   - Running `check` twice, and twice at once, gives one active pause and one audit entry.
-  - **Lift:** the next check does nothing. HR then declining the cases held before the lift still does nothing. Twenty new applications that breach pause it again.
-  - **Separate causes:** with an agreement pause active and a fairness breach present, no second pause; after the agreement pause is lifted, the next check starts a fairness pause. Lifting a fairness pause leaves earlier disagreements counting towards agreement.
-- [ ] `pauses.ts`: add `lastLift(tx, jobPostingId, stage, reason)`, the latest non-null `lifted_at` for that cause. `evaluateAudit` returns early when `isActive`, then uses `lastLift(..., 'audit_agreement')`. Change the "Plan 5" comment at line 57 to say the hourly fairness check calls `trigger`. The existing pause tests must still pass.
-- [ ] `check`: list jobs and stages (`screening`, `assessment`) whose `outcome_at` is within 24 hours of `now`; skip active pauses; count and compare all of them; **then** call `pauses.trigger` for each breach.
-- [ ] `guarantees.test.ts`, same style as `src/modules/onboarding/guarantees.test.ts`: no file under `src/modules/trust` imports `@/shared/ai`, and `application_groups` appears nowhere in `src` outside `src/modules/trust`.
+  - **Lift**, with a clock the test moves forward at each step (`fixedClock` never moves, so nothing would ever be "after" a lift). Use 10 of 10 men and 1 of 10 women passing wherever a breach is needed; it breaches under D1 = A and B.
+    1. A breach pauses the job. Twenty more applications, 10 men and 10 women, are then held as `borderline`.
+    2. HR admin lifts the pause. The next check does nothing.
+    3. HR decides the 20 held cases: 10 of 10 men pass, 1 of 10 women. The next check **still does nothing**. Filtering on the final decision's time would pause here.
+    4. Twenty new applications arrive with the same split. The next check pauses again.
+  - **Separate causes**, with the same moving clock, reviewing samples through `auditSampling.review`:
+    1. With a fairness pause active, reviews reach 16 of 20 agreeing: an agreement pause starts too. After the fairness pause is lifted, `isActive` is still true and a would-be decline is still held.
+    2. With an agreement pause active, a fairness breach starts a fairness pause too.
+    3. Ten disagreeing reviews, then a fairness pause that starts and is lifted, then ten more disagreeing reviews: an agreement pause starts, because all 20 count.
+- [ ] Fix the lift test in `audit-sampling.int.test.ts` (from line 210), which passes today without testing anything: `eq(auditSamples.reviewedAt, null)` never matches, so `if (fresh)` skips the last review, and the clock never moves. Use `isNull`, assert that the row exists instead of the `if`, move the clock forward before the lift, and to the **next Dhaka day** before adding the new decision, then draw that day. On the same day the 5% draw can pick only decisions already sampled.
+- [ ] `pauses.ts`: move the "latest pause" query out of `evaluateAudit` into `latest(tx, jobPostingId, stage, reason)` and **filter it by cause**; both causes use it (no row: count everything; `liftedAt` null: already paused; a date: count only what came after). `isActive`, `gateBand`, `lift` and `list` stay as they are: any active cause holds declines. Change the "Plan 5" comment at line 57 to say the hourly fairness check calls `trigger`, and "one active pause per job and stage" at `docs/03-architecture.md:254` to include the cause.
+- [ ] `check`: list jobs and stages (`screening`, `assessment`) whose `outcome_at` is within 24 hours of `now`, **ordered by job and stage** so that two checks insert in the same order; skip those with an active fairness pause; count and compare all of them; **then** call `pauses.trigger` for each breach.
+- [ ] `forJob`: check the id and that `jobs.getJobTitles([id])` knows it before counting, as B2 does. In `container.ts`, create it after `jobs` and `pauses`.
+- [ ] `FAIRNESS_RATIO_LIMIT_PCT` in `src/shared/config/config.ts`, whole number, multiple of 5, 80 to 95, default 80; add it to `.env.example`. A test: 75 and 82 are refused.
+- [ ] `guarantees.test.ts`, same style as `src/modules/onboarding/guarantees.test.ts`: no file under `src/modules/trust` imports `@/shared/ai`, and neither `application_groups` nor `unmapped_universities` appears in `src` outside `src/modules/trust`.
 - [ ] Commit `feat(trust): fairness check pauses automatic declines`.
 
 ### Task A4: Say why a job is paused (DEC-07)
@@ -219,6 +255,19 @@ GROUP BY 1, 2
 
 - [ ] **Test first:** a unit test for `pauseWhy(t, pause)`: `adverse_impact` gives the dimension, ratio and limit; `audit_agreement` gives agreeing of samples and the 85% limit; an unexpected metric falls back to the cause label and does not throw.
 - [ ] Use it in the cause column of the pause history.
+- [ ] Commit `feat(staff): pause history says why`.
+
+### Task A5: Tell candidates (D12)
+
+This ships in the same PR as the check, so that no comparison runs before the text exists. **If the owner chose another D12 option,** remove the two `consent.v1` conditions in A1, their test cases and the security row, and for the hint-only option add the sentence as a hint beside the three fields instead of the steps below.
+
+**Files:** modify `src/modules/pipeline/application/form.ts`, `src/app/[locale]/(candidate)/apply/[slug]/ApplyForm.tsx`, `messages/{bn,en}.json`, `seed/index.ts`, `tests/helpers/cv.ts`, `src/modules/pipeline/pipeline.int.test.ts`, `docs/01-prd.md`.
+
+- [ ] **Test first:** an application stores `consent.v2` (`pipeline.int.test.ts:131` and `tests/helpers/cv.ts:59` change to it). `consent.v1` is still accepted, because a form opened before the release sends it; it is stored as `consent.v1` and stays out of the figures.
+- [ ] Add `'consent.v2'` to `CONSENT_VERSIONS` and `apply.consent.v2` to both message files: the v1 text plus the sentence in D12. **Keep the v1 text**, as the record of what earlier candidates agreed to. `ApplyForm.tsx:13` and `:213` use v2. The e2e label match (`tests/e2e/apply.spec.ts:53`) still fits, because the first sentence does not change.
+- [ ] `seed/index.ts:215` and `:227` use `consent.v2`. A database seeded before this shows no fairness figures until it is seeded again.
+- [ ] PRD APP-02: say that district and university are also used for fairness statistics.
+- [ ] Commit `feat(pipeline): consent.v2 covers the fairness comparison`.
 - [ ] **PR 1 done when** the full pre-push list passes, an independent reviewer has read `git diff origin/main` against the review focus, and the PR text states which D1 option was built and what it means in practice.
 
 ---
@@ -305,9 +354,10 @@ createGroups({ db, audit }): {
 - [ ] **Tests first (INT-MAP):**
   - A new university is added; a different spelling of a known one updates that row instead of adding another. An unknown district gives `not_found`. A name with quotes and `;` is stored as text. A name made only of punctuation is refused, because its key is empty.
   - One audit entry per real change: action `fairness.mapping_changed`, entity id = the district name or the row's uuid, data exactly `{ from, to }` (`from` is null for a new row). The typed university name is never in the entry. Setting the same value again writes nothing.
-  - `unmapped` lists distinct typed names over all jobs, alphabetical, at most 100, with no count and no job.
+  - `unmapped` comes from `trust.unmapped_universities`: one name per key over all jobs, alphabetical, at most 100, with no count and no job. A name leaves the list once it has a type.
+  - Two admins adding the same new university at once: one row and no error.
   - Route: `POST` through `vivaRoute({ input: groupInput, post: true, ... })`; no session → 401; recruiter → 403; an extra key → 400; the same `Idempotency-Key` replays.
-- [ ] Lock the row (`FOR UPDATE`) before reading `from`, and append the audit entry last.
+- [ ] University: `INSERT … ON CONFLICT (name_key) DO NOTHING RETURNING id`. A returned row is new (`from` is null). Otherwise read the existing row by `name_key` with `FOR UPDATE`, compare and update its type; `FOR UPDATE` alone cannot lock a row that does not exist yet. District: rows always exist, so `FOR UPDATE` is enough. Append the audit entry last.
 - [ ] Commit `feat(trust): HR admin edits fairness mappings`.
 
 ### Task B5: Dashboard page (ANL-01..03, DEC-07)
@@ -319,7 +369,7 @@ createGroups({ db, audit }): {
 - [ ] Fairness section, HR admin only: per stage and dimension, the chart and then the table. Fixed text next to it: a warning is a reason to look, not proof; figures update every 10 decisions; while a pause is on, declines wait, so rates look higher. After a lifted fairness pause (from `pauses.list`): the lift date, and that only later applications count towards a new pause.
 - [ ] Recruiters do not see that section; do not call `fairness.forJob` for them.
 - [ ] On the pause page, for HR admin: if the stage has a fairness warning now, say so above the lift form.
-- [ ] Empty states: no applications yet; no job at all. Check 360 px in bn and en.
+- [ ] Empty states: no job has an application (one message, no picker, because the picker lists only jobs with applications); a job opened by link with no applications (zero funnel, every group "too few"); an unknown job id in the link falls back to the first job. Check 360 px in bn and en.
 - [ ] Commit `feat(staff): hiring dashboard with fairness monitor`.
 
 ### Task B6: Override and mapping pages (DEC-06, TRU-03)
@@ -337,7 +387,7 @@ createGroups({ db, audit }): {
 - [ ] The hourly check also runs during e2e. With CI's 50 seeded candidates no group reaches 10, so nothing should pause; **with the default 500, all three seeded jobs pause** under D1 = A. If a local e2e run on 500 fails on a decline, look there first.
 - [ ] Update documents:
   - `01-prd.md` §11: rows DEC-07/TRU-05, DEC-01..06, TRU-01..04 and ANL-01..03, each with the tests actually run.
-  - `03-architecture.md`: remove `/staff/analytics/*`, add `/staff/fairness-groups`; in §F add the two tables and three views; in §B.4 drop trust as a consumer of `JobPublished`.
+  - `03-architecture.md`: remove `/staff/analytics/*`, add `/staff/fairness-groups`; in §F add the two tables and four views; in §B.4 drop trust as a consumer of `JobPublished`.
   - `05-security-threat-model.md`: add the design's matrix with real statuses; correct P2-07.
   - `06-test-strategy.md`: UNIT-FAIR, INT-FAIR, INT-MAP, INT-ANL, E2E-ANL. ADR-008: the pass definition, whole tens and rounding. ADR-011: the new cron.
 - [ ] Full pre-push list and `pnpm test:e2e`; independent reviewer; open PR 2.
@@ -363,6 +413,7 @@ Fill in during the build. Statuses are only PASS, FAIL, NOT VERIFIED or NOT APPL
 | Roles and second factor | `analytics-authz.test.ts`, `fairness-groups-route.test.ts` | B4, B5 | NOT VERIFIED |
 | Query time at 5,000 applications | INT-ANL-PERF | B2 | NOT VERIFIED |
 | Upgrade from an existing database | `upgrade.int.test.ts` | A1 | NOT VERIFIED |
+| D12 `consent.v2` stored, `consent.v1` not counted | INT-APP-01, INT-FAIR | A1, A5 | NOT VERIFIED |
 | University types correct | HR review | – | NOT VERIFIED |
 | Bangla wording; screen-reader pass | HR; a person | – | NOT VERIFIED |
 

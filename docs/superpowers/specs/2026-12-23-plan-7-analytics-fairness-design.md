@@ -1,10 +1,10 @@
 # Plan 7 — Analytics and fairness monitor: design
 
 **Status:** DRAFT for the architecture gate (2026-12-23). Nothing is built. Base: `main` at `5e11821` (Plans 1–6 merged). Branch `docs/plan-7-analytics`.
-**Spec it extends:** `docs/01-prd.md` ANL-01..03, TRU-03, TRU-05, DEC-06, DEC-07; `docs/02-design-system.md` (`FairnessChart`); `docs/03-architecture.md` §B.5, §C; ADR-008.
+**Spec it extends:** `docs/01-prd.md` ANL-01..03, TRU-03, TRU-05, DEC-06, DEC-07, APP-02; `docs/02-design-system.md` (`FairnessChart`); `docs/03-architecture.md` §B.5, §C; ADR-008.
 **Plan:** `docs/superpowers/plans/2026-12-23-plan-7-analytics-fairness.md`.
 
-**The owner decides D1–D11 below. D1–D4 matter most.** D1 is the one to read even if you read nothing else: the approved pause rule will pause almost every job, including perfectly fair ones.
+**The owner decides D1–D12 below. D1–D4 and D12 matter most.** D1 is the one to read even if you read nothing else: the approved pause rule will pause almost every job, including perfectly fair ones.
 
 ## Intent
 
@@ -30,7 +30,7 @@ HR needs to see how a job is going and whether the process treats groups differe
 | Need | Already there |
 |---|---|
 | Start, hold, lift, list and audit a pause | `src/modules/trust/application/pauses.ts`: `trigger` (line 58) already accepts `'adverse_impact'`; `gateBand` (47), `lift` (101), `list` (144) |
-| At most one active pause per job and stage | partial unique index in `src/modules/trust/infrastructure/schema.ts:23` |
+| At most one active pause per job and stage | partial unique index in `src/modules/trust/infrastructure/schema.ts:23`. This plan adds the cause to it, so each cause has its own pause |
 | Holding a would-be decline for a person | `evaluation/screening/application/screen.ts:121`, `evaluation/assessment/application/score.ts:219` |
 | Pause banner for staff, pause history and lift form | `src/app/[locale]/(staff)/layout.tsx:20`, `staff/jobs/[id]/pauses/` |
 | Stage history | `pipeline.decisions`: one row per decision; the app role cannot update or delete it (`drizzle/0020_revoke_evidence_writes.sql`) |
@@ -49,7 +49,7 @@ HR needs to see how a job is going and whether the process treats groups differe
 | When the check runs | (a) inside each decision; (b) on each decision event; (c) scheduled | **(c), hourly.** (a) runs a group query while holding the application row. (b) runs once per decision, although figures change only every 10. The cost of (c) is up to an hour's delay. |
 | Dashboard API | (a) REST GET routes; (b) the page calls the services | **(b).** Staff pages already do this and nothing else needs the data. The `/staff/analytics/*` row in `03-architecture.md:332` is removed. |
 
-New code: 1 migration (2 small tables, 3 views, 1 function), 1 cron, 1 POST route, 3 pages, no dependency.
+New code: 1 migration (2 small tables, 4 views, 1 function, 1 changed index), 1 cron, 1 POST route, 3 pages, 1 setting, 1 consent text, no dependency.
 
 ## Data flow
 
@@ -65,7 +65,7 @@ pipeline.candidates + 2 mapping tables ─> trust.application_groups
 pipeline.audit_samples, decisions, review_requests ─> pipeline oversight ──> dashboard, override list
 ```
 
-Only `application_groups` touches protected fields, and only the fairness code reads it.
+Two views touch protected fields: `application_groups`, which only the fairness code reads, and `unmapped_universities` (typed names with no type yet), which only the mapping editor reads.
 
 ## Definitions
 
@@ -84,6 +84,7 @@ An application enters a stage's denominator with its **first decision there that
 | Declined, then reversed by a person (DEC-03, DEC-04) | Still counted as **not passed** | See below. The funnel counts it as passed, because it shows where people stand now. |
 | Withdrew, lapsed or missed the viva before a decision | Not counted | The process did not decide about them. |
 | Withdrew after a decision | Counted | The decision was made. |
+| Applied under `consent.v1` (D12) | Not counted in fairness; still in the funnel | That text does not say groups are compared. |
 | Candidate data deleted (`candidate_id` is null) | Not counted in fairness; still in the funnel | The group is unknown. It must not become "not stated". |
 
 **Why the first decision and not the latest (D2).** The monitor asks whether the process treats groups differently. If corrections counted, a group whose members appeal more would look fairly treated while those who stay silent remain declined. First decisions also never change, so nobody can reverse one case and read that person's group from the change.
@@ -150,18 +151,19 @@ There is no date filter, group cross or all-jobs total, so two views cannot be s
 Cron `trust.fairness-check`, at minute 5 of every hour:
 
 1. Find the jobs and stages (screening and assessment) with a counted decision in the last 24 hours. A finished job is left alone, so it does not gain a pause that nobody needs.
-2. Skip any that already have an active pause.
+2. Skip any that already have an active **fairness** pause.
 3. Count groups over the cohort and apply `compare()`.
-4. After all counting is done, call the existing `pauses.trigger` with `adverse_impact` for each warning. The audit log takes a global lock until commit (`audit-writer.ts`), so the slow part comes first.
+4. After all counting is done, call the existing `pauses.trigger` with `adverse_impact` for each warning. The audit log takes a global lock until commit (`audit-writer.ts`), so the slow part comes first. Triggers run in job and stage order, so two checks cannot deadlock.
 
-**What the pause stores:** `{ dimension, ratio, limit }`, for example `{ "dimension": "gender", "ratio": 0.7, "limit": 0.8 }`, taking the lowest ratio if several dimensions warn. `trigger` copies this into the append-only audit log and `list` returns it to recruiters, so it holds no group name and no counts.
+**What the pause stores:** `{ dimension, ratio, limit }`, for example `{ "dimension": "gender", "ratio": 0.7, "limit": 0.8 }`, taking the lowest ratio among the gaps that cause the pause. `limit` is the setting `FAIRNESS_RATIO_LIMIT_PCT`: 80 by default, and it can only be raised, because ADR-008 says thresholds are configuration that an employer may tighten. `trigger` copies this into the append-only audit log and `list` returns it to recruiters, so it holds no group name and no counts.
 
 | Situation | What happens |
 |---|---|
-| The check runs twice, or two workers run it | The unique index allows one active pause; the second `trigger` does nothing and writes no audit entry. |
-| An agreement pause is active and fairness also warns | No second pause. The dashboard and the lift page show the fairness warning. Once the agreement pause is lifted, the next check starts a fairness pause if the stage had a decision in the last 24 hours, otherwise after its next decision. |
+| The check runs twice, or two workers run it | The unique index allows one active pause per cause; the second `trigger` does nothing and writes no audit entry. |
+| An agreement pause is active and fairness also warns | Both pauses are active, each with its own cause. Declines stay held until HR admin has lifted both. |
 | A fairness pause is lifted | Only applications that entered the stage after the lift count towards a new one. The dashboard still shows the whole-job figures, with the lift date and this rule beside them. |
-| A fairness pause is lifted while agreement is low | Agreement history must not be reset. Today `evaluateAudit` takes the latest lift of any cause (`pauses.ts:82`), which was right with one cause. This plan makes each cause use its own last lift. |
+| Agreement falls below 85% while a fairness pause is active | An agreement pause starts too, so lifting the fairness pause does not restart declines. Today `evaluateAudit` looks at pauses of any cause (`pauses.ts:82`): it would return early here, and a fairness lift would also reset the agreement history. This plan filters that query by cause. |
+| The check and an audit review start pauses at the same moment | They insert different causes, so neither waits for the other's row. With one index entry for both causes they could deadlock, because the check inserts and then takes the audit lock, and a review does the reverse (`audit-sampling.ts:243-260`). |
 | A decline is being written as the pause starts | Its transaction may already have read "not paused", so that decline goes through. The candidate can still ask for a review within 7 days. |
 | Only the viva warns | The warning is shown. No pause, because viva decisions are always human. |
 
@@ -173,13 +175,15 @@ The four-fifths rule is a screening heuristic. With small groups it mostly measu
 
 | Decided at the stage | Approved rule: fair job warns at one look | Approved rule: at any point so far | Option B: one look | Option B: at any point so far | Option B: notices a gender passing at 0.6× the rate of others |
 |---|---|---|---|---|---|
-| 100 | 99% | 100% | 4% | 9% | 24% |
-| 160 | 99% | 100% | 6% | 17% | 44% |
-| 300 | 97% | 100% | 7% | 28% | 79% |
-| 500 | 87% | 100% | 7% | 35% | 96% |
-| 1,000 | 51% | 100% | 5% | 44% | 100% |
+| 100 | 99% | 100% | 4% | 8% | 25% |
+| 160 | 99% | 100% | 6% | 15% | 46% |
+| 300 | 97% | 100% | 8% | 30% | 81% |
+| 500 | 87% | 100% | 8% | 36% | 98% |
+| 1,000 | 51% | 100% | 7% | 44% | 100% |
 
-(1,000–2,000 runs per cell, so read them as about ±3 points. Option B also requires the gap to be at least 3 standard errors.)
+(1,000–2,000 runs per cell, so read them as about ±3 points. Option B pauses when a group's rate is below 0.8 of **any** other compared group's rate and that gap is at least 3 standard errors.)
+
+Option B checks every pair, not only the highest group, because a small lucky group can hide a large gap. With 9 of 10, 320 of 400 and 232 of 400 passing, the third group is not clearly below the first (2.0 standard errors), but it is far below the second (6.7).
 
 The standard seed shows the same. Its outcomes are random and unrelated to group, yet with 500 candidates and seed 42 **all three jobs would pause** under the approved rule and none under option B.
 
@@ -191,17 +195,24 @@ So a warning means "look here", never "discrimination found", and the absence of
 
 | # | Question | Default | If you choose otherwise |
 |---|---|---|---|
-| **D1 ★** | When does a fairness warning pause automatic declines? | **No default, please choose.** **A: exactly as approved** (TRU-05, DEC-07): any ratio below 0.8 with n ≥ 10. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, which I recommend:** still show every warning, but pause only when the gap is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. It changes an approved requirement, so it needs your explicit choice. |
+| **D1 ★** | When does a fairness warning pause automatic declines? | **No default, please choose.** **A: as approved** (TRU-05, DEC-07), any ratio below 0.8 with n ≥ 10, **with these refinements:** the reference group also needs 10 or more; "not mapped" and `consent.v1` applications are left out; figures move in whole tens; after a lift, only later applications count. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, which I recommend:** the same refinements, and still every warning, but pause only when a gap below 0.8 between two groups is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. It changes an approved requirement, so it needs your explicit choice. |
 | **D2 ★** | Which decision counts as "pass"? | The first final decision at the stage; later reversals do not change it. | Latest decision: figures match the final result, but appeals can hide a problem, and reversing one case can reveal that person's group. Changes one view column. |
 | **D3 ★** | Who sees group pass rates, and how exactly? | HR admin only; rates to 5%, sizes as ranges, updated every 10 decisions. In a small job HR admin can still sometimes work out exact counts (see residual risks). Recruiters see that a pause exists, which dimension and the ratio. | Recruiters too: one role list, but more people who review blind also see group data. Exact figures: easier to read, but F2 and F3 no longer hold. |
 | **D4 ★** | Where do the two times start? | At the candidate's application. | The proposal measured "from deadline to shortlist, and from vacancy to offer" (line 118 of the SMC proposal). Screening is rolling, so deadline to shortlist is often negative. Vacancy to offer is a second line on the page (`opens_at` to first offer) if you want it. |
 | D5 | How often does the check run? | Hourly. | Daily: up to a day of declines before a pause. After every decision: faster by up to an hour, for more load and code. |
-| D6 | What does lifting a pause reset? | Only its own cause. | Any lift resets both: simpler, but lifting an agreement pause would silently discard a fairness warning. |
+| D6 | What does lifting a pause end? | Only its own cause. If both causes are active, HR admin lifts each with its own reason. | One lift ends both: one step less, but lifting for one cause would silently discard the other. |
 | D7 | Is "not stated" compared like other genders? | Yes, as the PRD lists it. | Show it without comparing: fewer false warnings, but a real gap there stays silent. |
 | D8 | Where do the mappings come from? | Seeded by the migration: 64 districts and the 74 spellings in `seed/data/bd-universities.json`, plus the four colleges the demo uses. HR checks the types. Everything else is "not mapped" until HR adds it. | A larger list from HR or the UGC goes into the same table. Real National University colleges number far more than four, so expect many unmapped names at first. |
 | D9 | Can mapping rows be deleted? | No. Change the type instead; every change is logged. | Deleting needs one more action and a rule for districts. |
 | D10 | Does the override list name who decided? | No: candidate code, stage, AI band, decision, reason, date. The person is in the audit log. | Showing the person needs a lookup in `identity`. |
 | D11 | Is the viva stage in the fairness table? | Yes, with a warning but no pause. | Leave it out: less to read, but the only fully human stage goes unwatched. |
+| **D12 ★** | What are candidates told about the comparison? | **`consent.v2`, which I recommend.** It is `consent.v1` plus one sentence: "My gender, district and university are also used, as group totals only, to check that selection is fair. They are never used to score me." Applications made under `consent.v1` stay out of the fairness figures. | Details below the table. (a) A hint on the form and no new consent: less work, but no record of who was told. (b) `consent.v2`, with `consent.v1` applications included: no gap in the figures, but it uses data in a way those candidates were not told about. |
+
+**About D12.** Today the candidate agrees to this text (`messages/en.json`, `apply.consent.v1`):
+
+> I agree that Niyog AI may process my answers and CV to assess this application. AI scores Level 1 without my name, university, district or gender, and a person reviews borderline results. I can ask for a human review of any automated decision.
+
+It does not mention comparing results by gender, district and university, and the form has no hint beside those fields. APP-02 allows gender "only for fairness statistics" and gives district and university no such purpose. Gender is optional on the form; district and university are required, and nobody can apply without agreeing. Whether one consent box is enough, or whether this needs its own choice, is a question for the legal review (PRD R8) before any real use. This release has no real candidates, so leaving `consent.v1` out costs nothing now; the seed moves to `consent.v2`.
 
 ## Security matrix
 
@@ -214,7 +225,8 @@ Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. Nothing is built, 
 | A reviewer decides one case and reads the group from the change | Yes | High | Whole-tens cohort; first decision only | INT-FAIR: after a full ten, 9 more decisions or one reversal leave the output unchanged | NOT VERIFIED | Repo owner |
 | Subtracting two filtered views | Yes | Medium | The only input is one job id | INT-FAIR: an extra parameter has no effect | NOT VERIFIED | Repo owner |
 | Protected data in the audit log or pause metric | Yes | High | Metric is dimension, rounded ratio and limit; mapping entries hold a district or row id with from and to | INT-PAUSE-01 checks the exact keys of both payloads | NOT VERIFIED | Repo owner |
-| Protected data in an AI prompt | Yes | High | `trust` does not import the AI gateway; no other module reads the group view | `guarantees.test.ts` scans the source | NOT VERIFIED | Repo owner |
+| Candidates' group data is compared without telling them | Yes | High | `consent.v2` (D12); the view leaves out `consent.v1` | INT-FAIR: a `consent.v1` application is not counted. Legal fit is for the R8 review | NOT VERIFIED | Repo owner |
+| Protected data in an AI prompt | Yes | High | `trust` does not import the AI gateway; no other module reads the two views with group data | `guarantees.test.ts` scans the source | NOT VERIFIED | Repo owner |
 | Protected data in logs | Yes | Medium | New code logs nothing itself; errors carry a code and correlation id | Review; no new logger call in the diff | NOT VERIFIED | Repo owner |
 | SQL injection by job id or university name | Yes | High | Bound parameters only; UUID and Zod checks first | Semgrep `niyog-string-built-sql`; a name containing quotes is stored as text | NOT VERIFIED | Repo owner |
 | Stored XSS from a typed university or a reason | Yes | Medium | React escaping; no raw HTML | Component test with an `<img onerror>` name | NOT VERIFIED | Repo owner |
@@ -233,7 +245,7 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 - `/staff/dashboard?jobId=…` is a new tab: job picker, active pauses and why, funnel, times, agreement and reviews, fairness.
 - `/staff/dashboard/overrides`: filters for job, stage and decision; paged like the review queue.
 - `/staff/dashboard/groups`: two short forms (district → division, university → type), both tables, and the names not mapped.
-- **`FairnessChart`:** one horizontal bar per group showing the ratio, a line at 0.8, and the rate in text. The bars are hidden from screen readers because the table below, always visible, holds the same facts. A warning has an icon and a word, never colour alone.
+- **`FairnessChart`:** one horizontal bar per group showing the ratio, a line at the limit (0.8), and the rate in text. The bars are hidden from screen readers because the table below, always visible, holds the same facts. A warning has an icon and a word, never colour alone.
 - **360 px:** the bar label sits above its bar; tables scroll inside `DataTable`; the page itself does not scroll sideways.
 - Every string is in `messages/bn.json` and `messages/en.json`; numbers use the active locale. HR has not reviewed the wording.
 
@@ -243,12 +255,14 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 2. DEC-06's override list does not exist. `is_override` is written and never read by a screen.
 3. The seed sets `viva_invited` (`seed/viva.ts:125`, `171`) and `selected` (`seed/offers.ts:107`) with no decision row, so statuses and decisions disagree and "numbers match on seed data" cannot hold. The plan fixes the seed.
 4. The seed reset deletes decisions and applications (`seed/index.ts:109`, `114`) but not `audit_samples` or `review_requests`, which reference them. From the foreign keys, `pnpm seed` should fail once either table has a row. Read, not run. The plan fixes it.
-5. IAM-03 says aggregated statistics are kept after candidate data is deleted. No candidate purge job exists yet.
+5. APP-02 names a fairness purpose only for gender, and the consent text names none (D12).
+6. IAM-03 says aggregated statistics are kept after candidate data is deleted. No candidate purge job exists yet.
 
 ## Residual risks
 
 - **Noise (D1).** Under option A most pauses will be false alarms, and HR may learn to lift them without looking.
 - **Working backwards from totals.** The funnel is exact, so HR admin can usually tell how many applications the fairness table covers. With 20 covered and two genders both showing 10–19, each must be exactly 10, a rate of 30% is exactly 3 people, and the "too few" groups are empty. This fades as jobs grow. Closing it would mean rounding the funnel too, which ANL-01 needs exact.
+- **Unfairness towards `consent.v1` applicants is not seen** by the monitor, because they are left out (D12). Agreement sampling still covers them.
 - **Changes not caused by decisions.** Editing a mapping regroups past applications at once, so HR admin could edit one university and compare before and after. Each edit is in the audit log.
 - **All-or-nothing rates.** If a group of 10 or more has a 0% or 100% rate, everyone's outcome in it is known. Hiding that would hide the worst unfairness, so it stays visible, to HR admin only.
 - **A reviewer who decides nearly all of one batch of ten** learns roughly how those ten changed the groups.
