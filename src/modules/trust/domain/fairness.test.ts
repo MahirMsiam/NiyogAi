@@ -82,7 +82,15 @@ describe('UNIT-FAIR small and missing groups', () => {
   it('lists every group of every dimension in the fixed order', () => {
     const { lines } = compare([], 80);
     for (const [dimension, groups] of Object.entries(DIMENSIONS))
-      expect(lines[dimension as Dimension].map((l) => l.group)).toEqual(groups);
+      expect(lines[dimension as Dimension].map((l) => l.group)).toEqual([
+        ...groups,
+        ...(dimension === 'gender' ? [] : ['unmapped']),
+      ]);
+  });
+
+  it('nobody unmapped looks the same as 9 unmapped', () => {
+    const nine = [g('unmapped', 3, 9, 'division'), g('unmapped', 3, 9, 'university_type')];
+    expect(compare([], 80)).toEqual(compare(nine, 80));
   });
 
   it.each([
@@ -95,7 +103,7 @@ describe('UNIT-FAIR small and missing groups', () => {
       const out = compare([type('unmapped', passed, n), ...mapped], 80);
       const lines = out.lines.university_type;
       expect(lines.at(-1)).toEqual({ group: 'unmapped', ...shown });
-      expect(lines.slice(0, -1)).toEqual(compare(mapped, 80).lines.university_type);
+      expect(lines.slice(0, -1)).toEqual(compare(mapped, 80).lines.university_type.slice(0, -1));
       expect(out.breach).toBeNull();
     }
   });
