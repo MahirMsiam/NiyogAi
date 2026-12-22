@@ -308,6 +308,27 @@ describe('review fixes (C3b)', () => {
     }
   });
 
+  it('never charges a slot without a session when the bank shrinks during a start', async () => {
+    const { stt } = build();
+    const caps = createCaps(t.db);
+    // The bank is emptied right after the slot is taken.
+    const take: typeof caps.take = async (...args) => {
+      const took = await caps.take(...args);
+      await t.db.delete(practiceQuestions);
+      return took;
+    };
+    const limits = { userDaily: 2, globalDaily: 8 };
+    const p = createPractice({ db: t.db, clock, caps: { ...caps, take }, llm, stt, limits });
+    try {
+      const r = await p.start(user(), { family: 'field-counsellor', lang: 'en' });
+      // A charged slot always comes with a session.
+      expect(r).toMatchObject({ ok: true, value: { status: 'started' } });
+      expect(await t.db.select().from(practiceSessions)).toHaveLength(1);
+    } finally {
+      await seedPracticeBank(t.db);
+    }
+  });
+
   it('never leaves an active session holding transcripts when something throws after the last answer', async () => {
     const { p, state, heal } = spied();
     const { u, id, qs } = await started(p);

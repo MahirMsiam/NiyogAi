@@ -18,7 +18,7 @@ The `demo` environment shows a persistent banner: "Demo with fictional data. Do 
 
 ## 2. Build and runtime
 
-- One multi-stage `Dockerfile`: `deps` → `build` (`next build`, standalone output) → `runtime` (Node 24 slim, non-root `node` user, only the standalone output and the prompts and migrations directories). Healthcheck: `GET /health`.
+- One multi-stage `Dockerfile`: `deps` → `build` (`next build`) → `runtime` (Node 24 slim, non-root `node` user, started from the app root with the source tree, `.next` and `node_modules`). Not Next's standalone output: the CV worker (`src/modules/evaluation/screening/application/extract-worker.ts`) is loaded by path as TypeScript, which Node 24 runs directly, and Next's file trace leaves out its packages (`mammoth`, `unpdf`), so every CV screening would fail; `pnpm db:migrate` also needs `drizzle/` and `tsx`, a dev dependency. No `Dockerfile` exists yet (it waits for ADR-015); its smoke test must screen a CV (§5, 4). Healthcheck: `GET /health`.
 - One image serves `ROLE=all|web|worker`.
 - `docker-compose.yml` for dev (and for the VM option): `app`, `db` (not exposed outside the compose network except `localhost:5432` in dev), `mailpit` (dev only), `caddy` (VM option: automatic TLS).
 - Migrations run as a one-off command before the new version starts: `docker compose run --rm app pnpm db:migrate`.
