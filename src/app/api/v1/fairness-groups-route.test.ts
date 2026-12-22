@@ -56,6 +56,7 @@ describe('POST /api/v1/staff/fairness-groups', () => {
     for (const body of [
       { ...good, extra: 1 },
       { ...good, division: 'Comilla' },
+      { ...good, district: '\u0000' },
       { kind: 'university', name: 'X', type: 'other' },
       { kind: 'university', name: 'a'.repeat(151), type: 'public' },
       { kind: 'university', name: '   ', type: 'public' },

@@ -1,4 +1,4 @@
-import { and, asc, eq, gt } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray } from 'drizzle-orm';
 import { createScreeningReader } from '@/modules/evaluation';
 import type { SessionUser } from '@/modules/identity';
 import { user } from '@/modules/identity/infrastructure/schema';
@@ -9,6 +9,7 @@ import { createPauses } from '@/modules/trust';
 import { createAuditWriter } from '@/shared/audit';
 import type { Db } from '@/shared/db/client';
 import { fixedClock } from '@/shared/kernel';
+import type { SeededJob } from './jobs';
 
 const DAY = 86_400_000;
 
@@ -18,7 +19,7 @@ const DAY = 86_400_000;
  * pipeline services; only the draw is inserted directly, because the service picks by random ids. A small
  * seed gets whatever it has enough candidates for. Run last: overturning moves a status.
  */
-export async function seedOversight(db: Db, now: Date): Promise<void> {
+export async function seedOversight(db: Db, seedJobs: SeededJob[], now: Date): Promise<void> {
   const clock = fixedClock(now.toISOString());
   const audit = createAuditWriter(clock);
   const publisher = { publish: async () => {} };
@@ -69,6 +70,10 @@ export async function seedOversight(db: Db, now: Date): Promise<void> {
         eq(decisions.stage, 'screening'),
         eq(decisions.actorType, 'system'),
         gt(decisions.decidedAt, new Date(now.getTime() - 6 * DAY)),
+        inArray(
+          applications.jobPostingId,
+          seedJobs.map((j) => j.id),
+        ),
       ),
     )
     .orderBy(asc(user.email));

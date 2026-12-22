@@ -194,7 +194,15 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
     .innerJoin(user, eq(user.id, candidates.userId))
-    .where(eq(applications.status, 'assessment_invited'))
+    .where(
+      and(
+        eq(applications.status, 'assessment_invited'),
+        inArray(
+          applications.jobPostingId,
+          jobs.map((j) => j.id),
+        ),
+      ),
+    )
     .orderBy(user.email);
   const nextSlot = new Map<string, number>();
   let past = 0;

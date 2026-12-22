@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { SessionUser } from '@/modules/identity';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { createJobs } from '@/modules/jobs';
@@ -37,7 +37,7 @@ const sessionOf = (u: { id: string; email: string; role: string }, locale: 'bn' 
  */
 export async function seedOffers(
   db: Db,
-  _jobs: SeededJob[],
+  seedJobs: SeededJob[],
   now: Date,
   dataEncryptionKey: string,
 ): Promise<void> {
@@ -86,7 +86,15 @@ export async function seedOffers(
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
     .innerJoin(user, eq(user.id, candidates.userId))
-    .where(eq(applications.status, 'viva_invited'))
+    .where(
+      and(
+        eq(applications.status, 'viva_invited'),
+        inArray(
+          applications.jobPostingId,
+          seedJobs.map((j) => j.id),
+        ),
+      ),
+    )
     .orderBy(user.email)
     .limit(3);
   // shortcut: a small seed skips the offer examples, upgrade if a test needs them

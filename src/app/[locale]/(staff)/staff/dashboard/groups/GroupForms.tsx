@@ -48,6 +48,7 @@ export function GroupForms({
     setErrors([{ id, message: t(`error.${key}`) }]);
   }
 
+  const errorOf = (id: string) => errors.find((e) => e.id === id)?.message;
   const status = (kind: Kind) => (
     <p role="status" className="font-medium">
       {saved === kind ? t('saved') : ''}
@@ -62,11 +63,18 @@ export function GroupForms({
           <h2 className="text-h2 font-semibold">{t('districtForm')}</h2>
           <Select
             id="district"
+            error={errorOf('district')}
             label={t('district')}
             placeholder={t('choose')}
             options={districts.map((d) => ({ value: d, label: d }))}
           />
-          <Select id="division" label={t('divisionLabel')} placeholder={t('choose')} options={divisions} />
+          <Select
+            id="division"
+            error={errorOf('division')}
+            label={t('divisionLabel')}
+            placeholder={t('choose')}
+            options={divisions}
+          />
           <Button type="submit" loading={busy === 'district'}>
             {t('saveDistrict')}
           </Button>
@@ -74,8 +82,20 @@ export function GroupForms({
         </form>
         <form onSubmit={(e) => submit('university', e)} noValidate className="flex min-w-0 flex-col gap-3">
           <h2 className="text-h2 font-semibold">{t('universityForm')}</h2>
-          <Input id="name" label={t('universityName')} maxLength={150} autoComplete="off" />
-          <Select id="type" label={t('universityType')} placeholder={t('choose')} options={types} />
+          <Input
+            id="name"
+            error={errorOf('name')}
+            label={t('universityName')}
+            maxLength={150}
+            autoComplete="off"
+          />
+          <Select
+            id="type"
+            error={errorOf('type')}
+            label={t('universityType')}
+            placeholder={t('choose')}
+            options={types}
+          />
           <Button type="submit" loading={busy === 'university'}>
             {t('saveUniversity')}
           </Button>

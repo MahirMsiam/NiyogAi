@@ -179,4 +179,49 @@ describe('seed consistency (ANL-01, ANL-02)', () => {
     expect(reqs.rows.map((r) => r.status)).toEqual(['open', 'overturned', 'upheld']);
     expect((await verifyChain(t.db)).intact).toBe(true);
   });
+
+  // Last, because the checks above read every application.
+  it('leaves people on other jobs alone, however often it runs', async () => {
+    const uid = '00000000-0000-4000-8000-00000000a001';
+    // Sorts before every seeded address, so a query without a job filter picks this person first.
+    await t.db.execute(
+      sql`INSERT INTO identity."user" (id, email, name, role) VALUES (${uid}, 'a@candidate.test', 'Out Sider', 'candidate')`,
+    );
+    await t.db.execute(sql`
+      INSERT INTO pipeline.candidates (id, user_id, full_name, phone, district, gender, university, preferred_locale)
+      VALUES (${uid}, ${uid}, 'Out Sider', '01700000000', 'Dhaka', 'female', 'BUET', 'en')`);
+    // Each on a job of its own: the application id doubles as the job id.
+    for (const [n, status] of ['assessment_invited', 'viva_invited', 'declined'].entries()) {
+      const id = `00000000-0000-4000-8000-00000000b00${n}`;
+      await t.db.execute(sql`
+        INSERT INTO pipeline.applications (id, candidate_id, job_posting_id, job_config_version_id, status,
+          education_level, subject, passing_year, experience_years, consent_version, consented_at, submitted_at, status_changed_at)
+        VALUES (${id}, ${uid}, ${id}, ${id}, ${status}, 'bachelor', 'x', 2020, 1, 'consent.v2', ${now.toISOString()}, ${now.toISOString()}, ${now.toISOString()})`);
+      await t.db.execute(sql`
+        INSERT INTO pipeline.decisions (application_id, stage, outcome, actor_type, ai_band, is_override, decided_at)
+        VALUES (${id}, 'screening', ${status === 'declined' ? 'decline' : 'advance'}, 'system',
+          ${status === 'declined' ? 'decline' : 'advance'}, false, ${now.toISOString()}::timestamptz - interval '1 day')`);
+    }
+    await t.db.execute(sql`
+      INSERT INTO trust.decline_pauses (job_posting_id, stage, reason, metric)
+      VALUES ('00000000-0000-4000-8000-00000000b000', 'screening', 'adverse_impact', '{}')`);
+    const outsider = async () =>
+      (
+        await t.db.execute(sql`
+          SELECT a.id, a.status, u.role,
+            (SELECT count(*) FROM pipeline.decisions d WHERE d.application_id = a.id) AS decisions,
+            (SELECT count(*) FROM pipeline.audit_samples s WHERE s.job_posting_id = a.job_posting_id) AS samples,
+            (SELECT count(*) FROM pipeline.review_requests r WHERE r.application_id = a.id) AS requests,
+            (SELECT count(*) FROM onboarding.offers o WHERE o.application_id = a.id) AS offers,
+            (SELECT count(*) FROM trust.decline_pauses p WHERE p.job_posting_id = a.job_posting_id) AS pauses
+          FROM pipeline.applications a JOIN identity."user" u ON u.id = ${uid}
+          WHERE a.candidate_id = ${uid} ORDER BY a.id`)
+      ).rows;
+    const before = await outsider();
+    expect(before).toHaveLength(3);
+    for (let i = 0; i < 2; i++) {
+      await run();
+      expect(await outsider()).toEqual(before);
+    }
+  }, 240_000);
 });

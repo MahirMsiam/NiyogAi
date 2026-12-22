@@ -308,7 +308,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
     .where(and(inArray(jobPostings.slug, JOB_SLUGS)));
   await seedViva(o.db, jobs, o.now);
   await seedOffers(o.db, jobs, o.now, o.dataEncryptionKey);
-  await seedOversight(o.db, o.now);
+  await seedOversight(o.db, jobs, o.now);
   await seedPracticeBank(o.db);
   await seedKnowledge({ db: o.db, clock, audit, adminId: staff['hr.admin@shapla.test']! });
   return { secrets };

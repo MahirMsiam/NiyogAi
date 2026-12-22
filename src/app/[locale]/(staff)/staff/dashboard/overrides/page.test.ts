@@ -5,10 +5,12 @@ import en from '../../../../../../../messages/en.json';
 import Page from './page';
 
 const JOB = '7b0f3f0e-2a53-4a3c-9d0e-0c1a2b3c4d5e';
+const EMPTY_JOB = '8b0f3f0e-2a53-4a3c-9d0e-0c1a2b3c4d5e';
 const overrides = vi.fn();
 vi.mock('@/container', () => ({
   getContainer: () => ({
     oversight: { overrides },
+    jobs: { getJobTitles: async () => new Map([[EMPTY_JOB, { titleBn: 'নতুন', titleEn: 'New job' }]]) },
     analytics: {
       jobsWithApplications: async () => ({
         ok: true,
@@ -54,6 +56,11 @@ describe('override list page', () => {
     expect(html).toContain('&lt;img');
     expect(html).toContain(`?jobId=${JOB}&amp;stage=screening&amp;outcome=advance&amp;cursor=next`);
     expect(html).toContain(`<option value="${JOB}" selected="">Decided job</option>`);
+  });
+
+  it('keeps a linked job selected when no application is on it yet', async () => {
+    const html = await render({ jobId: EMPTY_JOB });
+    expect(html).toContain(`<option value="${EMPTY_JOB}" selected="">New job</option>`);
   });
 
   it('ignores malformed query values', async () => {

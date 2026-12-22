@@ -63,6 +63,8 @@ test('HR admin reads the dashboard, filters overrides and changes a mapping', as
   await expect(rows.nth(1)).toContainText('Advanced');
 
   await page.goto('/en/staff/dashboard/groups');
+  await page.getByRole('button', { name: 'Save university' }).click();
+  await expect(page.getByLabel('University name', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   const name = `E2E University ${Date.now()}`;
   const universities = page.getByRole('region', { name: 'University types' });
   for (const type of ['Private', 'Public']) {

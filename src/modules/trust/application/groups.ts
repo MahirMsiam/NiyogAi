@@ -10,7 +10,11 @@ import { districtDivisions, universityTypes, unmappedUniversities } from '../inf
 export const groupInput = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('district'),
-    district: z.string().max(50),
+    // Postgres refuses a NUL.
+    district: z
+      .string()
+      .max(50)
+      .regex(/^\P{Cc}*$/u),
     division: z.enum(DIMENSIONS.division),
   }),
   z.strictObject({

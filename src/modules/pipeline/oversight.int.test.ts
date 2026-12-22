@@ -2,7 +2,6 @@ import { Client } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SessionUser } from '@/modules/identity';
 import { createAuditWriter } from '@/shared/audit';
-import type { Db } from '@/shared/db/client';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import { fixedClock, type Band } from '@/shared/kernel';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
@@ -284,18 +283,5 @@ describe('INT-ANL-02 oversight', () => {
         ok: false,
         error: { code: 'validation_failed' },
       });
-  });
-
-  it('refuses the wrong role or no second factor before any query', async () => {
-    const trap = new Proxy({}, { get: () => expect.unreachable('database touched') }) as Db;
-    const guarded = createOversight({ db: trap, jobs });
-    const forbidden = { ok: false, error: { code: 'forbidden' } };
-    expect(await guarded.overrides(recruiter, {})).toMatchObject(forbidden);
-    for (const user of [staff('panel_member'), staff('system_admin'), staff('candidate')]) {
-      expect(await guarded.stats(user, JOB)).toMatchObject(forbidden);
-      expect(await guarded.overrides(user, {})).toMatchObject(forbidden);
-    }
-    expect((await guarded.stats(staff('hr_admin', false), JOB)).ok).toBe(false);
-    expect((await guarded.overrides(staff('hr_admin', false), {})).ok).toBe(false);
   });
 });

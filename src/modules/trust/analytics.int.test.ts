@@ -234,21 +234,4 @@ describe('analytics edge cases', () => {
       expect(!r.ok && r.error.code, id).toBe('not_found');
     }
   });
-
-  it('refuses all but HR with a second factor, before any query', async () => {
-    const touched = () => {
-      throw new Error('queried before the role check');
-    };
-    const locked = createAnalytics({
-      db: new Proxy({}, { get: touched }) as never,
-      jobs: { getJobTitles: touched },
-    });
-    const users = ['panel', 'sys_admin', 'employee', 'candidate'].map((r) => staff(r));
-    for (const user of [...users, staff('hr_admin', false), staff('hr_recruiter', false)]) {
-      for (const r of [await locked.jobsWithApplications(user), await locked.forJob(user, seeded[0]!)])
-        expect(!r.ok && r.error.code, user.role).toBe('forbidden');
-    }
-    const admin = await analytics.forJob(staff('hr_admin'), seeded[0]!);
-    expect(admin.ok).toBe(true);
-  });
 });

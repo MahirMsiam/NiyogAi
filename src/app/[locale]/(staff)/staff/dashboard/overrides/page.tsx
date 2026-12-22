@@ -37,16 +37,21 @@ export default async function OverridesPage({
     // The filters are already valid, so only the cursor can fail validation: start from the first page.
     return !r.ok && cursor && r.error.code === 'validation_failed' ? c.oversight.overrides(user, filter) : r;
   };
-  const [t, tb, format, result, jobsResult] = await Promise.all([
+  const [t, tb, format, result, jobsResult, linked] = await Promise.all([
     getTranslations('staff.overrides'),
     getTranslations('staff.review.band'),
     getFormatter(),
     list(),
     c.analytics.jobsWithApplications(user),
+    c.jobs.getJobTitles(jobId ? [jobId] : []),
   ]);
   if (!result.ok || !jobsResult.ok) return <p role="alert">{t('forbidden')}</p>;
   const { data, nextCursor } = result.value;
   const title = (x: { titleBn: string; titleEn: string }) => (locale === 'bn' ? x.titleBn : x.titleEn);
+  const jobs = jobsResult.value;
+  // The list holds only jobs with applications; a linked one without any must not show as "All".
+  const linkedTitle = jobId && !jobs.some((j) => j.id === jobId) ? linked.get(jobId) : undefined;
+  const options = linkedTitle ? [{ id: jobId!, ...linkedTitle }, ...jobs] : jobs;
   const moreQs = new URLSearchParams({ ...filter, cursor: nextCursor ?? '' });
   return (
     <>
@@ -65,7 +70,7 @@ export default async function OverridesPage({
           label={t('job')}
           placeholder={t('all')}
           defaultValue={jobId ?? ''}
-          options={jobsResult.value.map((j) => ({ value: j.id, label: title(j) }))}
+          options={options.map((j) => ({ value: j.id, label: title(j) }))}
         />
         <Select
           id="stage"
