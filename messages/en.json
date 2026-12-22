@@ -696,7 +696,9 @@
       "errorForbidden": "You are not allowed to lift this pause.",
       "errorGeneric": "The pause could not be lifted. Try again.",
       "forbidden": "Your role cannot see pauses.",
-      "back": "Back to the queue"
+      "back": "Back to the queue",
+      "fairnessWarning": "{stage}: the fairness monitor shows a warning at this stage now. A warning is a reason to look, not proof. Check it before lifting.",
+      "checkDashboard": "Open the fairness monitor"
     },
     "vivaFeedback": {
       "title": "Viva feedback to release",
@@ -859,6 +861,96 @@
       "errorForbidden": "You are not allowed to do this.",
       "errorInvalid": "Please check the title, level and text.",
       "errorGeneric": "Something went wrong. Please try again."
+    },
+    "dashboard": {
+      "title": "Hiring dashboard",
+      "intro": "How one job is going, and whether results differ between groups.",
+      "forbidden": "Your role cannot see the dashboard.",
+      "empty": "No job has an application yet.",
+      "job": "Position",
+      "show": "Show",
+      "overridesLink": "Override list",
+      "groupsLink": "Fairness groups",
+      "none": "—",
+      "pausesTitle": "Active pauses",
+      "noPauses": "No automatic declines are paused for this job.",
+      "since": "since {date}",
+      "pauseLink": "Pause history and lifting",
+      "funnelTitle": "Hiring funnel",
+      "funnelNote": "Where applications stand now. Drop-off is those not passed or who left, out of those who reached the stage.",
+      "timesTitle": "Time taken",
+      "toShortlist": "Median time to shortlist",
+      "toOffer": "Median time to offer",
+      "days": "{days} days",
+      "noneYet": "None yet",
+      "candidates": "{count, plural, one {# candidate} other {# candidates}}",
+      "oversightTitle": "Agreement, overrides and review requests",
+      "agreementCaption": "Agreement in audit reviews",
+      "overrides": "{count, plural, one {# override} other {# overrides}} of the AI recommendation",
+      "reviewsTitle": "Review requests",
+      "review": {
+        "open": "Open",
+        "upheld": "Upheld",
+        "overturned": "Overturned"
+      },
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment",
+        "viva": "Viva",
+        "offer": "Offer"
+      },
+      "col": {
+        "stage": "Stage",
+        "reached": "Reached",
+        "passed": "Passed",
+        "notPassed": "Not passed",
+        "left": "Left",
+        "inProgress": "In progress",
+        "dropOff": "Drop-off",
+        "drawn": "Sampled",
+        "reviewed": "Reviewed",
+        "agreed": "Agreed",
+        "agreement": "Agreement",
+        "group": "Group",
+        "size": "Candidates",
+        "rate": "Pass rate",
+        "ratio": "Ratio",
+        "result": "Result"
+      },
+      "fairnessTitle": "Fairness monitor",
+      "noteBars": "Each bar shows the ratio: the group’s pass rate divided by the highest pass rate among the groups compared. The line marks the limit, {limit}.",
+      "noteWarning": "A warning means a group’s ratio is below {limit}. It is a reason to look, not proof of discrimination, and no warning does not prove fairness.",
+      "noteTens": "Figures update every 10 decisions.",
+      "notePause": "While a pause is on, declines wait for a person, so pass rates look higher than they are.",
+      "liftedNote": "A fairness pause was lifted on {date}. Only applications that came to this stage after that date count towards a new pause.",
+      "fairnessCaption": "{stage}: comparison by {dimension}",
+      "rate": "{rate} passed",
+      "dimension": {
+        "gender": "Gender",
+        "division": "Home division",
+        "university_type": "University type"
+      },
+      "group": {
+        "female": "Female",
+        "male": "Male",
+        "other": "Other",
+        "not_stated": "Not stated",
+        "unmapped": "Not mapped"
+      },
+      "state": {
+        "highest": "Highest rate",
+        "ok": "No warning",
+        "warning": "Warning",
+        "too_few": "Too few to compare",
+        "no_ratio": "No ratio",
+        "not_compared": "Not compared"
+      },
+      "size": {
+        "10-19": "10–19",
+        "20-49": "20–49",
+        "50-99": "50–99",
+        "100+": "100 or more"
+      }
     }
   },
   "viva": {
