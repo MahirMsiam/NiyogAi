@@ -16,3 +16,4 @@ export {
   type GroupMappings,
   type Groups,
 } from './application/groups';
+export { DIMENSIONS } from './domain/fairness';
