@@ -412,8 +412,8 @@ Fill in during the build. Statuses are only PASS, FAIL, NOT VERIFIED or NOT APPL
 | F3 changes only in whole tens | INT-FAIR | A3 | PASS |
 | TRU-02, F4 no protected data in audit, metric or AI | INT-PAUSE-01, INT-MAP, `guarantees.test.ts` | A3, B4 | PASS |
 | Roles and second factor | `analytics-authz.test.ts`, `fairness-groups-route.test.ts` | B4, B5 | PASS |
-| Query time at 5,000 applications, with migration 0032 (about 2 s at 10,000 offers without it) | INT-ANL-PERF | B2 | PASS |
-| Upgrade from an existing database | `upgrade.int.test.ts` | A1 | PASS |
+| Query time at 5,000 applications, with migration 0032 (about 2 s at 10,000 offers without it) | INT-ANL-PERF (manual measurement) | B2 | PASS for the median of 5 calls (one call took 1.7 s, cause not found). p95 under load: NOT VERIFIED |
+| Upgrade from an existing database | `upgrade.int.test.ts` | A1 | PASS without existing pause rows. With them: NOT VERIFIED |
 | D12 `consent.v2` stored, `consent.v1` not counted | INT-APP-01, INT-FAIR | A1, A5 | PASS |
 | University types correct | HR review | – | NOT VERIFIED |
 | Bangla wording; screen-reader pass | HR; a person | – | NOT VERIFIED |
