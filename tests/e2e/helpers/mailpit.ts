@@ -30,6 +30,17 @@ export const SIGN_IN_CODE = /sign-in code|সাইন-ইন কোড/;
 
 export const otpFrom = (text: string): string => /\b(\d{6})\b/.exec(text)?.[1] ?? '';
 
+/**
+ * A `since` just after the newest sign-in code already in the inbox, by Mailpit's own clock. For shared inboxes:
+ * looking back a fixed second can pick up the code of a sign-in that has only just finished.
+ */
+export async function afterLastCode(to: string): Promise<Date> {
+  const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
+  const { messages } = (await res.json()) as { messages: Summary[] };
+  const last = messages.find((x) => SIGN_IN_CODE.test(x.Subject));
+  return new Date(last ? Date.parse(last.Created) + 1 : 0);
+}
+
 /** First message to `to` after `since` whose subject matches `subject`, polling up to 30 s. */
 export async function emailWithSubject(to: string, since: Date, subject: RegExp): Promise<string> {
   const deadline = Date.now() + 30_000;
