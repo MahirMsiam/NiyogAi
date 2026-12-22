@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { jobPostings } from '@/modules/jobs/infrastructure/schema';
@@ -101,5 +101,66 @@ describe('seed', () => {
 
   it('refuses when APP_ENV=staging', async () => {
     await expect(runSeed({ ...opts(), appEnv: 'staging' })).rejects.toThrow(/refus/i);
+  });
+});
+
+describe('seed consistency (ANL-01, ANL-02)', () => {
+  const now = new Date('2026-11-27T10:00:00.000Z');
+  const run = () => runSeed({ ...opts(), candidates: 60 });
+  const count = async (q: ReturnType<typeof sql>) => Number((await t.db.execute(q)).rows[0]!.n);
+
+  beforeAll(async () => {
+    await run();
+  }, 120_000);
+
+  it('runs again when samples, review requests and pauses exist', async () => {
+    await t.db.execute(sql`
+      INSERT INTO pipeline.audit_samples (decision_id, job_posting_id, stage, sample_day)
+      SELECT d.id, a.job_posting_id, d.stage, '2026-11-26' FROM pipeline.decisions d
+      JOIN pipeline.applications a ON a.id = d.application_id LIMIT 1
+      ON CONFLICT DO NOTHING`);
+    await t.db.execute(sql`
+      INSERT INTO pipeline.review_requests (application_id, stage, message, requested_at)
+      SELECT id, 'screening', 'please look again', now() FROM pipeline.applications LIMIT 1
+      ON CONFLICT DO NOTHING`);
+    await t.db.execute(sql`
+      INSERT INTO trust.decline_pauses (job_posting_id, stage, reason, metric)
+      SELECT id, 'screening', 'adverse_impact', '{}' FROM jobs.job_postings LIMIT 1`);
+    await run();
+    expect(await count(sql`SELECT count(*) AS n FROM trust.decline_pauses`)).toBe(0);
+  }, 180_000);
+
+  it('gives every status the decisions that lead to it, and no others', async () => {
+    // A no-show lapse is past viva_invited; a missed assessment is not.
+    const bad = await t.db.execute(sql`
+      WITH f AS (
+        SELECT a.status, a.submitted_at,
+          a.status IN ('viva_invited','viva_scheduled','viva_completed','selected','not_selected','offered','hired','offer_declined')
+            OR (a.status = 'lapsed' AND EXISTS (SELECT 1 FROM scheduling.bookings b WHERE b.application_id = a.id)) AS past_assessment,
+          a.status IN ('selected','offered','hired','offer_declined') AS past_viva,
+          min(d.decided_at) FILTER (WHERE d.stage = 'screening') AS screened,
+          min(d.decided_at) FILTER (WHERE d.stage = 'assessment' AND d.outcome = 'advance') AS assessed,
+          min(d.decided_at) FILTER (WHERE d.stage = 'viva' AND d.outcome = 'selected') AS selected,
+          min(d.decided_at) FILTER (WHERE d.stage = 'viva') AS viva,
+          (SELECT min(o.approved_at) FROM onboarding.offers o WHERE o.application_id = a.id) AS offered
+        FROM pipeline.applications a LEFT JOIN pipeline.decisions d ON d.application_id = a.id
+        GROUP BY a.id)
+      SELECT * FROM f WHERE past_assessment <> (assessed IS NOT NULL)
+        OR past_viva <> (selected IS NOT NULL)
+        OR screened < submitted_at OR assessed <= screened OR viva < assessed OR offered < selected
+        OR greatest(screened, assessed, viva) > ${now.toISOString()}::timestamptz`);
+    expect(bad.rows).toEqual([]);
+    expect(await count(sql`SELECT count(*) AS n FROM pipeline.applications WHERE status = 'hired'`)).toBe(1);
+  });
+
+  it('has reviewed samples, an override and a review request in each state', async () => {
+    const sampled = await t.db.execute(sql`SELECT DISTINCT agree FROM pipeline.audit_samples ORDER BY agree`);
+    expect(sampled.rows.map((r) => r.agree)).toEqual([false, true, null]);
+    expect(await count(sql`SELECT count(*) AS n FROM pipeline.decisions WHERE is_override`)).toBeGreaterThan(
+      0,
+    );
+    const reqs = await t.db.execute(sql`SELECT status FROM pipeline.review_requests ORDER BY status`);
+    expect(reqs.rows.map((r) => r.status)).toEqual(['open', 'overturned', 'upheld']);
+    expect((await verifyChain(t.db)).intact).toBe(true);
   });
 });
