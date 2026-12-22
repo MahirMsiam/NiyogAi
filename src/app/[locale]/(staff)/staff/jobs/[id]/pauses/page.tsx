@@ -25,6 +25,14 @@ export default async function PausesPage({ params }: PageProps<'/[locale]/staff/
   const title = titles.get(id);
   if (!title) notFound();
   const canLift = user.role === 'hr_admin';
+  // Only where there is a lift form to read it above, and never for a recruiter.
+  const activeStages = [...new Set(result.value.filter((p) => !p.liftedAt).map((p) => p.stage))];
+  const fairness = canLift && activeStages.length > 0 ? await c.fairness.forJob(user, id) : null;
+  const warned = fairness?.ok
+    ? activeStages.filter((stage) =>
+        Object.values(fairness.value[stage].lines).some((lines) => lines.some((x) => x.state === 'warning')),
+      )
+    : [];
   return (
     <>
       <Link href={`/${locale}/staff/queue`} className="text-body-sm text-primary underline">
@@ -41,6 +49,17 @@ export default async function PausesPage({ params }: PageProps<'/[locale]/staff/
           {stagesPausedTwice(result.value).map((stage) => (
             <p key={stage} role="status" className="mb-4 max-w-prose font-medium">
               {t('bothActive', { stage: t(`stage.${stage}`) })}
+            </p>
+          ))}
+          {warned.map((stage) => (
+            <p key={stage} role="status" className="mb-4 max-w-prose font-medium">
+              {t('fairnessWarning', { stage: t(`stage.${stage}`) })}{' '}
+              <Link
+                href={`/${locale}/staff/dashboard?jobId=${id}`}
+                className="inline-flex min-h-11 items-center text-primary underline"
+              >
+                {t('checkDashboard')}
+              </Link>
             </p>
           ))}
           <DataTable

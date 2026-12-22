@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 const TABS = [
+  'dashboard',
   'queue',
   'assessment',
   'accommodations',

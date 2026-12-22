@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { SessionUser } from '@/modules/identity';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { createJobs } from '@/modules/jobs';
@@ -11,6 +11,7 @@ import { fixedClock } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
 import { seedCheckIns } from './checkins';
 import { seedDocuments } from './documents';
+import { seedDecision } from './viva';
 import type { SeededJob } from './jobs';
 
 const DAY = 86_400_000;
@@ -30,13 +31,13 @@ const sessionOf = (u: { id: string; email: string; role: string }, locale: 'bn' 
 /**
  * Three applications past the viva: one `selected` (no offer yet), one `offered` (an approved offer, waiting
  * for the candidate) and one `hired` (offer accepted, employee row). Offers go through the onboarding
- * service, so the guards, audit and checks run as in the app. Only the step into `selected` is set directly:
- * its real path is the whole viva. Emails and background events are dropped (no worker during a seed).
+ * service, so the guards, audit and checks run as in the app. Only the step into `selected` is set directly
+ * (with its viva decision): its real path is the whole viva. Emails and background events are dropped (no worker during a seed).
  * Run after `seedViva`, which leaves applications in `viva_invited`.
  */
 export async function seedOffers(
   db: Db,
-  _jobs: SeededJob[],
+  seedJobs: SeededJob[],
   now: Date,
   dataEncryptionKey: string,
 ): Promise<void> {
@@ -84,8 +85,17 @@ export async function seedOffers(
     .select({ id: applications.id, uid: candidates.userId })
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
-    .where(eq(applications.status, 'viva_invited'))
-    .orderBy(applications.id)
+    .innerJoin(user, eq(user.id, candidates.userId))
+    .where(
+      and(
+        eq(applications.status, 'viva_invited'),
+        inArray(
+          applications.jobPostingId,
+          seedJobs.map((j) => j.id),
+        ),
+      ),
+    )
+    .orderBy(user.email)
     .limit(3);
   // shortcut: a small seed skips the offer examples, upgrade if a test needs them
   if (picked.length < 3) return;
@@ -93,7 +103,7 @@ export async function seedOffers(
   const staff = await db
     .select()
     .from(user)
-    .where(inArray(user.email, ['hr.admin@shapla.test', 'hr.recruiter@shapla.test']));
+    .where(inArray(user.email, ['hr.admin@shapla.test', 'hr.recruiter@shapla.test', 'panel1@shapla.test']));
   const by = (email: string) =>
     sessionOf(
       staff.find((s) => s.email === email)!,
@@ -101,11 +111,21 @@ export async function seedOffers(
     );
   const recruiter = by('hr.recruiter@shapla.test');
   const admin = by('hr.admin@shapla.test');
-  for (const a of picked)
+  // The chair records the outcome, as in the app.
+  const chair = by('panel1@shapla.test');
+  for (const a of picked) {
+    await seedDecision(db, a.id, now, {
+      stage: 'viva',
+      outcome: 'selected',
+      actorType: 'human',
+      actorId: chair.id,
+      reason: 'Seeded: selected after the viva.',
+    });
     await db
       .update(applications)
       .set({ status: 'selected', statusChangedAt: now })
       .where(eq(applications.id, a.id));
+  }
 
   const joiningDate = new Date(now.getTime() + 30 * DAY).toISOString().slice(0, 10);
   const approved = async (applicationId: string, jobPostingId: string) => {

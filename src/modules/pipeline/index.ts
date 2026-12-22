@@ -68,3 +68,4 @@ export {
   type AuditSampleView,
   type AuditSampling,
 } from './application/audit-sampling';
+export { createOversight } from './application/oversight';

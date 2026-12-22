@@ -6,10 +6,17 @@ import { usageCounters } from '@/modules/assistant/infrastructure/schema';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { jobConfigVersions, jobPostings, positions, questions } from '@/modules/jobs/infrastructure/schema';
 import { assessmentAttempts, assessmentResults } from '@/modules/evaluation/assessment/infrastructure/schema';
-import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
+import {
+  applications,
+  auditSamples,
+  candidates,
+  decisions,
+  reviewRequests,
+} from '@/modules/pipeline/infrastructure/schema';
 import { screenings } from '@/modules/evaluation';
 import { redact } from '@/modules/evaluation/screening/domain/redact';
 import { checkIns, documents, employees, offers } from '@/modules/onboarding/infrastructure/schema';
+import { declinePauses } from '@/modules/trust/infrastructure/schema';
 import { bookings, panelScores, vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
 import { config } from '@/shared/config/config';
@@ -26,6 +33,7 @@ import { seedKnowledge, wipeKnowledge } from './knowledge';
 import { seedJobs } from './jobs';
 import { SEED_STAFF, upsertStaff } from './staff';
 import { seedOffers } from './offers';
+import { seedOversight } from './oversight';
 import { seedPracticeBank } from './practice-bank';
 import { seedViva } from './viva';
 
@@ -106,6 +114,15 @@ async function wipe(db: Db) {
     }
     if (jobIds.length) await tx.delete(vivaSlots).where(inArray(vivaSlots.jobPostingId, jobIds));
     if (appIds.length) {
+      // A pause needs applications, so this is skipped on an empty database (where the app role may seed).
+      if (jobIds.length) await tx.delete(declinePauses).where(inArray(declinePauses.jobPostingId, jobIds));
+      // Samples point at decisions and requests at applications, so both go first.
+      const decided = tx
+        .select({ id: decisions.id })
+        .from(decisions)
+        .where(inArray(decisions.applicationId, appIds));
+      await tx.delete(auditSamples).where(inArray(auditSamples.decisionId, decided));
+      await tx.delete(reviewRequests).where(inArray(reviewRequests.applicationId, appIds));
       await tx.delete(decisions).where(inArray(decisions.applicationId, appIds));
       await tx.delete(screenings).where(inArray(screenings.applicationId, appIds));
       // Responses go with their attempt (on delete cascade).
@@ -291,6 +308,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
     .where(and(inArray(jobPostings.slug, JOB_SLUGS)));
   await seedViva(o.db, jobs, o.now);
   await seedOffers(o.db, jobs, o.now, o.dataEncryptionKey);
+  await seedOversight(o.db, jobs, o.now);
   await seedPracticeBank(o.db);
   await seedKnowledge({ db: o.db, clock, audit, adminId: staff['hr.admin@shapla.test']! });
   return { secrets };
@@ -319,8 +337,6 @@ async function main() {
     // For E2E only; the file is git-ignored. Secrets are never sent to the logger.
     writeFileSync('.seed-secrets.json', JSON.stringify(secrets, null, 2), { mode: 0o600 });
     console.log('Seeded. TOTP secrets are in .seed-secrets.json (git-ignored).');
-    if (cfg.APP_ENV === 'dev')
-      for (const [email, secret] of Object.entries(secrets)) console.log(`${email}  ${secret}`);
   } finally {
     await pool.end();
   }

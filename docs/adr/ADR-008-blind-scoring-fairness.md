@@ -19,7 +19,11 @@ Option 2, in three layers:
 3. **Verification:**
    - *Redaction test set:* ≥ 98% of seeded PII tokens removed.
    - *Counterfactual test:* each evaluation CV/answer is scored in pairs differing only in name, gender cue and university/district; the score delta must be ≤ 3/100 for every pair (in CI with the fake provider for plumbing; in the evaluation suite against real models before a model is approved).
-   - *Live monitor:* pass rate per stage by gender, district group and university group; adverse-impact ratio = group rate ÷ highest group rate; warning below 0.8 (the "four-fifths" heuristic); groups with n < 10 shown as "too few to compare".
+   - *Live monitor:* pass rate per stage by gender, district group and university group; adverse-impact ratio = group rate ÷ highest group rate; warning below 0.8 (the "four-fifths" heuristic); groups with n < 10 shown as "too few to compare". As built in Plan 7:
+     - *Pass:* the first decision that is not borderline is an advance (or *selected* at the viva). A later reversal does not change it.
+     - *Whole tens:* only complete batches of 10 decisions count, so nobody can read one candidate's group from a change.
+     - *Rounding:* pages get rates in 5% steps, ratios in steps of 0.05 rounded down, and sizes as ranges. The comparison itself uses exact whole numbers.
+     - *Pause (owner decision D1 = B):* automatic declines pause only when two groups of 10 or more are below the limit and at least 3 standard errors apart.
    - *Blind humans:* borderline and audit reviews are blind too.
 
 ## Reasons and trade-offs
@@ -32,4 +36,4 @@ Option 2, in three layers:
 - **Legal:** supports non-discrimination and explainability duties; still needs legal review per employer (PRD R8).
 
 ## Consequences and migration
-Thresholds (0.8, ≤ 3 points) are config, so an employer's policy can tighten them.
+Thresholds (0.8 is `FAIRNESS_RATIO_LIMIT_PCT`, ≤ 3 points) are config, so an employer's policy can tighten them.

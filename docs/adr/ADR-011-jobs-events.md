@@ -19,7 +19,7 @@ Option 1. Domain events are enqueued as pg-boss jobs **inside the same transacti
 - Retry: 5 attempts, exponential backoff with jitter (base 30 s); then dead-letter → an HR/admin "stuck items" queue.
 - Idempotency: each handler records `(event_id, handler)` in a `processed_events` table in the same transaction as its effect.
 - Worker concurrency: 2 AI jobs at a time (protects free quotas and CPU), 5 for email.
-- Scheduled jobs: reminders, check-ins (days 7/30/60/90), retention purge (daily), audit anchoring (daily), stuck-application detector (hourly), audit sampling (on stage completion).
+- Scheduled jobs: reminders, check-ins (days 7/30/60/90), retention purge (daily), audit anchoring (daily), stuck-application detector (hourly), audit sampling (on stage completion), fairness check (hourly at minute 5, `trust.fairness-check`). A failing scheduled job is logged and retried.
 
 ## Reasons and trade-offs
 - Option 2 needs a Redis host (another free tier to keep alive).

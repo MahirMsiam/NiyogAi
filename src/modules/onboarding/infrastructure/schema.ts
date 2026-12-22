@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   check,
   date,
+  index,
   integer,
   jsonb,
   numeric,
@@ -45,6 +46,7 @@ export const offers = onboarding.table(
     uniqueIndex('offers_application_open_uq')
       .on(t.applicationId)
       .where(sql`${t.status} <> 'withdrawn'`),
+    index('offers_application_idx').on(t.applicationId),
     check(
       'offers_status',
       sql`${t.status} IN ('draft', 'approved', 'accepted', 'declined', 'expired', 'withdrawn')`,

@@ -23,6 +23,7 @@ import { createJobs, type Jobs } from '@/modules/jobs';
 import {
   assessmentQueue,
   createAuditSampling,
+  createOversight,
   createPipeline,
   reviewRequestService,
   staffQueue,
@@ -37,7 +38,16 @@ import {
   createScreeningReader,
   type Evaluation,
 } from '@/modules/evaluation';
-import { createFairness, createPauses, type Fairness, type Pauses } from '@/modules/trust';
+import {
+  createAnalytics,
+  createFairness,
+  createGroups,
+  createPauses,
+  type Analytics,
+  type Fairness,
+  type Groups,
+  type Pauses,
+} from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
 import { createFakeVerifier, createOnboarding, type Onboarding } from '@/modules/onboarding';
 import { createAssistant, type Assistant } from '@/modules/assistant';
@@ -57,6 +67,7 @@ export type Container = {
   runtime: JobsRuntime;
   notify: Notify;
   identity: Identity;
+  groups: Groups;
   jobs: Jobs;
   pipeline: Pipeline;
   assessment: Evaluation['assessment'];
@@ -65,12 +76,14 @@ export type Container = {
   assessmentQueue: ReturnType<typeof assessmentQueue>;
   pauses: Pauses;
   fairness: Fairness;
+  analytics: Analytics;
   scheduling: Scheduling;
   onboarding: Onboarding;
   assistant: Assistant;
   auditSampling: AuditSampling;
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
+  oversight: ReturnType<typeof createOversight>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
 
@@ -278,6 +291,7 @@ function build(): Container {
     runtime,
     notify,
     identity,
+    groups: createGroups({ db, audit }),
     jobs,
     pipeline,
     assessment: evaluation.assessment,
@@ -291,12 +305,14 @@ function build(): Container {
     }),
     pauses,
     fairness,
+    analytics: createAnalytics({ db, jobs }),
     scheduling,
     onboarding,
     assistant,
     auditSampling,
     staffQueue: staff,
     reviewRequests,
+    oversight: createOversight({ db, jobs }),
     idempotent,
   };
 }

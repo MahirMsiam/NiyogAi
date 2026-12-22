@@ -17,7 +17,7 @@ Free and self-hosted; no passwords for candidates; MFA for staff; testable autho
 ## Decision
 Option 1.
 - **Candidates/employees:** email one-time code (6 digits, 10 min, 5 attempts; 5 sends/hour/email; identical response whether the email exists or not).
-- **Staff:** email OTP + mandatory TOTP (with backup codes); staff accounts are created by an admin, never self-registered; no default accounts (seed creates staff with random credentials printed once to the seeding terminal in dev only).
+- **Staff:** email OTP + mandatory TOTP (with backup codes); staff accounts are created by an admin, never self-registered; no default accounts (seed creates staff with random credentials, written to the git-ignored `.seed-secrets.json` and never printed).
 - **Sessions:** DB-backed, HttpOnly/Secure/SameSite=Lax cookie; staff 8 h absolute / 30 min idle; others 7 days. Staff role changes and any downgrade revoke all of that user's sessions; the candidate → employee upgrade on offer acceptance doesn't, because role and access level are read from the DB on each request.
 - **Authorization** (application layer, one policy function per use case):
   - RBAC roles: `candidate`, `employee`, `panel`, `hr_recruiter`, `hr_admin`, `sys_admin`.
