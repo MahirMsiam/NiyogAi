@@ -36,7 +36,8 @@ export function proxy(request: NextRequest) {
   }
 
   // Our own proxies append the entries at the end of x-forwarded-for; the client controls the rest.
-  // TRUSTED_PROXY_HOPS says how many there are (required outside dev and test).
+  // TRUSTED_PROXY_HOPS says how many there are (required outside dev and test). A request without the entry
+  // did not come through our proxies, so all of those share one 'unknown' limit on purpose (fail closed).
   const ip =
     request.headers
       .get('x-forwarded-for')

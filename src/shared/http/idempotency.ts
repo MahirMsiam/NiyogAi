@@ -18,17 +18,28 @@ const TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Replays the first successful response for 24 h (03 §E). Keys are per user, so nobody can read
- * another's response. Failures are not stored, so they can be retried.
- * shortcut: two simultaneous requests both run (the command must be safe to repeat); add a
- * reservation row when that matters. Expired rows go in the nightly assistant.purge.
+ * another's response. Failures are not stored, so they can be retried. A request that arrives while the
+ * same one is running waits for it and gets the same answer. Expired rows go in the nightly assistant.purge.
+ * shortcut: the running requests are per-instance memory, add a reservation row before running more than one instance.
  */
 export function createIdempotency(db: Db, clock: Clock) {
+  const running = new Map<string, Promise<Response>>();
   return async (key: string | null, userId: string, fn: () => Promise<Response>): Promise<Response> => {
     if (!key || key.length > 400)
       return toProblem(
         new DomainError('validation_failed', 'An Idempotency-Key header is required'),
         newId(),
       );
+    const id = `${userId} ${key}`;
+    let answer = running.get(id);
+    if (!answer) {
+      answer = replayOrRun(key, userId, fn).finally(() => running.delete(id));
+      running.set(id, answer);
+    }
+    return (await answer).clone(); // a body can be read once, and several callers may hold this one
+  };
+
+  async function replayOrRun(key: string, userId: string, fn: () => Promise<Response>): Promise<Response> {
     const now = clock.now();
     const [stored] = await db
       .select()
@@ -54,5 +65,5 @@ export function createIdempotency(db: Db, clock: Clock) {
         .onConflictDoUpdate({ target: [idempotencyKeys.userId, idempotencyKeys.key], set: row });
     }
     return response;
-  };
+  }
 }
