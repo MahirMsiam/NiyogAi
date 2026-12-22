@@ -221,8 +221,8 @@ describe('who may', () => {
   });
 
   it('niyog_app cannot delete a mapping', async () => {
-    for (const table of ['district_divisions', 'university_types'])
-      await expect(app.query(`DELETE FROM trust.${table}`)).rejects.toThrow(/permission denied/);
+    await expect(app.query('DELETE FROM trust.district_divisions')).rejects.toThrow(/permission denied/);
+    await expect(app.query('DELETE FROM trust.university_types')).rejects.toThrow(/permission denied/);
   });
 });
 
