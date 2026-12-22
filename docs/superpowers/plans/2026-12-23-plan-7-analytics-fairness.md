@@ -1,6 +1,6 @@
 # Plan 7 — Analytics and Fairness Monitor: Implementation Plan
 
-**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D11 in the design doc.** This plan builds the default (D1 has none: it needs an explicit A or B before Task A2 starts; the steps below show A, with B marked)s; D1 option B is one marked step in A2.
+**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D11 in the design doc.** This plan builds the defaults. D1 has none: Task A2 needs an explicit A or B before it starts. The steps show A, and B is one marked step in A2.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development (recommended) or superpowers:executing-plans. Steps use checkbox syntax. Read `node_modules/next/dist/docs/` before any page or route code (see `AGENTS.md`).
 
