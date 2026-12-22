@@ -85,8 +85,9 @@ export async function seedOffers(
     .select({ id: applications.id, uid: candidates.userId })
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+    .innerJoin(user, eq(user.id, candidates.userId))
     .where(eq(applications.status, 'viva_invited'))
-    .orderBy(applications.id)
+    .orderBy(user.email)
     .limit(3);
   // shortcut: a small seed skips the offer examples, upgrade if a test needs them
   if (picked.length < 3) return;

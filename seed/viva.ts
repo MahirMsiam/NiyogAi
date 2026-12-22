@@ -151,8 +151,10 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
       .select({ id: applications.id, uid: candidates.userId })
       .from(applications)
       .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+      .innerJoin(user, eq(user.id, candidates.userId))
       .where(and(eq(applications.jobPostingId, job.id), eq(applications.status, 'assessment_invited')))
-      .orderBy(applications.id)
+      // By email, not the random id: every run picks the same candidates.
+      .orderBy(user.email)
       .limit(INVITED_PER_JOB);
     for (const [i, a] of rows.entries()) {
       await invite(a.id);
@@ -191,8 +193,9 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
     .select({ id: applications.id, uid: candidates.userId, job: applications.jobPostingId })
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+    .innerJoin(user, eq(user.id, candidates.userId))
     .where(eq(applications.status, 'assessment_invited'))
-    .orderBy(applications.id);
+    .orderBy(user.email);
   const nextSlot = new Map<string, number>();
   let past = 0;
   const bookInPast = async (a: (typeof spare)[number]) => {

@@ -130,6 +130,22 @@ describe('seed consistency (ANL-01, ANL-02)', () => {
     expect(await count(sql`SELECT count(*) AS n FROM trust.decline_pauses`)).toBe(0);
   }, 180_000);
 
+  it('gives the same candidates the same statuses and decisions on every run', async () => {
+    const outcomes = async () =>
+      (
+        await t.db.execute(sql`
+          SELECT u.email, a.status, d.stage, d.outcome, d.decided_at
+          FROM pipeline.applications a
+          JOIN pipeline.candidates c ON c.id = a.candidate_id
+          JOIN identity."user" u ON u.id = c.user_id
+          LEFT JOIN pipeline.decisions d ON d.application_id = a.id
+          ORDER BY u.email, d.decided_at, d.stage, d.outcome`)
+      ).rows;
+    const before = await outcomes();
+    await run();
+    expect(await outcomes()).toEqual(before);
+  }, 180_000);
+
   it('gives every status the decisions that lead to it, and no others', async () => {
     // A no-show lapse is past viva_invited; a missed assessment is not.
     const bad = await t.db.execute(sql`
