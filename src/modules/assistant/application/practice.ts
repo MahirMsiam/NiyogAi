@@ -47,7 +47,8 @@ const notFound = () => new DomainError('not_found', 'Practice session not found'
 const conflict = (m: string) => new DomainError('conflict', m);
 
 /**
- * Practice mode (PRC-01, 02). Slots are taken before anything else and are never given back. Audio is
+ * Practice mode (PRC-01, 02). Slots are taken only when a session can start and are never given back: from
+ * then on speech-to-text spends the budget, and a session it was too busy for stays open to resume. Audio is
  * transcribed in memory and dropped; the transcript lives until the scoring transaction deletes it.
  * No job, no audit row, no staff read.
  */
@@ -70,12 +71,14 @@ export function createPractice(deps: {
     if (!role.ok) return role;
     if (!(PRACTICE_FAMILIES as readonly string[]).includes(input.family))
       return err(new DomainError('validation_failed', 'Unknown role family'));
-    // Counting rows is not picking questions; an empty bank must not cost a slot.
-    const [bank] = await db
-      .select({ n: sql<number>`count(*)::int` })
+    // Picked before the slot is taken: an empty bank must not cost one.
+    const picked = await db
+      .select({ id: practiceQuestions.id, text: practiceQuestions.text })
       .from(practiceQuestions)
-      .where(and(eq(practiceQuestions.family, input.family), eq(practiceQuestions.lang, input.lang)));
-    if ((bank?.n ?? 0) < PRACTICE_QUESTIONS_PER_SESSION)
+      .where(and(eq(practiceQuestions.family, input.family), eq(practiceQuestions.lang, input.lang)))
+      .orderBy(sql`random()`)
+      .limit(PRACTICE_QUESTIONS_PER_SESSION);
+    if (picked.length < PRACTICE_QUESTIONS_PER_SESSION)
       return err(conflict('The practice bank is not ready'));
     const took = await deps.caps.take(
       { kind: 'practice', userId: user.id },
@@ -83,15 +86,6 @@ export function createPractice(deps: {
       deps.clock.now(),
     );
     if (!took) return ok({ status: 'over_cap' });
-    const picked = await db
-      .select({ id: practiceQuestions.id, text: practiceQuestions.text })
-      .from(practiceQuestions)
-      .where(and(eq(practiceQuestions.family, input.family), eq(practiceQuestions.lang, input.lang)))
-      .orderBy(sql`random()`)
-      .limit(PRACTICE_QUESTIONS_PER_SESSION);
-    // Only reachable if the bank shrank after the count above; that race costs a slot.
-    if (picked.length < PRACTICE_QUESTIONS_PER_SESSION)
-      return err(conflict('The practice bank is not ready'));
     const [row] = await db
       .insert(practiceSessions)
       .values({ userId: user.id, family: input.family, questionIds: picked.map((q) => q.id) })
