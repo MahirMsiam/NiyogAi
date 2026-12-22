@@ -594,6 +594,16 @@
         "audit_agreement": "Audit agreement too low",
         "adverse_impact": "Fairness monitor"
       },
+      "why": {
+        "adverse_impact": "Fairness monitor: gap by {dimension}, ratio {ratio, number}, limit {limit, number}",
+        "audit_agreement": "Audit agreement too low: {agreeing, number} of {samples, number} reviews agreed, limit 85%"
+      },
+      "dimension": {
+        "gender": "gender",
+        "division": "home division",
+        "university_type": "university type"
+      },
+      "bothActive": "{stage}: two pauses are active. Automatic declines stay held until both are lifted.",
       "active": "Paused",
       "lifted": "Lifted: {reason}",
       "lift": "Lift pause",
@@ -602,7 +612,6 @@
       "reasonShort": "Write at least 10 characters.",
       "confirm": "Lift the pause",
       "adminOnly": "Only an HR admin can lift a pause.",
-      "saved": "Pause lifted. Automatic declines resume.",
       "errorForbidden": "You are not allowed to lift this pause.",
       "errorGeneric": "The pause could not be lifted. Try again.",
       "forbidden": "Your role cannot see pauses.",
