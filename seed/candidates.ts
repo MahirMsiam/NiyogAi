@@ -43,7 +43,7 @@ const PRIVATE = [
   'Southeast University',
 ];
 // Colleges under the National University are not in the redaction dictionary, as in real CVs.
-const NU_COLLEGES = [
+export const NU_COLLEGES = [
   'Govt. Azizul Haque College',
   'Govt. Titumir College',
   'Rajshahi Govt. City College',

@@ -10,7 +10,7 @@ import { Input } from '@/ui/Input';
 import { sendWithProgress } from '@/ui/send-with-progress';
 import { Select } from '@/ui/Select';
 
-const CONSENT_VERSION = 'consent.v1';
+const CONSENT_VERSION = 'consent.v2';
 const REQUIRED = [
   'fullName',
   'phone',
@@ -210,7 +210,7 @@ export function ApplyForm({ slug, locale, districts, educationLevels, maxCvBytes
             aria-invalid={errors.consent ? true : undefined}
             aria-describedby={errors.consent ? 'consent-err' : undefined}
           />
-          <label htmlFor="consent">{t('consent.v1')}</label>
+          <label htmlFor="consent">{t('consent.v2')}</label>
         </div>
         {errors.consent ? (
           <p id="consent-err" className="mt-1 text-body-sm font-medium text-danger">

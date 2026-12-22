@@ -41,7 +41,7 @@ Mocks are only allowed at process boundaries (LLM, STT, SMTP, verifiers). The da
 | UNIT-AUDIT-01..n | Hash computation; canonical JSON; verify detects a modified, deleted or reordered entry | TRU-01 |
 | UNIT-FAIR-01..n | Pass rates and adverse-impact ratio; n < 10 suppression | TRU-03 |
 | UNIT-APP-01..n | Application form validation (each field, file type by signature, size); consent required; idempotent duplicate apply | APP-02..04 |
-| UNIT-PAUSE-01..n | Pause triggers (agreement < 85% over ≥ 20 samples; adverse-impact < 0.8 with n ≥ 10); would-be declines route to review while paused; lifting requires HR admin + reason | DEC-07, TRU-05 |
+| UNIT-PAUSE-01..n | Pause triggers (agreement < 85% over ≥ 20 samples; adverse-impact < 0.8 between two groups with n ≥ 10 that are also at least 3 standard errors apart); would-be declines route to review while paused; lifting requires HR admin + reason | DEC-07, TRU-05 |
 | UNIT-JOB-01..n | Publish validation; config freezing and versioning | JOB-01, CAR-01 |
 | INT-APP-01..04 | Apply with CV (multipart); duplicate apply is idempotent; late apply rejected; consent stored | APP-02..04 |
 | INT-IAM-01..03 | OTP issue/verify limits; staff blocked before TOTP enrolment; session timeouts | APP-01, IAM-02 |

@@ -21,7 +21,7 @@ export type PauseView = {
 
 type Deps = { db: Db; clock: Clock; audit: AuditWriter };
 
-const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notFound = () => err(new DomainError('not_found', 'Pause not found'));
 
 export function createPauses(deps: Deps) {
@@ -54,7 +54,10 @@ export function createPauses(deps: Deps) {
     return { band: held ? 'borderline' : band, held };
   }
 
-  /** Starts a pause (no-op when one is already active). Plan 5's fairness monitor calls it with 'adverse_impact'. */
+  /**
+   * Starts a pause; does nothing when one with the same cause is already active. The hourly fairness check calls
+   * it with 'adverse_impact', the audit review with 'audit_agreement'.
+   */
   async function trigger(
     tx: Tx,
     p: { jobPostingId: string; stage: PauseStage; reason: PauseReason; metric: Record<string, unknown> },
@@ -74,18 +77,38 @@ export function createPauses(deps: Deps) {
     });
   }
 
+  /**
+   * The last pause with this cause, if any. A null `liftedAt` means it is still active; a date means that only
+   * what came later counts towards a new one. The other cause's pauses never matter here.
+   */
+  async function latest(
+    tx: Tx,
+    jobPostingId: string,
+    stage: PauseStage,
+    reason: PauseReason,
+  ): Promise<{ liftedAt: Date | null } | undefined> {
+    const [last] = await tx
+      .select({ liftedAt: declinePauses.liftedAt })
+      .from(declinePauses)
+      .where(
+        and(
+          eq(declinePauses.jobPostingId, jobPostingId),
+          eq(declinePauses.stage, stage),
+          eq(declinePauses.reason, reason),
+        ),
+      )
+      // Postgres sorts null first in DESC order, so an active pause comes before lifted ones.
+      .orderBy(desc(declinePauses.liftedAt))
+      .limit(1);
+    return last;
+  }
+
   /** D6: only samples reviewed after the last lift count. Called by the audit review on its own transaction. */
   async function evaluateAudit(
     tx: Tx,
     p: { jobPostingId: string; stage: PauseStage; samples: AuditOutcome[] },
   ): Promise<void> {
-    const [last] = await tx
-      .select({ liftedAt: declinePauses.liftedAt })
-      .from(declinePauses)
-      .where(and(eq(declinePauses.jobPostingId, p.jobPostingId), eq(declinePauses.stage, p.stage)))
-      .orderBy(desc(declinePauses.liftedAt))
-      .limit(1);
-    // A null liftedAt sorts first in DESC order in Postgres, i.e. an active pause: nothing to add.
+    const last = await latest(tx, p.jobPostingId, p.stage, 'audit_agreement');
     if (last && last.liftedAt === null) return;
     const counted = sinceLastLift(p.samples, last?.liftedAt ?? null);
     if (!shouldPause(counted)) return;
@@ -172,7 +195,7 @@ export function createPauses(deps: Deps) {
     return ok(rows as PauseView[]);
   }
 
-  return { isActive, gateBand, trigger, evaluateAudit, lift, list };
+  return { isActive, gateBand, trigger, latest, evaluateAudit, lift, list };
 }
 
 export type Pauses = ReturnType<typeof createPauses>;

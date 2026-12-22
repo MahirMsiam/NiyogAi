@@ -1,11 +1,11 @@
 import { Client } from 'pg';
-import { eq } from 'drizzle-orm';
+import { eq, isNull } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SessionUser } from '@/modules/identity';
 import { createPauses, type Pauses } from '@/modules/trust';
 import { createAuditWriter, verifyChain } from '@/shared/audit';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
-import { fixedClock } from '@/shared/kernel';
+import type { Clock } from '@/shared/kernel';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createAuditSampling, type AuditSampling } from './application/audit-sampling';
 import { applications, auditSamples, decisions } from './infrastructure/schema';
@@ -14,7 +14,9 @@ let t: TestDb;
 let rt: JobsRuntime;
 let sampling: AuditSampling;
 let pauses: Pauses;
-const clock = fixedClock('2026-12-12T10:00:00.000Z');
+const START = Date.parse('2026-12-12T10:00:00.000Z');
+let now = START;
+const clock: Clock = { now: () => new Date(now) };
 const DAY = '2026-12-12'; // Dhaka day containing the decisions below
 const JOB = '00000000-0000-4000-8000-0000000000b1';
 const staff = (role: string): SessionUser =>
@@ -88,6 +90,7 @@ afterAll(async () => {
   await t?.stop();
 });
 beforeEach(async () => {
+  now = START;
   const c = new Client({ connectionString: t.migratorUrl });
   await c.connect();
   await c.query(
@@ -210,6 +213,7 @@ describe('INT-PAUSE-01', () => {
   });
   it('a recruiter cannot lift; an admin needs a reason; old samples do not re-trigger', async () => {
     await reviewed(16, 20);
+    now += 60_000;
     const list = await pauses.list(recruiter, { jobPostingId: JOB });
     const id = list.ok ? list.value[0]!.id : '';
     expect((await pauses.lift(recruiter, id, 'Looks fine now, resuming')).ok).toBe(false);
@@ -217,13 +221,14 @@ describe('INT-PAUSE-01', () => {
     expect((await pauses.lift(admin, id, 'Re-checked the rubric, resuming')).ok).toBe(true);
     expect(await pauses.isActive(t.db, JOB, 'screening')).toBe(false);
     // One more disagreeing review: the 20 old samples are before the lift, so only 1 counts.
+    // It is on the next Dhaka day, where the 5% draw can pick nothing else.
+    now += 86_400_000;
     await seed(1);
-    await sampling.draw(DAY);
-    const [fresh] = await t.db
-      .select()
-      .from(auditSamples)
-      .where(eq(auditSamples.reviewedAt, null as never));
-    if (fresh) await sampling.review(recruiter, fresh.id, { agree: false, reason: 'Disagree with this' });
+    expect(await sampling.draw('2026-12-13')).toBe(1);
+    const fresh = await t.db.select().from(auditSamples).where(isNull(auditSamples.reviewedAt));
+    expect(fresh).toHaveLength(1);
+    const r = await sampling.review(recruiter, fresh[0]!.id, { agree: false, reason: 'Disagree with this' });
+    expect(r.ok).toBe(true);
     expect(await pauses.isActive(t.db, JOB, 'screening')).toBe(false);
   });
   it('gateBand holds a decline while paused and leaves an advance alone', async () => {

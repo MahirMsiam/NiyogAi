@@ -37,7 +37,7 @@ import {
   createScreeningReader,
   type Evaluation,
 } from '@/modules/evaluation';
-import { createPauses, type Pauses } from '@/modules/trust';
+import { createFairness, createPauses, type Fairness, type Pauses } from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
 import { createFakeVerifier, createOnboarding, type Onboarding } from '@/modules/onboarding';
 import { createAssistant, type Assistant } from '@/modules/assistant';
@@ -64,6 +64,7 @@ export type Container = {
   accommodations: Evaluation['accommodations'];
   assessmentQueue: ReturnType<typeof assessmentQueue>;
   pauses: Pauses;
+  fairness: Fairness;
   scheduling: Scheduling;
   onboarding: Onboarding;
   assistant: Assistant;
@@ -153,6 +154,8 @@ function build(): Container {
     files,
   });
   const pauses = createPauses({ db, clock, audit });
+  const fairness = createFairness({ db, pauses, jobs, limitPct: cfg.FAIRNESS_RATIO_LIMIT_PCT });
+  fairness.register(runtime);
   const evaluation = createEvaluation({
     db,
     clock,
@@ -287,6 +290,7 @@ function build(): Container {
       summaries: createAssessmentSummaries(db),
     }),
     pauses,
+    fairness,
     scheduling,
     onboarding,
     assistant,

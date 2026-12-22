@@ -103,6 +103,7 @@ A failure rolls back automatically (§7).
 | `MAINTENANCE` | No | No | `1` shows the maintenance page |
 | `MAINTENANCE_NOTICE` | No | No | Banner text shown on all pages (e.g. "AI results delayed") |
 | `AUDIT_ANCHOR_EMAIL` | Yes | No | Where the daily audit anchor is sent |
+| `FAIRNESS_RATIO_LIMIT_PCT` | No | No | Fairness warning limit in percent: `80` (default) to `95`, a multiple of 5 |
 
 **Rotation:** AI keys and the SMTP password on suspicion or every 90 days (update the host secret, redeploy); `BETTER_AUTH_SECRET` signs everyone out; `DATA_ENCRYPTION_KEY` via the `pnpm admin:rotate-data-key` script (decrypt with the old key, re-encrypt with the new one, in one transaction).
 
