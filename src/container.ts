@@ -38,6 +38,7 @@ import {
   type Evaluation,
 } from '@/modules/evaluation';
 import { createPauses, type Pauses } from '@/modules/trust';
+import { createGroups, type Groups } from '@/modules/trust';
 import { createScheduling, type Scheduling } from '@/modules/scheduling';
 import { createFakeVerifier, createOnboarding, type Onboarding } from '@/modules/onboarding';
 import { createAssistant, type Assistant } from '@/modules/assistant';
@@ -57,6 +58,7 @@ export type Container = {
   runtime: JobsRuntime;
   notify: Notify;
   identity: Identity;
+  groups: Groups;
   jobs: Jobs;
   pipeline: Pipeline;
   assessment: Evaluation['assessment'];
@@ -275,6 +277,7 @@ function build(): Container {
     runtime,
     notify,
     identity,
+    groups: createGroups({ db, audit }),
     jobs,
     pipeline,
     assessment: evaluation.assessment,
