@@ -378,6 +378,7 @@
     },
     "tabs": {
       "label": "Review lists",
+      "dashboard": "Dashboard",
       "queue": "CV screening",
       "assessment": "Assessment review",
       "accommodations": "Written requests",
