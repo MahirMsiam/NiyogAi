@@ -16,7 +16,7 @@ HR needs to see how a job is going and whether the process treats groups differe
 | F2 | A group with fewer than 10 candidates shows "too few to compare" and nothing else. An empty group looks the same. In small jobs its size can sometimes be worked out (see residual risks). | TRU-03 |
 | F3 | A reviewer cannot read one candidate's group by deciding their case and refreshing the page: decisions move a fairness figure only when 10 more have been counted. Mapping edits, a repeated application and a future purge also move figures (see residual risks). | DEC-01 |
 | F4 | Gender, division, university type and group figures never reach an AI prompt, a log line or the audit log. The pause stores which dimension was affected and a rounded ratio, never the group. | TRU-02, business rule 11 |
-| F5 | A fairness warning on a job and stage pauses its automatic declines at the next hourly check. A lifted fairness pause does not come back on the same applications. | TRU-05, DEC-07 |
+| F5 | A fairness warning that meets the D1 rule pauses automatic declines for that job and stage at the next hourly check. A lifted fairness pause does not come back on the same applications. | TRU-05, DEC-07 |
 | F6 | Funnel numbers add up: at each stage, reached = passed + not passed + left + in progress. | ANL-01 |
 
 ## Goals and non-goals
@@ -153,14 +153,14 @@ Cron `trust.fairness-check`, at minute 5 of every hour:
 1. Find the jobs and stages (screening and assessment) with a counted decision in the last 24 hours. A finished job is left alone, so it does not gain a pause that nobody needs.
 2. Skip any that already have an active **fairness** pause.
 3. Count groups over the cohort and apply `compare()`.
-4. After all counting is done, call the existing `pauses.trigger` with `adverse_impact` for each warning. The audit log takes a global lock until commit (`audit-writer.ts`), so the slow part comes first. Triggers run in job and stage order, so two checks cannot deadlock.
+4. After all counting is done, call the existing `pauses.trigger` with `adverse_impact` for each job and stage that meets the D1 rule. The audit log takes a global lock until commit (`audit-writer.ts`), so the slow part comes first. Triggers run in job and stage order, so two checks cannot deadlock.
 
 **What the pause stores:** `{ dimension, ratio, limit }`, for example `{ "dimension": "gender", "ratio": 0.7, "limit": 0.8 }`, taking the lowest ratio among the gaps that cause the pause. `limit` is the setting `FAIRNESS_RATIO_LIMIT_PCT`: 80 by default, and it can only be raised, because ADR-008 says thresholds are configuration that an employer may tighten. `trigger` copies this into the append-only audit log and `list` returns it to recruiters, so it holds no group name and no counts.
 
 | Situation | What happens |
 |---|---|
 | The check runs twice, or two workers run it | The unique index allows one active pause per cause; the second `trigger` does nothing and writes no audit entry. |
-| An agreement pause is active and fairness also warns | Both pauses are active, each with its own cause. Declines stay held until HR admin has lifted both. |
+| An agreement pause is active and fairness also calls for a pause | Both pauses are active, each with its own cause. Declines stay held until HR admin has lifted both. |
 | A fairness pause is lifted | Only applications that entered the stage after the lift count towards a new one. The dashboard still shows the whole-job figures, with the lift date and this rule beside them. |
 | Agreement falls below 85% while a fairness pause is active | An agreement pause starts too, so lifting the fairness pause does not restart declines. Today `evaluateAudit` looks at pauses of any cause (`pauses.ts:82`): it would return early here, and a fairness lift would also reset the agreement history. This plan filters that query by cause. |
 | The check and an audit review start pauses at the same moment | They insert different causes, so neither waits for the other's row. With one index entry for both causes they could deadlock, because the check inserts and then takes the audit lock, and a review does the reverse (`audit-sampling.ts:243-260`). |
@@ -212,7 +212,7 @@ So a warning means "look here", never "discrimination found", and the absence of
 
 > I agree that Niyog AI may process my answers and CV to assess this application. AI scores Level 1 without my name, university, district or gender, and a person reviews borderline results. I can ask for a human review of any automated decision.
 
-It does not mention comparing results by gender, district and university, and the form has no hint beside those fields. APP-02 allows gender "only for fairness statistics" and gives district and university no such purpose. Gender is optional on the form; district and university are required, and nobody can apply without agreeing. Whether one consent box is enough, or whether this needs its own choice, is a question for the legal review (PRD R8) before any real use. This release has no real candidates, so leaving `consent.v1` out costs nothing now; the seed moves to `consent.v2`.
+It does not mention comparing results by gender, district and university, and the form has no hint beside those fields. APP-02 says gender is "used only for fairness statistics" and gives district and university no such purpose. Gender is optional on the form; district and university are required, and nobody can apply without agreeing. Whether one consent box is enough, or whether this needs its own choice, is a question for the legal review (PRD R8) before any real use. This release has no real candidates, so leaving `consent.v1` out costs nothing now; the seed moves to `consent.v2`.
 
 ## Security matrix
 
