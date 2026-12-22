@@ -23,6 +23,7 @@ import { createJobs, type Jobs } from '@/modules/jobs';
 import {
   assessmentQueue,
   createAuditSampling,
+  createOversight,
   createPipeline,
   reviewRequestService,
   staffQueue,
@@ -71,6 +72,7 @@ export type Container = {
   auditSampling: AuditSampling;
   staffQueue: ReturnType<typeof staffQueue>;
   reviewRequests: ReturnType<typeof reviewRequestService>;
+  oversight: ReturnType<typeof createOversight>;
   idempotent: ReturnType<typeof createIdempotency>;
 };
 
@@ -297,6 +299,7 @@ function build(): Container {
     auditSampling,
     staffQueue: staff,
     reviewRequests,
+    oversight: createOversight({ db, jobs }),
     idempotent,
   };
 }
