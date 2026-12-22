@@ -125,7 +125,7 @@ Priorities: **P0** = this release, **P1** = next release, **P2** = later. Every 
 | DEC-04 | Candidate can request a human review of any **automated** decline within 7 days | P0 | Request goes to the HR queue; HR outcome is final and emailed; logged |
 | DEC-05 | Only a human can set *selected* or *not selected* after the viva, and approve or send an offer | P0 | API rejects these transitions from a system actor; covered by an authorization test |
 | DEC-06 | Override visibility: any human decision that differs from an AI *advance* or *decline* band is marked an *override* with its reason, visible to HR admin. Deciding a *borderline* case is not an override | P0 | Override list filterable on the dashboard |
-| DEC-07 | **Automatic-decline pause:** for a job and stage, automatic declines stop (every would-be decline goes to the HR review queue instead) when audit agreement falls below 85% over ≥ 20 samples, or the fairness monitor shows an adverse-impact ratio below 0.8 for a group with n ≥ 10 (TRU-05). HR admin can lift the pause with a reason | P0 | Pause and lift are both logged; the dashboard shows the pause and why |
+| DEC-07 | **Automatic-decline pause:** for a job and stage, automatic declines stop (every would-be decline goes to the HR review queue instead) when audit agreement falls below 85% over ≥ 20 samples, or the fairness monitor finds two groups, each with n ≥ 10, with an adverse-impact ratio below 0.8 and a gap of at least 3 standard errors (TRU-05; owner decision 2026-12-23). HR admin can lift the pause with a reason | P0 | Pause and lift are both logged; the dashboard shows the pause and why |
 
 ### 5.5 Feedback and growth (FBK)
 
@@ -185,7 +185,7 @@ Priorities: **P0** = this release, **P1** = next release, **P2** = later. Every 
 | TRU-01 | **Tamper-evident audit log**: every state change, score, decision, override, configuration change and data export is appended with the hash of the previous entry | P0 | The application's DB role has no UPDATE or DELETE on the log; a "verify chain" check detects any modified row in a test |
 | TRU-02 | Audit entries hold IDs and non-sensitive data, not raw PII | P0 | Reviewed in a test on entry payloads |
 | TRU-03 | **Fairness monitor:** pass rates per stage by gender (female / male / other / not stated), home division (the 8 divisions of Bangladesh, from the district) and university type (public, private, National University–affiliated college, foreign/other); adverse-impact ratio (group rate ÷ highest group rate) with a warning below 0.8. The district→division and university→type mappings are seeded tables that HR admin can edit | P0 | Groups with fewer than 10 candidates are shown as "too few to compare" |
-| TRU-05 | A fairness warning on a job and stage triggers the automatic-decline pause (DEC-07) | P0 | Covered by INT-PAUSE-01 |
+| TRU-05 | Every ratio below 0.8 warns. Automatic declines on a job and stage pause (DEC-07) only when a pair of groups of 10 or more is below 0.8 and the gap is at least 3 standard errors (owner decision 2026-12-23) | P0 | Covered by INT-PAUSE-01 |
 | TRU-04 | Every AI score stores model, provider, prompt version and inputs hash | P0 | Present on every score row |
 
 ### 5.11 Jobs and configuration (JOB)
