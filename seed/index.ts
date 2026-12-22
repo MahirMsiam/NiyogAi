@@ -337,8 +337,6 @@ async function main() {
     // For E2E only; the file is git-ignored. Secrets are never sent to the logger.
     writeFileSync('.seed-secrets.json', JSON.stringify(secrets, null, 2), { mode: 0o600 });
     console.log('Seeded. TOTP secrets are in .seed-secrets.json (git-ignored).');
-    if (cfg.APP_ENV === 'dev')
-      for (const [email, secret] of Object.entries(secrets)) console.log(`${email}  ${secret}`);
   } finally {
     await pool.end();
   }
