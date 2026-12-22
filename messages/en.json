@@ -576,6 +576,85 @@
       "errorForbidden": "You are not allowed to check samples.",
       "errorGeneric": "The check could not be saved. Try again."
     },
+    "overrides": {
+      "title": "Overrides of the AI recommendation",
+      "intro": "Decisions where a person chose differently from the AI band. Newest first.",
+      "back": "Back to the dashboard",
+      "job": "Position",
+      "stageLabel": "Stage",
+      "outcomeLabel": "Decision",
+      "all": "All",
+      "filter": "Filter",
+      "stage": {
+        "screening": "CV screening",
+        "assessment": "Assessment"
+      },
+      "outcome": {
+        "advance": "Advanced",
+        "decline": "Declined"
+      },
+      "caption": "Overridden decisions",
+      "col": {
+        "code": "Candidate",
+        "job": "Position",
+        "band": "AI band",
+        "reason": "Reason",
+        "date": "Date"
+      },
+      "empty": "No overrides match these filters.",
+      "more": "Next page",
+      "forbidden": "Only an HR admin can see the override list."
+    },
+    "groups": {
+      "title": "Fairness groups",
+      "intro": "These two tables decide which division and which university type each candidate is counted in when results are compared.",
+      "effect": "A change also applies to past applications, and every change is saved in the audit record.",
+      "back": "Back to the dashboard",
+      "forbidden": "Only an HR admin can edit fairness groups.",
+      "districtForm": "Change the division of a district",
+      "universityForm": "Set the type of a university",
+      "district": "District",
+      "divisionLabel": "Division",
+      "universityName": "University name",
+      "universityType": "University type",
+      "choose": "Choose",
+      "saveDistrict": "Save district",
+      "saveUniversity": "Save university",
+      "saved": "Saved.",
+      "missing": {
+        "district": "Choose a district.",
+        "division": "Choose a division.",
+        "name": "Write the university name.",
+        "type": "Choose a university type."
+      },
+      "error": {
+        "title": "The change was not saved",
+        "invalid": "Check the values and try again.",
+        "forbidden": "You are not allowed to change fairness groups.",
+        "generic": "The change could not be saved. Try again."
+      },
+      "unmappedTitle": "Universities not mapped",
+      "unmappedHelp": "Names that candidates typed and that have no type yet. At most 100 are shown. To map one, enter it in the university form.",
+      "unmappedEmpty": "Every university name has a type.",
+      "universitiesTitle": "University types",
+      "districtsTitle": "Districts and divisions",
+      "division": {
+        "Barishal": "Barishal",
+        "Chattogram": "Chattogram",
+        "Dhaka": "Dhaka",
+        "Khulna": "Khulna",
+        "Mymensingh": "Mymensingh",
+        "Rajshahi": "Rajshahi",
+        "Rangpur": "Rangpur",
+        "Sylhet": "Sylhet"
+      },
+      "type": {
+        "public": "Public",
+        "private": "Private",
+        "national": "National University",
+        "foreign_other": "Foreign or other"
+      }
+    },
     "pauses": {
       "title": "Automatic decline pauses: {job}",
       "intro": "While a pause is active, candidates who would be declined automatically wait for a person to decide. Advances are not affected.",

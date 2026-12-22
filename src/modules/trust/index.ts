@@ -6,7 +6,7 @@ export {
   type Pauses,
 } from './application/pauses';
 export { createFairness, type Fairness, type FairnessStage } from './application/fairness';
-export type { Comparison, Dimension, GroupLine } from './domain/fairness';
+export { DIMENSIONS, type Comparison, type Dimension, type GroupLine } from './domain/fairness';
 /** What a scoring module needs: pass its would-be band through `gateBand` inside its own transaction. */
 export type DeclinePausePort = Pick<import('./application/pauses').Pauses, 'isActive' | 'gateBand'>;
 export {
