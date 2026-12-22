@@ -57,7 +57,7 @@ export async function withLock<T>(key: string, fn: () => Promise<T>): Promise<T>
   }
 }
 
-/** A `test` that runs one at a time across workers and projects: for specs that change the one seeded employee. */
+/** A `test` that runs one at a time across workers and projects: for specs that change rows they share. */
 export const oneAtATime = (key: string) =>
   test.extend<{ turn: void }>({
     turn: [({}, run) => withLock(key, () => run()), { auto: true, timeout: 300_000 }],
