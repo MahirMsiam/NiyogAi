@@ -254,12 +254,12 @@ GROUP BY 1, 2
 **Files:** create `src/app/[locale]/(staff)/staff/_pause-why.ts`; modify `staff/jobs/[id]/pauses/page.tsx`, `messages/{bn,en}.json`.
 
 - [ ] **Test first:** a unit test for `pauseWhy(t, pause)`: `adverse_impact` gives the dimension, ratio and limit; `audit_agreement` gives agreeing of samples and the 85% limit; an unexpected metric falls back to the cause label and does not throw.
-- [ ] Use it in the cause column of the pause history.
+- [ ] Use it in the cause column of the pause history. When both causes are active for one stage, say above the table that declines stay held until both are lifted. Remove the unused message `staff.pauses.saved` ("Automatic declines resume"), which would no longer always be true.
 - [ ] Commit `feat(staff): pause history says why`.
 
 ### Task A5: Tell candidates (D12)
 
-This ships in the same PR as the check, so that no comparison runs before the text exists. **If the owner chose another D12 option,** remove the two `consent.v1` conditions in A1, their test cases and the security row, and for the hint-only option add the sentence as a hint beside the three fields instead of the steps below.
+This ships in the same PR as the check, so that no comparison runs before the text exists. **If the owner chose another D12 option,** remove the two `consent.v1` conditions in A1 and their test cases. **Keep the security row:** the risk is then accepted, not gone, so restate its mitigation and what remains. For the hint-only option, add the sentence as a hint beside the three fields instead of the consent and seed steps below. The PRD step applies to every option.
 
 **Files:** modify `src/modules/pipeline/application/form.ts`, `src/app/[locale]/(candidate)/apply/[slug]/ApplyForm.tsx`, `messages/{bn,en}.json`, `seed/index.ts`, `tests/helpers/cv.ts`, `src/modules/pipeline/pipeline.int.test.ts`, `docs/01-prd.md`.
 

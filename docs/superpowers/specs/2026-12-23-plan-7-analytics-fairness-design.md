@@ -153,7 +153,7 @@ Cron `trust.fairness-check`, at minute 5 of every hour:
 1. Find the jobs and stages (screening and assessment) with a counted decision in the last 24 hours. A finished job is left alone, so it does not gain a pause that nobody needs.
 2. Skip any that already have an active **fairness** pause.
 3. Count groups over the cohort and apply `compare()`.
-4. After all counting is done, call the existing `pauses.trigger` with `adverse_impact` for each job and stage that meets the D1 rule. The audit log takes a global lock until commit (`audit-writer.ts`), so the slow part comes first. Triggers run in job and stage order, so two checks cannot deadlock.
+4. After all counting is done, call the existing `pauses.trigger` with `adverse_impact` for each job and stage that meets the D1 rule. The audit log takes a global lock until commit (`audit-writer.ts`), so the slow part comes first. Triggers run in job and stage order, which makes a deadlock between two overlapping checks unlikely. If one happens, Postgres aborts one check and the next hourly run covers it.
 
 **What the pause stores:** `{ dimension, ratio, limit }`, for example `{ "dimension": "gender", "ratio": 0.7, "limit": 0.8 }`, taking the lowest ratio among the gaps that cause the pause. `limit` is the setting `FAIRNESS_RATIO_LIMIT_PCT`: 80 by default, and it can only be raised, because ADR-008 says thresholds are configuration that an employer may tighten. `trigger` copies this into the append-only audit log and `list` returns it to recruiters, so it holds no group name and no counts.
 
@@ -206,7 +206,7 @@ So a warning means "look here", never "discrimination found", and the absence of
 | D9 | Can mapping rows be deleted? | No. Change the type instead; every change is logged. | Deleting needs one more action and a rule for districts. |
 | D10 | Does the override list name who decided? | No: candidate code, stage, AI band, decision, reason, date. The person is in the audit log. | Showing the person needs a lookup in `identity`. |
 | D11 | Is the viva stage in the fairness table? | Yes, with a warning but no pause. | Leave it out: less to read, but the only fully human stage goes unwatched. |
-| **D12 ★** | What are candidates told about the comparison? | **`consent.v2`, which I recommend.** It is `consent.v1` plus one sentence: "My gender, district and university are also used, as group totals only, to check that selection is fair. They are never used to score me." Applications made under `consent.v1` stay out of the fairness figures. | Details below the table. (a) A hint on the form and no new consent: less work, but no record of who was told. (b) `consent.v2`, with `consent.v1` applications included: no gap in the figures, but it uses data in a way those candidates were not told about. |
+| **D12 ★** | What are candidates told about the comparison? | **`consent.v2`, which I recommend.** It is `consent.v1` plus one sentence: "My gender, district and university are also used to compare results between groups of candidates, to check that selection is fair." Applications made under `consent.v1` stay out of the fairness figures. | Details below the table. (a) A hint on the form and no new consent: less work, but no record of who was told. (b) `consent.v2`, with `consent.v1` applications included: no gap in the figures, but it uses data in a way those candidates were not told about. |
 
 **About D12.** Today the candidate agrees to this text (`messages/en.json`, `apply.consent.v1`):
 
@@ -262,7 +262,7 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 
 - **Noise (D1).** Under option A most pauses will be false alarms, and HR may learn to lift them without looking.
 - **Working backwards from totals.** The funnel is exact, so HR admin can usually tell how many applications the fairness table covers. With 20 covered and two genders both showing 10–19, each must be exactly 10, a rate of 30% is exactly 3 people, and the "too few" groups are empty. This fades as jobs grow. Closing it would mean rounding the funnel too, which ANL-01 needs exact.
-- **Unfairness towards `consent.v1` applicants is not seen** by the monitor, because they are left out (D12). Agreement sampling still covers them.
+- **Unfairness towards `consent.v1` applicants is not seen** by the monitor, because they are left out (D12). This risk goes away if D12 (b) is chosen. Agreement sampling still covers them.
 - **Changes not caused by decisions.** Editing a mapping regroups past applications at once, so HR admin could edit one university and compare before and after. Each edit is in the audit log.
 - **All-or-nothing rates.** If a group of 10 or more has a 0% or 100% rate, everyone's outcome in it is known. Hiding that would hide the worst unfairness, so it stays visible, to HR admin only.
 - **A reviewer who decides nearly all of one batch of ten** learns roughly how those ten changed the groups.
