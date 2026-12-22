@@ -44,6 +44,17 @@ describe('idempotency: simultaneous requests', () => {
     expect(state.runs).toBe(3);
   });
 
+  it('shares a failure with the callers that were waiting, and stores nothing', async () => {
+    const idempotent = createIdempotency(t.db, clock);
+    const { state, fn } = command(409);
+    const user = newId();
+    const all = await Promise.all([1, 2].map(() => idempotent('POST /x k', user, fn)));
+    expect(all.map((r) => r.status)).toEqual([409, 409]);
+    expect(state.runs).toBe(1);
+    await idempotent('POST /x k', user, fn);
+    expect(state.runs).toBe(2);
+  });
+
   it('lets a later request run again after a failure or a throw', async () => {
     const idempotent = createIdempotency(t.db, clock);
     const user = newId();

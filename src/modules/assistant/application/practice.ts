@@ -47,7 +47,7 @@ const notFound = () => new DomainError('not_found', 'Practice session not found'
 const conflict = (m: string) => new DomainError('conflict', m);
 
 /**
- * Practice mode (PRC-01, 02). Slots are taken only when a session can start and are never given back: from
+ * Practice mode (PRC-01, 02). Slots are taken once the questions are picked and are never given back: from
  * then on speech-to-text spends the budget, and a session it was too busy for stays open to resume. Audio is
  * transcribed in memory and dropped; the transcript lives until the scoring transaction deletes it.
  * No job, no audit row, no staff read.
