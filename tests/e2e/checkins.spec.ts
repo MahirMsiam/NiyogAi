@@ -1,17 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import bn from '../../messages/bn.json';
 import en from '../../messages/en.json';
 import { expectNoAxeViolations } from './helpers/axe';
 import { messageWithSubject } from './helpers/mailpit';
-import { SECRETS, employeeSignIn, sql, staffSignIn } from './helpers/viva';
+import { SECRETS, employeeSignIn, oneAtATime, sql, staffSignIn } from './helpers/viva';
 
 // E2E-ONB-05. Needs the compose stack with a worker, `pnpm seed` (the seeded employee with open check-ins on
-// days 7 and 30, staff secrets) and Mailpit. Run on the mobile project. NOT VERIFIED until it is run against the stack.
+// days 7 and 30, staff secrets) and Mailpit. Every run reopens both days, so projects and retries can share a database.
 const RECRUITER = 'hr.recruiter@shapla.test';
 const ADMIN = 'hr.admin@shapla.test';
 const MANAGER = 'seed.manager@shapla.test';
 const ALERT = new RegExp(`${en.email.checkin_alert.subject}|${bn.email.checkin_alert.subject}`);
+const test = oneAtATime('e2e:seeded-check-ins');
 
 test('E2E-ONB-05 check-ins: a low answer sends nothing, a high one alerts the manager and HR without the answers', async ({
   page,
@@ -29,6 +30,13 @@ test('E2E-ONB-05 check-ins: a low answer sends nothing, a high one alerts the ma
       WHERE u.role = 'employee' AND u.email LIKE 'seed.%' ORDER BY u.email LIMIT 1`,
   );
   test.skip(!emp, 'no seeded employee (NOT VERIFIED)');
+  // New rows, not an update: the alert goes out once per check-in id.
+  await sql(`DELETE FROM onboarding.check_ins WHERE employee_id = $1 AND day IN (7, 30)`, [emp!.id]);
+  await sql(
+    `INSERT INTO onboarding.check_ins(employee_id, day, due_at)
+     SELECT $1, d, now() - interval '1 day' FROM unnest(ARRAY[7, 30]) d`,
+    [emp!.id],
+  );
   const checkIn = async (day: number) =>
     (
       await sql<{ id: string; status: string; band: string | null }>(

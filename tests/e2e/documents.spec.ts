@@ -1,19 +1,20 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import bn from '../../messages/bn.json';
 import en from '../../messages/en.json';
 import { expectNoAxeViolations } from './helpers/axe';
 import { emailWithSubject } from './helpers/mailpit';
-import { SECRETS, employeeSignIn, sql, staffSignIn } from './helpers/viva';
+import { SECRETS, employeeSignIn, oneAtATime, sql, staffSignIn } from './helpers/viva';
 
 // E2E-ONB-04. Needs the compose stack, `pnpm seed` (the seeded employee, staff secrets), AI_FAKE=1 and
-// DOCUMENT_VERIFIER=fake. Run on the mobile project. NOT VERIFIED until it is run against the stack.
+// DOCUMENT_VERIFIER=fake. Every run empties certificate slot 3, so projects and retries can share a database.
 const RECRUITER = 'hr.recruiter@shapla.test';
 const PDF = Buffer.from(`%PDF-1.4\n% synthetic scan ${'.'.repeat(80)}\n%%EOF\n`);
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
   'base64',
 );
+const test = oneAtATime('e2e:seeded-documents');
 
 test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, HR accepts it with a reason', async ({
   page,
@@ -29,6 +30,11 @@ test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, 
       WHERE u.role = 'employee' AND u.email LIKE 'seed.%' ORDER BY u.email LIMIT 1`,
   );
   test.skip(!emp, 'no seeded employee (NOT VERIFIED)');
+  await sql(
+    `UPDATE onboarding.documents SET status = 'replaced'
+      WHERE employee_id = $1 AND type = 'certificate' AND slot = 3 AND status <> 'replaced'`,
+    [emp!.id],
+  );
   const doc = async (type: string, slot: number) =>
     (
       await sql<{ id: string; status: string }>(
@@ -73,10 +79,8 @@ test('E2E-ONB-04 documents: the employee uploads, the fake flags a certificate, 
     .poll(async () => (await doc('certificate', 3))?.status, { timeout: 30_000 })
     .toBe('needs_review');
   await emailWithSubject('hr.admin@shapla.test', flaggedAt, /needs your review|পর্যালোচনার অপেক্ষায়/);
-  // The recruiter gets the same notice; wait for it so the sign-in below cannot read it as its code.
+  // The recruiter gets the same notice.
   await emailWithSubject(RECRUITER, flaggedAt, /needs your review|পর্যালোচনার অপেক্ষায়/);
-  // staffSignIn looks back one second for its code, so let that window pass.
-  await new Promise((r) => setTimeout(r, 1500));
 
   // HR accepts with a reason; a short one is refused on the page.
   const hr = await staffSignIn(browser, baseURL!, RECRUITER, secrets[RECRUITER]!);
