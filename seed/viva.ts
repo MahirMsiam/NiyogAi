@@ -1,9 +1,9 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, max } from 'drizzle-orm';
 import type { SessionUser } from '@/modules/identity';
 import { user } from '@/modules/identity/infrastructure/schema';
 import { createAssessmentSummaries } from '@/modules/evaluation';
 import { createPipeline } from '@/modules/pipeline';
-import { applications, candidates } from '@/modules/pipeline/infrastructure/schema';
+import { applications, candidates, decisions } from '@/modules/pipeline/infrastructure/schema';
 import { createScheduling } from '@/modules/scheduling';
 import { vivaSlots } from '@/modules/scheduling/infrastructure/schema';
 import { createAuditWriter } from '@/shared/audit';
@@ -30,10 +30,32 @@ const staffUser = (u: { id: string; email: string; role: string }): SessionUser 
   }) as SessionUser;
 
 /**
+ * The decision behind a status the seed sets directly, so that statuses and decisions agree. It is timed
+ * halfway between the application's last decision and `now`.
+ */
+export async function seedDecision(
+  db: Db,
+  applicationId: string,
+  now: Date,
+  d: Pick<typeof decisions.$inferInsert, 'stage' | 'outcome' | 'actorType' | 'actorId' | 'reason' | 'aiBand'>,
+): Promise<void> {
+  const [last] = await db
+    .select({ at: max(decisions.decidedAt) })
+    .from(decisions)
+    .where(eq(decisions.applicationId, applicationId));
+  await db.insert(decisions).values({
+    ...d,
+    applicationId,
+    isOverride: false,
+    decidedAt: new Date((last!.at!.getTime() + now.getTime()) / 2),
+  });
+}
+
+/**
  * Viva slots for the two seeded panel users, a few applications waiting to book, and one booked viva with
  * one submitted score sheet. Everything goes through the scheduling and pipeline services, so the guards,
- * audit and events run as in the app. Only the step into viva_invited is set directly: its real path is the
- * whole assessment. Emails and background events are dropped (there is no worker during a seed).
+ * audit and events run as in the app. Only the step into viva_invited is set directly (with its assessment
+ * decision): its real path is the whole assessment. Emails and background events are dropped (there is no worker during a seed).
  */
 export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<void> {
   const clock = fixedClock(now.toISOString());
@@ -110,20 +132,32 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
     }
   }
 
+  const invite = async (applicationId: string) => {
+    await seedDecision(db, applicationId, now, {
+      stage: 'assessment',
+      outcome: 'advance',
+      actorType: 'system',
+      aiBand: 'advance',
+    });
+    await db
+      .update(applications)
+      .set({ status: 'viva_invited', statusChangedAt: now })
+      .where(eq(applications.id, applicationId));
+  };
+
   let booked = false;
   for (const job of jobs) {
     const rows = await db
       .select({ id: applications.id, uid: candidates.userId })
       .from(applications)
       .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+      .innerJoin(user, eq(user.id, candidates.userId))
       .where(and(eq(applications.jobPostingId, job.id), eq(applications.status, 'assessment_invited')))
-      .orderBy(applications.id)
+      // By email, not the random id: every run picks the same candidates.
+      .orderBy(user.email)
       .limit(INVITED_PER_JOB);
     for (const [i, a] of rows.entries()) {
-      await db
-        .update(applications)
-        .set({ status: 'viva_invited', statusChangedAt: now })
-        .where(eq(applications.id, a.id));
+      await invite(a.id);
       if (booked || i !== 0) continue;
       const [u] = await db.select().from(user).where(eq(user.id, a.uid));
       const cand = {
@@ -159,17 +193,15 @@ export async function seedViva(db: Db, jobs: SeededJob[], now: Date): Promise<vo
     .select({ id: applications.id, uid: candidates.userId, job: applications.jobPostingId })
     .from(applications)
     .innerJoin(candidates, eq(candidates.id, applications.candidateId))
+    .innerJoin(user, eq(user.id, candidates.userId))
     .where(eq(applications.status, 'assessment_invited'))
-    .orderBy(applications.id);
+    .orderBy(user.email);
   const nextSlot = new Map<string, number>();
   let past = 0;
   const bookInPast = async (a: (typeof spare)[number]) => {
     const [u] = await db.select().from(user).where(eq(user.id, a.uid));
     const cand = { ...staffUser(u!), role: 'candidate', accessLevel: 1, locale: 'en' } as SessionUser;
-    await db
-      .update(applications)
-      .set({ status: 'viva_invited', statusChangedAt: now })
-      .where(eq(applications.id, a.id));
+    await invite(a.id);
     const i = nextSlot.get(a.job) ?? 1;
     nextSlot.set(a.job, i + 1);
     const b = await scheduling.bookings.book(cand, { applicationId: a.id, slotId: slotIds.get(a.job)![i]! });
