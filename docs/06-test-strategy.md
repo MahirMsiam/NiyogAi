@@ -39,7 +39,7 @@ Mocks are only allowed at process boundaries (LLM, STT, SMTP, verifiers). The da
 | UNIT-ONB-01..n | Salary band check; approver ≠ drafter; offer expiry; check-in risk formula | ONB-01..05 |
 | UNIT-AST-FILTER-01..n | Access level → allowed chunks, for every level pair | AST-03 |
 | UNIT-AUDIT-01..n | Hash computation; canonical JSON; verify detects a modified, deleted or reordered entry | TRU-01 |
-| UNIT-FAIR-01..n | Pass rates and adverse-impact ratio; n < 10 suppression | TRU-03 |
+| UNIT-FAIR-01..n | Pass rates and adverse-impact ratio in whole numbers; n < 10 suppression; no single row fits fewer than 5 counts; the pause rule | TRU-03, TRU-05 |
 | UNIT-APP-01..n | Application form validation (each field, file type by signature, size); consent required; idempotent duplicate apply | APP-02..04 |
 | UNIT-PAUSE-01..n | Pause triggers (agreement < 85% over ≥ 20 samples; adverse-impact < 0.8 between two groups with n ≥ 10 that are also at least 3 standard errors apart); would-be declines route to review while paused; lifting requires HR admin + reason | DEC-07, TRU-05 |
 | UNIT-JOB-01..n | Publish validation; config freezing and versioning | JOB-01, CAR-01 |
@@ -56,10 +56,12 @@ Mocks are only allowed at process boundaries (LLM, STT, SMTP, verifiers). The da
 | INT-KB-01..n | Publish re-indexes; unpublished never retrieved | JOB-03 |
 | INT-PRC-01..n | Practice uses the practice bank only; daily caps | PRC-01..02 |
 | INT-AUDIT-TAMPER-01 | `UPDATE`/`DELETE` on the audit log fails for `niyog_app`; a manual edit as owner is detected by verify | TRU-01 |
-| INT-PAUSE-01 | Seeded audit disagreements trigger a pause; the next would-be decline lands in the review queue; lift restores automatic declines; all logged | DEC-07 |
+| INT-PAUSE-01 | Audit disagreements or a fairness breach trigger a pause, each with its own lift; the next would-be decline lands in the review queue; a lift does not pause again on the same people; all logged | DEC-07, TRU-05 |
 | INT-RET-01 | Retention purge removes PII and files, keeps anonymised statistics, and leaves the audit chain valid | IAM-03 |
 | INT-NTF-01..n | One email per transition (idempotency key); correct locale and template | NTF-01 |
-| INT-ANL-01..n | Funnel and time metrics match a reference SQL query on seed data | ANL-01..03 |
+| INT-FAIR-01..n | Who is counted and what passes; figures move only in whole tens; no exact count in the output | TRU-03, ANL-03 |
+| INT-MAP-01..n | Mapping edits: one audit entry per real change, no typed name in it; roles; two admins at once | TRU-03, TRU-01 |
+| INT-ANL-01..n | Funnel and time metrics match a reference SQL query on seed data; agreement, overrides and reviews match hand-counted fixtures | ANL-01, ANL-02, DEC-06 |
 | SEC-AUTH-*, SEC-AUTHZ-MATRIX, SEC-IDOR-01, SEC-CSRF, SEC-XSS, SEC-UPLOAD, SEC-SESSION, SEC-ERR, SEC-REDIR | 05 §4 | IAM-01, S-rows |
 | E2E-01 | Candidate: browse → sign in → apply → screened (advance) → email received in Mailpit → portal shows the assessment | CAR, APP, SCR |
 | E2E-02 | Candidate completes stages 1–3, including the voice recorder with a fake audio stream → advanced to viva | ASM |
@@ -67,6 +69,7 @@ Mocks are only allowed at process boundaries (LLM, STT, SMTP, verifiers). The da
 | E2E-04 | Candidate books a viva → panel scores → chair records selected | VIV |
 | E2E-05 | HR drafts an offer, a different HR admin approves, the candidate accepts → onboarding email → the assistant switches to employee mode | ONB, AST-06 |
 | E2E-06 | Practice session end to end | PRC |
+| E2E-ANL | HR admin reads the dashboard, changes job, filters overrides, changes a mapping; a recruiter sees no fairness section and is refused on both sub-pages; 360 px and axe in both languages (`dashboard.spec.ts`) | ANL-01..03, DEC-06, DEC-07, TRU-03 |
 | PERF-01 | k6: 50 virtual users browsing and applying for 10 min; non-AI p95 ≤ 500 ms, error rate < 1% | NFR |
 | PERF-02 | 200 queued screenings with the fake provider at production latency settings → all processed, none duplicated | SCR-07 |
 | PERF-03 | Lighthouse mobile: career page, job page, portal: LCP ≤ 2.5 s, CLS < 0.1, JS ≤ 170 KB | NFR, 02 §7 |
