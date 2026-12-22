@@ -187,11 +187,11 @@ So a warning means "look here", never "discrimination found", and the absence of
 
 ## Decisions
 
-**★ = matters most.** The default is what gets built if you say "go".
+**★ = matters most.** The default is what gets built if you say "go", **except D1: it has no default, so building waits until you answer A or B.**
 
 | # | Question | Default | If you choose otherwise |
 |---|---|---|---|
-| **D1 ★** | When does a fairness warning pause automatic declines? | **A: exactly as approved** (TRU-05, DEC-07): any ratio below 0.8 with n ≥ 10. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, which I recommend:** still show every warning, but pause only when the gap is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. Because it changes an approved requirement, I need you to choose it explicitly. |
+| **D1 ★** | When does a fairness warning pause automatic declines? | **No default, please choose.** **A: exactly as approved** (TRU-05, DEC-07): any ratio below 0.8 with n ≥ 10. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, which I recommend:** still show every warning, but pause only when the gap is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. It changes an approved requirement, so it needs your explicit choice. |
 | **D2 ★** | Which decision counts as "pass"? | The first final decision at the stage; later reversals do not change it. | Latest decision: figures match the final result, but appeals can hide a problem, and reversing one case can reveal that person's group. Changes one view column. |
 | **D3 ★** | Who sees group pass rates, and how exactly? | HR admin only; rates to 5%, sizes as ranges, updated every 10 decisions. In a small job HR admin can still sometimes work out exact counts (see residual risks). Recruiters see that a pause exists, which dimension and the ratio. | Recruiters too: one role list, but more people who review blind also see group data. Exact figures: easier to read, but F2 and F3 no longer hold. |
 | **D4 ★** | Where do the two times start? | At the candidate's application. | The proposal measured "from deadline to shortlist, and from vacancy to offer" (line 118 of the SMC proposal). Screening is rolling, so deadline to shortlist is often negative. Vacancy to offer is a second line on the page (`opens_at` to first offer) if you want it. |
@@ -247,7 +247,7 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 
 ## Residual risks
 
-- **Noise (D1).** Under the default rule most pauses will be false alarms, and HR may learn to lift them without looking.
+- **Noise (D1).** Under option A most pauses will be false alarms, and HR may learn to lift them without looking.
 - **Working backwards from totals.** The funnel is exact, so HR admin can usually tell how many applications the fairness table covers. With 20 covered and two genders both showing 10–19, each must be exactly 10, a rate of 30% is exactly 3 people, and the "too few" groups are empty. This fades as jobs grow. Closing it would mean rounding the funnel too, which ANL-01 needs exact.
 - **Changes not caused by decisions.** Editing a mapping regroups past applications at once, so HR admin could edit one university and compare before and after. Each edit is in the audit log.
 - **All-or-nothing rates.** If a group of 10 or more has a 0% or 100% rate, everyone's outcome in it is known. Hiding that would hide the worst unfairness, so it stays visible, to HR admin only.

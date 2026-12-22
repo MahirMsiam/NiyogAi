@@ -1,6 +1,6 @@
 # Plan 7 — Analytics and Fairness Monitor: Implementation Plan
 
-**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D11 in the design doc.** This plan builds the defaults; D1 option B is one marked step in A2.
+**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D11 in the design doc.** This plan builds the default (D1 has none: it needs an explicit A or B before Task A2 starts; the steps below show A, with B marked)s; D1 option B is one marked step in A2.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development (recommended) or superpowers:executing-plans. Steps use checkbox syntax. Read `node_modules/next/dist/docs/` before any page or route code (see `AGENTS.md`).
 
@@ -219,7 +219,7 @@ GROUP BY 1, 2
 
 - [ ] **Test first:** a unit test for `pauseWhy(t, pause)`: `adverse_impact` gives the dimension, ratio and limit; `audit_agreement` gives agreeing of samples and the 85% limit; an unexpected metric falls back to the cause label and does not throw.
 - [ ] Use it in the cause column of the pause history.
-- [ ] **PR 1 done when** the full pre-push list passes, an independent reviewer has read `git diff origin/main` against the review focus, and the PR text states what D1's default means in practice.
+- [ ] **PR 1 done when** the full pre-push list passes, an independent reviewer has read `git diff origin/main` against the review focus, and the PR text states which D1 option was built and what it means in practice.
 
 ---
 
@@ -334,7 +334,7 @@ createGroups({ db, audit }): {
 ### Task B7: End-to-end, documents, PR
 
 - [ ] **E2E-ANL** (`tests/e2e/dashboard.spec.ts`, mobile, bn and en): HR admin opens the dashboard, changes job, sees funnel and fairness, filters overrides, changes a mapping. A recruiter sees the dashboard without the fairness section and is refused on both sub-pages. No sideways page scroll at 360 px; axe finds nothing (helpers: `tests/e2e/helpers/axe.ts`, `plan6-layout.spec.ts`).
-- [ ] The hourly check also runs during e2e. With CI's 50 seeded candidates no group reaches 10, so nothing should pause; **with the default 500, all three seeded jobs pause** (D1 default). If a local e2e run on 500 fails on a decline, look there first.
+- [ ] The hourly check also runs during e2e. With CI's 50 seeded candidates no group reaches 10, so nothing should pause; **with the default 500, all three seeded jobs pause** under D1 = A. If a local e2e run on 500 fails on a decline, look there first.
 - [ ] Update documents:
   - `01-prd.md` §11: rows DEC-07/TRU-05, DEC-01..06, TRU-01..04 and ANL-01..03, each with the tests actually run.
   - `03-architecture.md`: remove `/staff/analytics/*`, add `/staff/fairness-groups`; in §F add the two tables and three views; in §B.4 drop trust as a consumer of `JobPublished`.
