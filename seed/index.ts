@@ -212,7 +212,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
           passingYear: c.passingYear,
           experienceYears: c.experienceYears,
           cvFileId: fileId,
-          consentVersion: 'consent.v1',
+          consentVersion: 'consent.v2',
           consentedAt: submittedAt,
           submittedAt,
           statusChangedAt: completedAt,
@@ -224,7 +224,7 @@ export async function runSeed(o: SeedOptions): Promise<{ secrets: Record<string,
         action: 'application.submitted',
         entityType: 'application',
         entityId: app!.id,
-        data: { jobPostingId: c.job.id, consentVersion: 'consent.v1' },
+        data: { jobPostingId: c.job.id, consentVersion: 'consent.v2' },
       });
       if (c.outcome === 'no_text') return;
 

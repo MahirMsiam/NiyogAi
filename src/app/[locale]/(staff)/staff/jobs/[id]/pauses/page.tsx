@@ -6,6 +6,7 @@ import type { Locale } from '@/shared/kernel';
 import { DataTable } from '@/ui/DataTable';
 import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../../../_guard';
+import { pauseWhy, stagesPausedTwice } from '../../../_pause-why';
 import { LiftForm } from './LiftForm';
 
 export default async function PausesPage({ params }: PageProps<'/[locale]/staff/jobs/[id]/pauses'>) {
@@ -36,35 +37,42 @@ export default async function PausesPage({ params }: PageProps<'/[locale]/staff/
       {result.value.length === 0 ? (
         <EmptyState message={t('empty')} />
       ) : (
-        <DataTable
-          caption={t('caption')}
-          rows={result.value}
-          rowKey={(r) => r.id}
-          columns={[
-            { key: 'stage', header: t('col.stage'), cell: (r) => t(`stage.${r.stage}`) },
-            { key: 'reason', header: t('col.reason'), cell: (r) => t(`cause.${r.reason}`) },
-            {
-              key: 'started',
-              header: t('col.started'),
-              cell: (r) => format.dateTime(r.startedAt, { dateStyle: 'medium' }),
-            },
-            {
-              key: 'status',
-              header: t('col.status'),
-              cell: (r) => (r.liftedAt ? t('lifted', { reason: r.liftReason ?? '' }) : t('active')),
-            },
-            {
-              key: 'action',
-              header: t('col.action'),
-              cell: (r) =>
-                r.liftedAt ? null : canLift ? (
-                  <LiftForm jobId={id} pauseId={r.id} />
-                ) : (
-                  <span className="text-muted-foreground">{t('adminOnly')}</span>
-                ),
-            },
-          ]}
-        />
+        <>
+          {stagesPausedTwice(result.value).map((stage) => (
+            <p key={stage} role="status" className="mb-4 max-w-prose font-medium">
+              {t('bothActive', { stage: t(`stage.${stage}`) })}
+            </p>
+          ))}
+          <DataTable
+            caption={t('caption')}
+            rows={result.value}
+            rowKey={(r) => r.id}
+            columns={[
+              { key: 'stage', header: t('col.stage'), cell: (r) => t(`stage.${r.stage}`) },
+              { key: 'reason', header: t('col.reason'), cell: (r) => pauseWhy(t, r) },
+              {
+                key: 'started',
+                header: t('col.started'),
+                cell: (r) => format.dateTime(r.startedAt, { dateStyle: 'medium' }),
+              },
+              {
+                key: 'status',
+                header: t('col.status'),
+                cell: (r) => (r.liftedAt ? t('lifted', { reason: r.liftReason ?? '' }) : t('active')),
+              },
+              {
+                key: 'action',
+                header: t('col.action'),
+                cell: (r) =>
+                  r.liftedAt ? null : canLift ? (
+                    <LiftForm jobId={id} pauseId={r.id} />
+                  ) : (
+                    <span className="text-muted-foreground">{t('adminOnly')}</span>
+                  ),
+              },
+            ]}
+          />
+        </>
       )}
     </>
   );

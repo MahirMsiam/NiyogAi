@@ -128,7 +128,20 @@ describe('INT-APP', () => {
       sql`SELECT consent_version, consented_at = ${clock.now().toISOString()}::timestamptz AS on_time
           FROM pipeline.applications`,
     );
-    expect(rows.rows).toEqual([{ consent_version: 'consent.v1', on_time: true }]);
+    expect(rows.rows).toEqual([{ consent_version: 'consent.v2', on_time: true }]);
+  });
+
+  it('a form opened before consent.v2 is accepted and stored as consent.v1', async () => {
+    const r = await pipeline.apply({
+      user: rahim,
+      jobSlug: 'mio',
+      form: { ...FORM, consentVersion: 'consent.v1' },
+      cv: { bytes: PDF, fileName: 'cv.pdf' },
+      now: clock.now(),
+    });
+    expect(r.ok).toBe(true);
+    const rows = await t.db.execute(sql`SELECT consent_version FROM pipeline.applications`);
+    expect(rows.rows).toEqual([{ consent_version: 'consent.v1' }]);
   });
 
   it('a second apply returns the existing application and writes nothing new', async () => {
