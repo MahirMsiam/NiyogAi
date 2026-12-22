@@ -75,6 +75,8 @@ const schema = z
     AUDIT_ANCHOR_EMAIL: z.email(),
     /** Lowest rank (full-text plus word similarity) at which a knowledge chunk counts as an answer source. */
     ASSISTANT_MIN_SCORE: z.coerce.number().min(0).max(2).default(0.3),
+    /** A group below this percentage of another group's pass rate is a fairness warning (ADR-008). Can only be raised. */
+    FAIRNESS_RATIO_LIMIT_PCT: z.coerce.number().int().min(80).max(95).multipleOf(5).default(80),
     LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error']).default('info'),
   })
   .refine((c) => !c.AI_FAKE || c.APP_ENV === 'dev' || c.APP_ENV === 'test', {

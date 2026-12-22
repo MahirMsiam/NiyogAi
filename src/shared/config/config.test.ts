@@ -70,6 +70,15 @@ describe('parseConfig', () => {
     );
   });
 
+  it('lets the fairness limit only be raised, in steps of 5', () => {
+    const limit = (v: string) =>
+      parseConfig({ ...validEnv, FAIRNESS_RATIO_LIMIT_PCT: v }).FAIRNESS_RATIO_LIMIT_PCT;
+    expect(parseConfig(validEnv).FAIRNESS_RATIO_LIMIT_PCT).toBe(80);
+    expect([limit('80'), limit('95')]).toEqual([80, 95]);
+    for (const v of ['75', '82', '100', '85.5', ''])
+      expect(() => limit(v), v).toThrow(/FAIRNESS_RATIO_LIMIT_PCT/);
+  });
+
   it('allows AI_FAKE only in dev and test', () => {
     expect(parseConfig({ ...validEnv, AI_FAKE: '1' }).AI_FAKE).toBe(true);
     expect(() => parseConfig({ ...validEnv, APP_ENV: 'demo', AI_FAKE: '1' })).toThrow(/AI_FAKE/);

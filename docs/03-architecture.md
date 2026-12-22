@@ -251,7 +251,7 @@ Envelope: `{ id: uuid, type, version: 1, occurredAt, actor: {type, id}, correlat
 | `Conversation`, `Message`, `PracticeSession` | assistant | assistant | the owning user | — | 30 days |
 | `EmailMessage` (outbox) | notify | notify | — | Unique `idempotency_key` | 30 days |
 | `AuditEntry` | trust (via `AuditWriter`) | trust | admin, auditors | Append-only, hash-chained, no PII | Kept for the life of the deployment |
-| `DeclinePause` | trust | trust | pipeline (checked in every banding transition), staff UI | At most one active pause per job and stage; lift needs HR admin + reason | Kept |
+| `DeclinePause` | trust | trust | pipeline (checked in every banding transition), staff UI | At most one active pause per job, stage and cause; each cause is lifted on its own; lift needs HR admin + reason | Kept |
 | Fairness group mappings (district→division, university→type) | trust | trust | trust read models | Editable by HR admin; changes logged | Kept |
 | `File` (CVs, audio, documents) | shared/storage, per owning module | storage | the owning module only | SHA-256, MIME by signature, size cap | With the owning record |
 
@@ -348,7 +348,7 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 | `evaluation.assessment_attempts` | `application_id, stage, status, started_at, deadline_at, submitted_at, integrity jsonb` | `UNIQUE(application_id, stage)` |
 | `evaluation.responses` | `attempt_id, question_id, answer_text, audio_file_id, transcript, score, evidence jsonb` | `UNIQUE(attempt_id, question_id)` |
 | `scheduling.viva_slots` | `id, job_posting_id, starts_at, ends_at, location, room, panel_user_ids uuid[], chair_user_id` | `CHECK(chair_user_id = ANY(panel_user_ids))`; `INDEX(job_posting_id, starts_at)` |
-| `trust.decline_pauses` | `id, job_posting_id, stage, reason (audit_agreement \| adverse_impact), metric jsonb, started_at, lifted_at, lifted_by, lift_reason` | `UNIQUE(job_posting_id, stage) WHERE lifted_at IS NULL` |
+| `trust.decline_pauses` | `id, job_posting_id, stage, reason (audit_agreement \| adverse_impact), metric jsonb, started_at, lifted_at, lifted_by, lift_reason` | `UNIQUE(job_posting_id, stage, reason) WHERE lifted_at IS NULL` |
 | `scheduling.bookings` | `slot_id, application_id, status` | `UNIQUE(slot_id) WHERE status='active'`; `UNIQUE(application_id) WHERE status='active'` |
 | `onboarding.offers` | `application_id, salary, status, drafted_by, approved_by, letter_version, accepted_at, accept_name, accept_ip` | `CHECK(approved_by <> drafted_by)`; `UNIQUE(application_id) WHERE status <> 'withdrawn'` |
 | `onboarding.documents` | `employee_id, type (nid/certificate), slot, status, file_id, mime, nid_number_enc, nid_last4, nid_purged_at, claim, outcome, outcome_reason, reviewed_by` | NID number (AES-256-GCM, `DATA_ENCRYPTION_KEY`) and scan (encrypted bytes in `storage.files`) are removed on replace and 90 days after joining; `UNIQUE(employee_id, type, slot) WHERE status <> 'replaced'` |

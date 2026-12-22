@@ -1,4 +1,4 @@
-import { createPauses } from '@/modules/trust';
+import { createPauses, type Pauses } from '@/modules/trust';
 import { Client } from 'pg';
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { createFakeEmailPort, createNotify } from '@/modules/notify';
 import { createPipeline, type Pipeline } from '@/modules/pipeline';
 import { createFakeTransport, createGateway, type AiConfig, type Purpose } from '@/shared/ai';
 import { createAuditWriter, verifyChain } from '@/shared/audit';
+import { withTx } from '@/shared/db/client';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import { fixedClock } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
@@ -20,6 +21,7 @@ import { createEvaluation, screenings } from './index';
 let t: TestDb;
 let rt: JobsRuntime | undefined;
 let pipeline: Pipeline;
+let pauses: Pauses;
 const clock = fixedClock('2026-11-27T10:00:00.000Z');
 const admin = { id: '00000000-0000-4000-8000-0000000000a1', role: 'hr_admin' as const };
 const rahim = {
@@ -113,6 +115,7 @@ async function setup(o: Options = {}) {
       },
     },
   });
+  pauses = createPauses({ db: t.db, clock, audit });
   createEvaluation({
     db: t.db,
     clock,
@@ -122,7 +125,7 @@ async function setup(o: Options = {}) {
     jobs,
     pipeline,
     files,
-    pauses: createPauses({ db: t.db, clock, audit }),
+    pauses,
     llm,
     stt: {
       transcribe: async () => {
@@ -178,7 +181,7 @@ async function setup(o: Options = {}) {
   });
   if (!config.ok) throw config.error;
   await jobs.publishJob(admin, job.value.id);
-  return { sent };
+  return { sent, jobId: job.value.id };
 }
 
 async function apply(bytes: Buffer = pdf([CV_LINES])) {
@@ -250,6 +253,23 @@ describe('Level 1 screening', () => {
     await setup({ script: () => reply(1) });
     await becomes(await apply(), 'declined');
     expect(await decisions()).toEqual([{ outcome: 'decline', ai_band: 'decline', is_override: false }]);
+  });
+
+  it.each([
+    ['holds a would-be decline for a person', 1, 'screen_review', 'borderline', 'decline_paused'],
+    ['still advances a strong CV', 4, 'assessment_invited', 'advance', null],
+  ])('a fairness pause %s', async (_name, rating, status, band, reviewReason) => {
+    const { jobId } = await setup({ script: () => reply(rating) });
+    await withTx(t.db, (tx) =>
+      pauses.trigger(tx, {
+        jobPostingId: jobId,
+        stage: 'screening',
+        reason: 'adverse_impact',
+        metric: { dimension: 'gender', ratio: 0.5, limit: 0.8 },
+      }),
+    );
+    await becomes(await apply(), status);
+    expect(await screening()).toMatchObject({ band, reviewReason });
   });
 
   it('image-only CV ends in needs_text_cv, and a text re-upload is screened', async () => {
