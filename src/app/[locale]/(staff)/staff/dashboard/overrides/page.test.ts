@@ -9,8 +9,12 @@ const overrides = vi.fn();
 vi.mock('@/container', () => ({
   getContainer: () => ({
     oversight: { overrides },
-    staffQueue: { listReviewJobs: async () => ({ ok: true, value: [] }) },
-    jobs: { getJobTitles: async () => new Map([[JOB, { titleBn: 'কাজ', titleEn: 'Decided job' }]]) },
+    analytics: {
+      jobsWithApplications: async () => ({
+        ok: true,
+        value: [{ id: JOB, titleBn: 'কাজ', titleEn: 'Decided job' }],
+      }),
+    },
   }),
 }));
 vi.mock('next-intl/server', () => ({
@@ -49,7 +53,6 @@ describe('override list page', () => {
     expect(html).not.toContain('<img');
     expect(html).toContain('&lt;img');
     expect(html).toContain(`?jobId=${JOB}&amp;stage=screening&amp;outcome=advance&amp;cursor=next`);
-    // A job with no case waiting stays selected, or the next submit would drop the filter.
     expect(html).toContain(`<option value="${JOB}" selected="">Decided job</option>`);
   });
 

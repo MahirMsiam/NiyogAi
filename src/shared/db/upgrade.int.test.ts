@@ -29,6 +29,7 @@ const NEW_TAGS = [
   '0029_assistant_chat',
   '0030_assistant_practice',
   '0031_fairness_analytics',
+  '0032_offers_application_idx',
 ];
 type Journal = { entries: { idx: number; when: number; tag: string }[] };
 const journal = (): Journal =>
@@ -184,10 +185,10 @@ describe('Plan 6 and 7 migrations on an existing database', () => {
     await raw?.container.stop();
   });
 
-  it('applies 0028..0031 on top of existing data, and a second run is a no-op', async () => {
+  it('applies 0028..0032 on top of existing data, and a second run is a no-op', async () => {
     const mdb = createDb(migPool);
     await runMigrations(raw.migratorUrl);
-    expect(await applied(mdb)).toBe(32);
+    expect(await applied(mdb)).toBe(33);
     for (const tag of NEW_TAGS) expect(journal().entries.some((e) => e.tag === tag)).toBe(true);
     for (const n of [
       'knowledge_documents',
@@ -205,7 +206,7 @@ describe('Plan 6 and 7 migrations on an existing database', () => {
       await mdb.execute(sql`SELECT max(id) AS i, max(created_at) AS c FROM platform.__drizzle_migrations`)
     ).rows[0];
     await runMigrations(raw.migratorUrl);
-    expect(await applied(mdb)).toBe(32);
+    expect(await applied(mdb)).toBe(33);
     expect(
       (await mdb.execute(sql`SELECT max(id) AS i, max(created_at) AS c FROM platform.__drizzle_migrations`))
         .rows[0],

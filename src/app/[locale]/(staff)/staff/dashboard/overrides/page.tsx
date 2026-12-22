@@ -42,17 +42,11 @@ export default async function OverridesPage({
     getTranslations('staff.review.band'),
     getFormatter(),
     list(),
-    c.staffQueue.listReviewJobs(user),
+    c.analytics.jobsWithApplications(user),
   ]);
   if (!result.ok || !jobsResult.ok) return <p role="alert">{t('forbidden')}</p>;
   const { data, nextCursor } = result.value;
   const title = (x: { titleBn: string; titleEn: string }) => (locale === 'bn' ? x.titleBn : x.titleEn);
-  const jobs = jobsResult.value.map((j) => ({ value: j.id, label: title(j) }));
-  // The job list holds only jobs with cases waiting; keep the filtered one selectable.
-  if (jobId && !jobs.some((j) => j.value === jobId)) {
-    const found = (await c.jobs.getJobTitles([jobId])).get(jobId);
-    if (found) jobs.push({ value: jobId, label: title(found) });
-  }
   const moreQs = new URLSearchParams({ ...filter, cursor: nextCursor ?? '' });
   return (
     <>
@@ -71,7 +65,7 @@ export default async function OverridesPage({
           label={t('job')}
           placeholder={t('all')}
           defaultValue={jobId ?? ''}
-          options={jobs}
+          options={jobsResult.value.map((j) => ({ value: j.id, label: title(j) }))}
         />
         <Select
           id="stage"

@@ -224,6 +224,13 @@
       "when": 1798524402056,
       "tag": "0031_fairness_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798610802056,
+      "tag": "0032_offers_application_idx",
+      "breakpoints": true
     }
   ]
 }
