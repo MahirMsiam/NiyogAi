@@ -396,7 +396,7 @@ createGroups({ db, audit }): {
 
 ## Verification table
 
-Fill in during the build. Statuses are only PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. The PASS rows for PR 1 were run at `9d1759e`: unit 798 of 798; the full integration suite 815 passed, 6 skipped (they need a real model). A3's four mutations (latest decision, no whole-tens cut, `since` on the decision time, pauses without their cause) each failed the intended test.
+Fill in during the build. Statuses are only PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. The PASS rows for PR 1 were run at `9d1759e`: unit 798 of 798; the full integration suite 815 passed, 6 skipped (they need a real model). A3's four mutations (latest decision, no whole-tens cut, `since` on the decision time, pauses without their cause) each failed the intended test. The PASS rows for PR 2 were run at `206cba4`: unit 855 of 855; integration 845 passed, the same 6 skipped; the full mobile e2e suite 43 of 43 before the review fixes, and the dashboard spec again after them.
 
 | Requirement or guarantee | Test | Task | Status |
 |---|---|---|---|
