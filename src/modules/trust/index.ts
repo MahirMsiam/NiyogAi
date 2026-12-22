@@ -16,3 +16,5 @@ export {
   type GroupMappings,
   type Groups,
 } from './application/groups';
+export { createAnalytics, type Analytics, type Duration, type JobAnalytics } from './application/analytics';
+export type { FunnelRow, FunnelStage } from './domain/funnel';

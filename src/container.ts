@@ -39,9 +39,11 @@ import {
   type Evaluation,
 } from '@/modules/evaluation';
 import {
+  createAnalytics,
   createFairness,
   createGroups,
   createPauses,
+  type Analytics,
   type Fairness,
   type Groups,
   type Pauses,
@@ -74,6 +76,7 @@ export type Container = {
   assessmentQueue: ReturnType<typeof assessmentQueue>;
   pauses: Pauses;
   fairness: Fairness;
+  analytics: Analytics;
   scheduling: Scheduling;
   onboarding: Onboarding;
   assistant: Assistant;
@@ -302,6 +305,7 @@ function build(): Container {
     }),
     pauses,
     fairness,
+    analytics: createAnalytics({ db, jobs }),
     scheduling,
     onboarding,
     assistant,
