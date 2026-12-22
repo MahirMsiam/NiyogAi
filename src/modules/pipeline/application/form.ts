@@ -70,7 +70,7 @@ export const DISTRICTS = [
 ] as const;
 
 /** Every consent text a candidate can have agreed to; add a new one when the wording changes. */
-export const CONSENT_VERSIONS = ['consent.v1'] as const;
+export const CONSENT_VERSIONS = ['consent.v1', 'consent.v2'] as const;
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 

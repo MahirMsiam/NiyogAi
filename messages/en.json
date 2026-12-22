@@ -187,7 +187,8 @@
     "cvRequired": "Choose your CV file.",
     "consentLegend": "Consent",
     "consent": {
-      "v1": "I agree that Niyog AI may process my answers and CV to assess this application. AI scores Level 1 without my name, university, district or gender, and a person reviews borderline results. I can ask for a human review of any automated decision."
+      "v1": "I agree that Niyog AI may process my answers and CV to assess this application. AI scores Level 1 without my name, university, district or gender, and a person reviews borderline results. I can ask for a human review of any automated decision.",
+      "v2": "I agree that Niyog AI may process my answers and CV to assess this application. AI scores Level 1 without my name, university, district or gender, and a person reviews borderline results. I can ask for a human review of any automated decision. My gender, district and university are also used to compare results between groups of candidates, to check that selection is fair."
     },
     "consentRequired": "You need to agree before you can apply.",
     "submit": "Submit application",

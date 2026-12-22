@@ -56,5 +56,5 @@ export const FORM = {
   phone: '01712345678',
   fullName: 'Rahim Uddin',
   preferredLocale: 'bn',
-  consentVersion: 'consent.v1',
+  consentVersion: 'consent.v2',
 };
