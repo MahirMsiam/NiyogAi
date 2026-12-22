@@ -100,8 +100,8 @@ function reviewer(user: SessionUser): Result<SessionUser> {
   return staff.ok ? requireRole(staff.value, REVIEWERS) : staff;
 }
 
-const encode = (d: Date, id: string) => Buffer.from(`${d.toISOString()}|${id}`).toString('base64url');
-function decode(cursor: string): { at: Date; id: string } | null {
+export const encode = (d: Date, id: string) => Buffer.from(`${d.toISOString()}|${id}`).toString('base64url');
+export function decode(cursor: string): { at: Date; id: string } | null {
   const [iso, id] = Buffer.from(cursor, 'base64url').toString().split('|');
   const at = new Date(iso ?? '');
   return id && isUuid(id) && !Number.isNaN(at.getTime()) ? { at, id } : null;
