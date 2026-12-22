@@ -216,29 +216,29 @@ It does not mention comparing results by gender, district and university, and th
 
 ## Security matrix
 
-Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. Nothing is built, so every applicable row is NOT VERIFIED. Test names are defined in the plan.
+Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. PASS means the named test passed on a developer machine on 2026-12-23; nothing is deployed. Test names are defined in the plan.
 
 | Threat/control | Applicability | Risk | Mitigation | Verification | Status | Owner |
 |---|---|---|---|---|---|---|
-| Wrong role reads fairness, overrides or mappings | Yes | High | `requireStaff` + `requireRole` in each service, before any query | `analytics-authz.test.ts`: every function × every role, no MFA, no session, with a database that throws if touched | NOT VERIFIED | Repo owner |
-| A group's exact count is worked out | Yes | High | No size or rate for small groups; ranges and 5% steps for the rest; HR admin only. Reduced, not removed: totals from the funnel can still reveal it in small jobs | UNIT-FAIR: no single row fits fewer than 5 counts; small and empty groups look the same | NOT VERIFIED | Repo owner |
-| A reviewer decides one case and reads the group from the change | Yes | High | Whole-tens cohort; first decision only | INT-FAIR: after a full ten, 9 more decisions or one reversal leave the output unchanged | NOT VERIFIED | Repo owner |
-| Subtracting two filtered views | Yes | Medium | The only input is one job id | INT-FAIR: an extra parameter has no effect | NOT VERIFIED | Repo owner |
-| Protected data in the audit log or pause metric | Yes | High | Metric is dimension, rounded ratio and limit; mapping entries hold a district or row id with from and to | INT-PAUSE-01 checks the exact keys of both payloads | NOT VERIFIED | Repo owner |
-| Candidates' group data is compared without telling them | Yes | High | `consent.v2` (D12); the view leaves out `consent.v1` | INT-FAIR: a `consent.v1` application is not counted. Legal fit is for the R8 review | NOT VERIFIED | Repo owner |
-| Protected data in an AI prompt | Yes | High | `trust` does not import the AI gateway; no other module reads the two views with group data | `guarantees.test.ts` scans the source | NOT VERIFIED | Repo owner |
-| Protected data in logs | Yes | Medium | New code logs nothing itself; errors carry a code and correlation id | Review; no new logger call in the diff | NOT VERIFIED | Repo owner |
-| SQL injection by job id or university name | Yes | High | Bound parameters only; UUID and Zod checks first | Semgrep `niyog-string-built-sql`; a name containing quotes is stored as text | NOT VERIFIED | Repo owner |
-| Stored XSS from a typed university or a reason | Yes | Medium | React escaping; no raw HTML | Component test with an `<img onerror>` name | NOT VERIFIED | Repo owner |
-| CSRF or replay on the mapping POST | Yes | Medium | `src/proxy.ts` refuses a foreign `Origin`; `Idempotency-Key` and rate limit from `vivaRoute` | `fairness-groups-route.test.ts` | NOT VERIFIED | Repo owner |
-| An admin edits a mapping to hide a warning or probe one university | Yes | Medium | Every edit is in the audit chain with the actor; 5% steps blur the effect | INT-MAP: one audit entry per change | NOT VERIFIED | Repo owner |
-| App role deletes mappings | Yes | Low | `REVOKE DELETE` in the migration | INT-MAP: a delete as `niyog_app` fails | NOT VERIFIED | Repo owner |
-| Slow query exhausts the database | Yes | Medium | Pages read one job. The hourly check reads the decisions of **all** jobs to find recent ones. The existing 5 s statement timeout (`client.ts`) limits both, but a check that times out starts no pause | INT-ANL-PERF at 5,000 applications, including the check | NOT VERIFIED | Repo owner |
+| Wrong role reads fairness, overrides or mappings | Yes | High | `requireStaff` + `requireRole` in each service, before any query | `analytics-authz.test.ts`: every function × every role and no MFA, with a database that throws if touched; no session: `fairness-groups-route.test.ts` | PASS | Repo owner |
+| A group's exact count is worked out | Yes | High | No size or rate for small groups; ranges and 5% steps for the rest; HR admin only. Reduced, not removed: totals from the funnel can still reveal it in small jobs | UNIT-FAIR: no single row fits fewer than 5 counts; small and empty groups look the same | PASS for a single row. Combining rows or totals: open, see residual risks | Repo owner |
+| A reviewer decides one case and reads the group from the change | Yes | High | Whole-tens cohort; first decision only | INT-FAIR: after a full ten, 9 more decisions or one reversal leave the output unchanged | PASS | Repo owner |
+| Subtracting two filtered views | Yes | Medium | The only input is one job id | INT-FAIR: an extra parameter has no effect | PASS | Repo owner |
+| Protected data in the audit log or pause metric | Yes | High | Metric is dimension, rounded ratio and limit; mapping entries hold a district or row id with from and to | INT-PAUSE-01 checks the exact keys of both payloads | PASS | Repo owner |
+| Candidates' group data is compared without telling them | Yes | High | `consent.v2` (D12); the view leaves out `consent.v1` | INT-FAIR: a `consent.v1` application is not counted. Legal fit is for the R8 review | PASS for the technical part. Legal fit: NOT VERIFIED | Repo owner |
+| Protected data in an AI prompt | Yes | High | `trust` does not import the AI gateway; no other module reads the two views with group data | `guarantees.test.ts` scans the source | PASS | Repo owner |
+| Protected data in logs | Yes | Medium | New code logs only a failing scheduled check, with query values stripped (`safeError`) | Review of every new logger call | PASS | Repo owner |
+| SQL injection by job id or university name | Yes | High | Bound parameters only; UUID and Zod checks first | Semgrep `niyog-string-built-sql`; a name containing quotes is stored as text | PASS | Repo owner |
+| Stored XSS from a typed university or a reason | Yes | Medium | React escaping; no raw HTML | Component test with an `<img onerror>` name | PASS | Repo owner |
+| CSRF or replay on the mapping POST | Yes | Medium | `src/proxy.ts` refuses a foreign `Origin`; `Idempotency-Key` and rate limit from `vivaRoute` | `fairness-groups-route.test.ts` | PASS for replay and roles. A foreign `Origin` on this route: NOT VERIFIED (the shared proxy rule is tested in `security-headers.spec.ts`) | Repo owner |
+| An admin edits a mapping to hide a warning or probe one university | Yes | Medium | Every edit is in the audit chain with the actor; 5% steps blur the effect | INT-MAP: one audit entry per change | PASS | Repo owner |
+| App role deletes mappings | Yes | Low | `REVOKE DELETE` in the migration | INT-MAP: a delete as `niyog_app` fails | PASS | Repo owner |
+| Slow query exhausts the database | Yes | Medium | Pages read one job. The hourly check reads the decisions of **all** jobs to find recent ones. The existing 5 s statement timeout (`client.ts`) limits both, but a check that times out starts no pause | INT-ANL-PERF at 5,000 applications, including the check | PASS | Repo owner |
 | File upload, SSRF, external calls | No | – | The feature has none | – | NOT APPLICABLE | – |
 
 ## Performance
 
-Expected indexes, all existing: `applications(job_posting_id, status)`, `decisions(application_id)`, `audit_samples(job_posting_id, stage, reviewed_at)`, `review_requests(application_id, stage)`. A job with 5,000 applications has at most about 15,000 decision rows. I expect that to fit the PRD's 500 ms API target with no new index, but I have not run it. The plan measures it at 500 and 5,000 and adds an index, in its own migration, only if the target is missed.
+Indexes, all existing except the one below: `applications(job_posting_id, status)`, `decisions(application_id)`, `audit_samples(job_posting_id, stage, reviewed_at)`, `review_requests(application_id, stage)`. A job with 5,000 applications has at most about 15,000 decision rows. Measured at 5,000 applications: the fairness figures and the hourly check stayed under 0.3 s. The hiring times took about 2 s once the offers table held 10,000 rows, so migration `0032_offers_application_idx` adds an index; with it they take about 40 ms.
 
 ## Interface
 

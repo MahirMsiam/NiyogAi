@@ -61,6 +61,10 @@ test('HR admin reads the dashboard, filters overrides and changes a mapping', as
   await page.getByRole('button', { name: 'Filter' }).click();
   await expect(page).toHaveURL(/stage=screening&outcome=advance/);
   await expect(rows.nth(1)).toContainText('Advanced');
+  await page.getByLabel('Decision', { exact: true }).selectOption('decline');
+  await page.getByRole('button', { name: 'Filter' }).click();
+  await expect(page).toHaveURL(/outcome=decline/);
+  await expect(rows.filter({ hasText: 'Advanced' })).toHaveCount(0);
 
   await page.goto('/en/staff/dashboard/groups');
   await page.getByRole('button', { name: 'Save university' }).click();
