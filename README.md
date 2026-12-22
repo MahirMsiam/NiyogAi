@@ -19,7 +19,7 @@ pnpm seed
 pnpm dev
 ```
 
-Note: `pnpm seed` can be re-run, but each run deletes ALL applications on the three seed job slugs, including those of non-seed users.
+Note: `pnpm seed` can be re-run, but each run deletes ALL applications on the three seed job slugs, including those of non-seed users, and ALL knowledge documents, practice questions and practice usage counters.
 
 Scripts (from `package.json`):
 

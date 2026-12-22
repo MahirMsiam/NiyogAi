@@ -405,14 +405,15 @@ Fill in during the build. Statuses are only PASS, FAIL, NOT VERIFIED or NOT APPL
 | ANL-03, TRU-03, F1 pass rates and ratio | UNIT-FAIR, INT-FAIR | A1–A3 | PASS |
 | TRU-03 mappings editable and logged | INT-MAP, E2E-ANL | B4, B6 | PASS |
 | TRU-05, DEC-07, F5 warning pauses; a lift holds | INT-PAUSE-01 | A3 | PASS |
-| DEC-07 dashboard shows the pause and why | `pauseWhy` test, `dashboard/page.test.ts`, `pauses/page.test.ts` | A4, B5 | PASS (no e2e run had an active pause) |
+| DEC-07 dashboard shows the pause and why | `pauseWhy` test, `dashboard/page.test.ts`, `pauses/page.test.ts` | A4, B5 | PASS |
+| DEC-07 the same in a browser, with a pause active | none yet | – | NOT VERIFIED |
 | DEC-06 filterable override list | INT-ANL-02, E2E-ANL | B3, B6 | PASS |
 | F2 small groups hidden | UNIT-FAIR | A2 | PASS |
 | F3 changes only in whole tens | INT-FAIR | A3 | PASS |
 | TRU-02, F4 no protected data in audit, metric or AI | INT-PAUSE-01, INT-MAP, `guarantees.test.ts` | A3, B4 | PASS |
 | Roles and second factor | `analytics-authz.test.ts`, `fairness-groups-route.test.ts` | B4, B5 | PASS |
-| Query time at 5,000 applications | INT-ANL-PERF | B2 | PASS with migration 0032 (FAIL without it: about 2 s at 10,000 offers) |
-| Upgrade from an existing database | `upgrade.int.test.ts` | A1 | PASS |
+| Query time at 5,000 applications, with migration 0032 (about 2 s at 10,000 offers without it) | INT-ANL-PERF (manual measurement) | B2 | PASS for the median of 5 calls (one call took 1.7 s, cause not found). p95 under load: NOT VERIFIED |
+| Upgrade from an existing database | `upgrade.int.test.ts` | A1 | PASS without existing pause rows. With them: NOT VERIFIED |
 | D12 `consent.v2` stored, `consent.v1` not counted | INT-APP-01, INT-FAIR | A1, A5 | PASS |
 | University types correct | HR review | – | NOT VERIFIED |
 | Bangla wording; screen-reader pass | HR; a person | – | NOT VERIFIED |
