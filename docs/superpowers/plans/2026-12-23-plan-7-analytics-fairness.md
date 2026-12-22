@@ -1,6 +1,6 @@
 # Plan 7 — Analytics and Fairness Monitor: Implementation Plan
 
-**Status (2026-12-23):** DRAFT for the architecture gate. Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. **Building waits for the owner's answers to D1–D12 in the design doc.** This plan builds the defaults. D1 has none: Task A2 needs an explicit A or B before it starts. The steps show A, and B is one marked step in A2.
+**Status (2026-12-23):** APPROVED by the owner (D1 = B, defaults for D2–D12). Nothing is built, tested or deployed. Written from the design doc and a read of `main` at `5e11821`; no command or SQL here has been run. This plan builds the approved decisions in the design doc.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development (recommended) or superpowers:executing-plans. Steps use checkbox syntax. Read `node_modules/next/dist/docs/` before any page or route code (see `AGENTS.md`).
 
@@ -177,10 +177,10 @@ export function compare(counts: GroupCount[], limitPct: number): Comparison;
   - One group of 10 or more, or nobody passed → `no_ratio`, no breach.
   - Every group of the dimension is always listed, in the fixed order. `unmapped` adds a last line: `not_compared` with a size range from 10 up, otherwise `too_few`; it is never the reference and never a breach.
   - With `limitPct` 90, 12/25 against 15/25 warns. The cases above use 80.
-  - `breach` holds the lowest ratio over all dimensions. Tied top rates are both `highest`.
+  - Tied top rates are both `highest`. `breach` follows the pair rule below, over all dimensions.
   - For every `n` from 10 to 99 and every `passed`: no displayed pair (`size`, `ratePct`) fits fewer than 5 real counts.
 - [ ] Implement. Compare in whole numbers: warn when `100 * p * bestN < limitPct * bestP * n`. Shown ratio: `Math.floor((20 * p * bestN) / (n * bestP)) / 20`.
-- [ ] **Only if the owner chose D1 = B:** warning lines do not change, but `breach` does. Look at **every pair** of compared groups in a dimension. A pair counts when the lower rate is below the limit against the higher one, by the same whole-number test, **and** `(high - low) / sqrt(q * (1 - q) * (1/nLow + 1/nHigh)) >= 3`, where `q` is the pooled rate. `breach` is the lowest ratio **among the pairs that count**, rounded down like the shown ratio. Update the text of TRU-05 and DEC-07 in the PRD in the same commit. Tests:
+- [ ] **`breach` (D1 = B)** is stricter than the warning lines. Look at **every pair** of compared groups in a dimension. A pair counts when the lower rate is below the limit against the higher one, by the same whole-number test, **and** `(high - low) / sqrt(q * (1 - q) * (1/nLow + 1/nHigh)) >= 3`, where `q` is the pooled rate. `breach` is the lowest ratio **among the pairs that count**, rounded down like the shown ratio. Update the text of TRU-05 and DEC-07 in the PRD in the same commit. Tests:
   - 7/10 against 9/10 warns without a breach. 60/200 against 120/200 is a breach of 0.5.
   - **A noisy group with the lowest ratio:** 90/100, 6/10 and 68/100. The 6/10 group has the lowest ratio (0.67) at only 2.7 standard errors, so the breach is 0.75, from 68/100.
   - **A noisy reference:** 9/10, 320/400 and 232/400. The third group is a breach of 0.70 against the second, although it is only 2.0 standard errors below the first.
@@ -232,7 +232,7 @@ GROUP BY 1, 2
   - **Pause:** a breach at screening pauses screening only, writes one audit entry and leaves the chain intact. The metric has exactly the keys `dimension`, `ratio`, `limit`. The next would-be decline is held as `decline_paused` and an advance still advances.
   - A viva breach never pauses. A job and stage with no counted decision in the last 24 hours is skipped.
   - Running `check` twice, and twice at once, gives one active pause and one audit entry.
-  - **Lift**, with a clock the test moves forward at each step (`fixedClock` never moves, so nothing would ever be "after" a lift). Use 10 of 10 men and 1 of 10 women passing wherever a breach is needed; it breaches under D1 = A and B.
+  - **Lift**, with a clock the test moves forward at each step (`fixedClock` never moves, so nothing would ever be "after" a lift). Use 10 of 10 men and 1 of 10 women passing wherever a breach is needed; it breaches under the 3-standard-error rule too.
     1. A breach pauses the job. Twenty more applications, 10 men and 10 women, are then held as `borderline`.
     2. HR admin lifts the pause. The next check does nothing.
     3. HR decides the 20 held cases: 10 of 10 men pass, 1 of 10 women. The next check **still does nothing**. Filtering on the final decision's time would pause here.
@@ -259,7 +259,7 @@ GROUP BY 1, 2
 
 ### Task A5: Tell candidates (D12)
 
-This ships in the same PR as the check, so that no comparison runs before the text exists. **If the owner chose another D12 option,** remove the two `consent.v1` conditions in A1 and their test cases. **Keep the security row:** the risk is then accepted, not gone, so restate its mitigation and what remains. For the hint-only option, add the sentence as a hint beside the three fields instead of the consent and seed steps below. The PRD step applies to every option.
+This ships in the same PR as the check, so that no comparison runs before the text exists. The owner chose `consent.v2`.
 
 **Files:** modify `src/modules/pipeline/application/form.ts`, `src/app/[locale]/(candidate)/apply/[slug]/ApplyForm.tsx`, `messages/{bn,en}.json`, `seed/index.ts`, `tests/helpers/cv.ts`, `src/modules/pipeline/pipeline.int.test.ts`, `docs/01-prd.md`.
 
@@ -268,7 +268,7 @@ This ships in the same PR as the check, so that no comparison runs before the te
 - [ ] `seed/index.ts:215` and `:227` use `consent.v2`. A database seeded before this shows no fairness figures until it is seeded again.
 - [ ] PRD APP-02: say that district and university are also used for fairness statistics.
 - [ ] Commit `feat(pipeline): consent.v2 covers the fairness comparison`.
-- [ ] **PR 1 done when** the full pre-push list passes, an independent reviewer has read `git diff origin/main` against the review focus, and the PR text states which D1 option was built and what it means in practice.
+- [ ] **PR 1 done when** the full pre-push list passes, an independent reviewer has read `git diff origin/main` against the review focus, and the PR text states the D1 = B rule and what it means in practice.
 
 ---
 
@@ -384,7 +384,7 @@ createGroups({ db, audit }): {
 ### Task B7: End-to-end, documents, PR
 
 - [ ] **E2E-ANL** (`tests/e2e/dashboard.spec.ts`, mobile, bn and en): HR admin opens the dashboard, changes job, sees funnel and fairness, filters overrides, changes a mapping. A recruiter sees the dashboard without the fairness section and is refused on both sub-pages. No sideways page scroll at 360 px; axe finds nothing (helpers: `tests/e2e/helpers/axe.ts`, `plan6-layout.spec.ts`).
-- [ ] The hourly check also runs during e2e. With CI's 50 seeded candidates no group reaches 10, so nothing should pause; **with the default 500, all three seeded jobs pause** under D1 = A. If a local e2e run on 500 fails on a decline, look there first.
+- [ ] The hourly check also runs during e2e. With CI's 50 seeded candidates no group reaches 10, so nothing should pause; by calculation none of the three seeded jobs pauses at the default 500 either. If a local e2e run fails on a decline, look there first.
 - [ ] Update documents:
   - `01-prd.md` §11: rows DEC-07/TRU-05, DEC-01..06, TRU-01..04 and ANL-01..03, each with the tests actually run.
   - `03-architecture.md`: remove `/staff/analytics/*`, add `/staff/fairness-groups`; in §F add the two tables and four views; in §B.4 drop trust as a consumer of `JobPublished`.

@@ -1,10 +1,10 @@
 # Plan 7 — Analytics and fairness monitor: design
 
-**Status:** DRAFT for the architecture gate (2026-12-23). Nothing is built. Base: `main` at `5e11821` (Plans 1–6 merged). Branch `docs/plan-7-analytics`.
+**Status:** APPROVED by the owner on 2026-12-23: **D1 = B**, and the defaults for D2–D12. Nothing is built. Base: `main` at `5e11821` (Plans 1–6 merged). Branch `docs/plan-7-analytics`.
 **Spec it extends:** `docs/01-prd.md` ANL-01..03, TRU-03, TRU-05, DEC-06, DEC-07, APP-02; `docs/02-design-system.md` (`FairnessChart`); `docs/03-architecture.md` §B.5, §C; ADR-008.
 **Plan:** `docs/superpowers/plans/2026-12-23-plan-7-analytics-fairness.md`.
 
-**The owner decides D1–D12 below. D1–D4 and D12 matter most.** D1 is the one to read even if you read nothing else: the approved pause rule will pause almost every job, including perfectly fair ones.
+**D1–D12 below are decided. D1–D4 and D12 matter most.** D1 changes the PRD: its original pause rule (option A) would pause almost every job, including perfectly fair ones.
 
 ## Intent
 
@@ -191,11 +191,11 @@ So a warning means "look here", never "discrimination found", and the absence of
 
 ## Decisions
 
-**★ = matters most.** The default is what gets built if you say "go", **except D1: it has no default, so building waits until you answer A or B.**
+**★ = matters most.** **The owner approved B for D1 and the default for every other row.**
 
 | # | Question | Default | If you choose otherwise |
 |---|---|---|---|
-| **D1 ★** | When does a fairness warning pause automatic declines? | **No default, please choose.** **A: as approved** (TRU-05, DEC-07), any ratio below 0.8 with n ≥ 10, **with these refinements:** the reference group also needs 10 or more; "not mapped" and `consent.v1` applications are left out; figures move in whole tens; after a lift, only later applications count. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, which I recommend:** the same refinements, and still every warning, but pause only when a gap below 0.8 between two groups is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. It changes an approved requirement, so it needs your explicit choice. |
+| **D1 ★** | When does a fairness warning pause automatic declines? | **Decided: B** (right-hand column). **A, not chosen: the PRD's original rule** (TRU-05, DEC-07), any ratio below 0.8 with n ≥ 10, **with these refinements:** the reference group also needs 10 or more; "not mapped" and `consent.v1` applications are left out; figures move in whole tens; after a lift, only later applications count. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, chosen:** the same refinements, and still every warning, but pause only when a gap below 0.8 between two groups is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. It changes an approved requirement; the owner chose it explicitly. |
 | **D2 ★** | Which decision counts as "pass"? | The first final decision at the stage; later reversals do not change it. | Latest decision: figures match the final result, but appeals can hide a problem, and reversing one case can reveal that person's group. Changes one view column. |
 | **D3 ★** | Who sees group pass rates, and how exactly? | HR admin only; rates to 5%, sizes as ranges, updated every 10 decisions. In a small job HR admin can still sometimes work out exact counts (see residual risks). Recruiters see that a pause exists, which dimension and the ratio. | Recruiters too: one role list, but more people who review blind also see group data. Exact figures: easier to read, but F2 and F3 no longer hold. |
 | **D4 ★** | Where do the two times start? | At the candidate's application. | The proposal measured "from deadline to shortlist, and from vacancy to offer" (line 118 of the SMC proposal). Screening is rolling, so deadline to shortlist is often negative. Vacancy to offer is a second line on the page (`opens_at` to first offer) if you want it. |
@@ -206,7 +206,7 @@ So a warning means "look here", never "discrimination found", and the absence of
 | D9 | Can mapping rows be deleted? | No. Change the type instead; every change is logged. | Deleting needs one more action and a rule for districts. |
 | D10 | Does the override list name who decided? | No: candidate code, stage, AI band, decision, reason, date. The person is in the audit log. | Showing the person needs a lookup in `identity`. |
 | D11 | Is the viva stage in the fairness table? | Yes, with a warning but no pause. | Leave it out: less to read, but the only fully human stage goes unwatched. |
-| **D12 ★** | What are candidates told about the comparison? | **`consent.v2`, which I recommend.** It is `consent.v1` plus one sentence: "My gender, district and university are also used to compare results between groups of candidates, to check that selection is fair." Applications made under `consent.v1` stay out of the fairness figures. | Details below the table. (a) A hint on the form and no new consent: less work, but no record of who was told. (b) `consent.v2`, with `consent.v1` applications included: no gap in the figures, but it uses data in a way those candidates were not told about. |
+| **D12 ★** | What are candidates told about the comparison? | **`consent.v2`.** It is `consent.v1` plus one sentence: "My gender, district and university are also used to compare results between groups of candidates, to check that selection is fair." Applications made under `consent.v1` stay out of the fairness figures. | Details below the table. (a) A hint on the form and no new consent: less work, but no record of who was told. (b) `consent.v2`, with `consent.v1` applications included: no gap in the figures, but it uses data in a way those candidates were not told about. |
 
 **About D12.** Today the candidate agrees to this text (`messages/en.json`, `apply.consent.v1`):
 
@@ -260,7 +260,7 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 
 ## Residual risks
 
-- **Noise (D1).** Under option A most pauses will be false alarms, and HR may learn to lift them without looking.
+- **Noise (D1).** Under option A most pauses would be false alarms. Under the chosen B some still are, and real gaps in small jobs are missed (table above), so a job without a pause is not shown to be fair.
 - **Working backwards from totals.** The funnel is exact, so HR admin can usually tell how many applications the fairness table covers. With 20 covered and two genders both showing 10–19, each must be exactly 10, a rate of 30% is exactly 3 people, and the "too few" groups are empty. This fades as jobs grow. Closing it would mean rounding the funnel too, which ANL-01 needs exact.
 - **Unfairness towards `consent.v1` applicants is not seen** by the monitor, because they are left out (D12). This risk goes away if D12 (b) is chosen. Agreement sampling still covers them.
 - **Changes not caused by decisions.** Editing a mapping regroups past applications at once, so HR admin could edit one university and compare before and after. Each edit is in the audit log.
