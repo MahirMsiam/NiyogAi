@@ -261,6 +261,7 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 ## Residual risks
 
 - **Noise (D1).** Under option A most pauses would be false alarms. Under the chosen B some still are, and real gaps in small jobs are missed (table above), so a job without a pause is not shown to be fair.
+- **Working backwards from the ratio.** A row's rate and ratio together can fit only one count: 10% against 75% with ratio 0.10 is 1 of 10. HR admin only, and F3 still holds.
 - **Working backwards from totals.** The funnel is exact, so HR admin can usually tell how many applications the fairness table covers. With 20 covered and two genders both showing 10–19, each must be exactly 10, a rate of 30% is exactly 3 people, and the "too few" groups are empty. This fades as jobs grow. Closing it would mean rounding the funnel too, which ANL-01 needs exact.
 - **Unfairness towards `consent.v1` applicants is not seen** by the monitor, because they are left out (D12). This risk goes away if D12 (b) is chosen. Agreement sampling still covers them.
 - **Changes not caused by decisions.** Editing a mapping regroups past applications at once, so HR admin could edit one university and compare before and after. Each edit is in the audit log.

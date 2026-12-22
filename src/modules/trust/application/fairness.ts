@@ -75,7 +75,7 @@ export function createFairness(deps: Deps) {
           gte(stageOutcomes.outcomeAt, new Date(now.getTime() - DAY_MS)),
         ),
       )
-      // The same order in every check, so two overlapping ones do not deadlock.
+      // The same order in every check makes a deadlock unlikely; if one happens, the retry or the next hour covers it.
       .orderBy(stageOutcomes.jobPostingId, stageOutcomes.stage);
     const found: Parameters<Pauses['trigger']>[1][] = [];
     for (const r of recent) {

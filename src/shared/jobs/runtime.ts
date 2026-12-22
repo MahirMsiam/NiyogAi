@@ -135,9 +135,14 @@ export function createJobsRuntime(deps: {
           { batchSize: 1, pollingIntervalSeconds, includeMetadata: true },
           async ([job]: JobWithMetadata[]) => {
             if (!job) return;
-            await runWithContext({ correlationId: `cron:${name}:${job.id}` }, () =>
-              withTx(deps.db, (tx) => c.fn(job.createdOn, tx)),
-            );
+            try {
+              await runWithContext({ correlationId: `cron:${name}:${job.id}` }, () =>
+                withTx(deps.db, (tx) => c.fn(job.createdOn, tx)),
+              );
+            } catch (err) {
+              logger.warn({ cron: name, err }, 'cron failed; pg-boss will retry');
+              throw err;
+            }
           },
         );
       }

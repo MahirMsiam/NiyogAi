@@ -55,16 +55,23 @@ export function compare(counts: GroupCount[], limitPct: number): Comparison {
   let breach: Comparison['breach'] = null;
   let lowest = Infinity; // unrounded, so that the right dimension is named
   for (const dimension of Object.keys(DIMENSIONS) as Dimension[]) {
-    const find = (group: string) => counts.find((c) => c.dimension === dimension && c.group === group);
-    const groups = DIMENSIONS[dimension].map((group) => find(group) ?? { dimension, group, n: 0, passed: 0 });
+    const count = (group: string) =>
+      counts.find((c) => c.dimension === dimension && c.group === group) ?? {
+        dimension,
+        group,
+        n: 0,
+        passed: 0,
+      };
+    const groups = DIMENSIONS[dimension].map(count);
     const compared = groups.filter((c) => c.n >= MIN_GROUP);
     const top = compared.reduce<GroupCount | null>(
       (a, c) => (!a || c.passed * a.n > a.passed * c.n ? c : a),
       null,
     );
     const best = compared.length >= 2 && top && top.passed > 0 ? top : null;
-    const unmapped = find('unmapped');
-    lines[dimension] = [...groups, ...(unmapped ? [unmapped] : [])].map((c) => line(c, best, limitPct));
+    // Always listed: a line that appears only when needed would tell that somebody is in it.
+    const unmapped = dimension === 'gender' ? [] : [count('unmapped')];
+    lines[dimension] = [...groups, ...unmapped].map((c) => line(c, best, limitPct));
 
     // D1 = B: every pair, not only against the highest, which may be a small lucky group.
     for (const low of compared)

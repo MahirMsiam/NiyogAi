@@ -7,7 +7,7 @@ import { expectNoAxeViolations } from './helpers/axe';
 import { insertPublishedJob } from './helpers/fixtures';
 import { jobConfig } from './helpers/job-config';
 import { eventually } from '../helpers/eventually';
-import { latestEmail, otpFrom } from './helpers/mailpit';
+import { afterLastCode, latestEmail, otpFrom, SIGN_IN_CODE } from './helpers/mailpit';
 import { submitTotp, withLock } from './helpers/viva';
 
 const STAFF = 'hr.recruiter@shapla.test';
@@ -15,12 +15,12 @@ const SECRETS = '.seed-secrets.json';
 const PII = ['Rahim', 'Uddin', 'rahim@candidate.test', '01712', 'Test University', 'Bogura'];
 
 async function emailOtpSignIn(page: Page, email: string) {
-  const since = new Date(Date.now() - 1000);
+  const since = await afterLastCode(email);
   await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await page
     .getByLabel('6-digit code', { exact: true })
-    .fill(otpFrom((await latestEmail(email, since)).text));
+    .fill(otpFrom((await latestEmail(email, since, SIGN_IN_CODE)).text));
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 

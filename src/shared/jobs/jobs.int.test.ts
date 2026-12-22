@@ -1,7 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { fixedClock, SYSTEM } from '@/shared/kernel';
 import { withTx } from '@/shared/db/client';
+import { logger } from '@/shared/observability/logger';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { eventually, wait } from '../../../tests/helpers/eventually';
 import { createJobsRuntime, makeEvent, type DomainEvent, type JobsRuntime } from './index';
@@ -120,7 +121,7 @@ describe('jobs runtime', () => {
     await withTx(t.db, (tx) => rt!.publisher.publish(tx, makeEvent('nobody.listens', SYSTEM, {}, clock)));
   });
 
-  it('a cron fires once per tick even with two workers', async () => {
+  it('a cron fires once per tick even with two workers, and one that fails is logged', async () => {
     rt = newCronRuntime();
     const other = newCronRuntime();
     const fired: Date[] = [];
@@ -131,6 +132,12 @@ describe('jobs runtime', () => {
       });
     register(rt);
     register(other);
+    // Here because waiting for a second tick would cost another minute.
+    const failure = new Error('statement timeout');
+    rt.registerCron('test.cron-fail', '* * * * *', 'Asia/Dhaka', async () => {
+      throw failure;
+    });
+    const warn = vi.spyOn(logger, 'warn');
     try {
       await rt.start({ worker: true });
       await other.start({ worker: true });
@@ -138,7 +145,16 @@ describe('jobs runtime', () => {
       await wait(4000);
       const ticks = fired.map((d) => Math.floor(d.getTime() / 60_000));
       expect(new Set(ticks).size).toBe(ticks.length);
+      await eventually(
+        () =>
+          expect(warn).toHaveBeenCalledWith(
+            { cron: 'test.cron-fail', err: failure },
+            'cron failed; pg-boss will retry',
+          ),
+        10_000,
+      );
     } finally {
+      warn.mockRestore();
       await other.stop();
     }
   }, 130_000);
