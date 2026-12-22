@@ -15,9 +15,9 @@
 | PR | Tasks | Migration | Delivers |
 |---|---|---|---|
 | 1. Fairness core and pause | A1 → A2 → A3 → A4 | `0031_fairness_analytics` | TRU-03 (calculation), TRU-05, DEC-07 trigger |
-| 2. Dashboard | B1–B4 in parallel, then B5 and B6 in parallel, then B7 | none | ANL-01..03, DEC-06, DEC-07 (display), TRU-03 (screen, mapping editor) |
+| 2. Dashboard | B1, then B2–B4 in parallel, then B5 and B6 in parallel, then B7 | none | ANL-01..03, DEC-06, DEC-07 (display), TRU-03 (screen, mapping editor) |
 
-PR 2 starts from merged PR 1. A2 needs nothing from A1, so those two can also run in parallel. B1–B4 touch different files, except `src/container.ts` and `src/modules/trust/index.ts`: keep both lines when merging. Only B5 and B6 touch `messages/*.json`; use separate key groups (`staff.dashboard`, `staff.overrides`, `staff.groups`).
+PR 2 starts from merged PR 1. A2 needs nothing from A1, so those two can also run in parallel. B1 goes first because B2's test compares numbers on seed data. B2–B4 touch different files, except `src/container.ts` and `src/modules/trust/index.ts`: keep both lines when merging. Only B5 and B6 touch `messages/*.json`; use separate key groups (`staff.dashboard`, `staff.overrides`, `staff.groups`).
 
 ## Global constraints
 
@@ -258,7 +258,7 @@ createAnalytics({ db, jobs }): {
   - A declined and then overturned application counts as passed. An application with a null `candidate_id` is still counted. An offer withdrawn and approved again uses the first approval.
   - A malformed or unknown job id gives `not_found`.
 - [ ] Implement with one grouped query and one query using `percentile_cont(0.5)` over the elapsed time. Titles come from `jobs.getJobTitles`.
-- [ ] INT-ANL-PERF: with 500 and then 5,000 applications in one job, time `analytics.forJob` and `fairness.forJob` and record the numbers and `EXPLAIN (ANALYZE, BUFFERS)` in the PR. Over 500 ms at 5,000: add an index in a new migration (0032). Do not assert a tight time in CI.
+- [ ] INT-ANL-PERF: with 500 and then 5,000 applications in one job, time `analytics.forJob`, `fairness.forJob` and `fairness.check` (it scans the decisions of all jobs, and a 5 s statement timeout would silently stop TRU-05) and record the numbers and `EXPLAIN (ANALYZE, BUFFERS)` in the PR. Over 500 ms at 5,000: add an index in a new migration (0032). Do not assert a tight time in CI.
 - [ ] Commit `feat(trust): job funnel and hiring times`.
 
 ### Task B3: Oversight figures and override list (ANL-02, DEC-06)

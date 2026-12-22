@@ -13,8 +13,8 @@ HR needs to see how a job is going and whether the process treats groups differe
 | # | Guarantee | Source |
 |---|---|---|
 | F1 | Every fairness figure uses one definition of "pass", written once in SQL, for both the dashboard and the pause. | TRU-03 |
-| F2 | A group with fewer than 10 candidates shows "too few to compare" and nothing else, not even its size. | TRU-03 |
-| F3 | A reviewer cannot read one candidate's group by deciding their case and refreshing the page: any change in a fairness figure reflects at least 10 newly counted applications. | DEC-01 |
+| F2 | A group with fewer than 10 candidates shows "too few to compare" and nothing else. An empty group looks the same. In small jobs its size can sometimes be worked out (see residual risks). | TRU-03 |
+| F3 | A reviewer cannot read one candidate's group by deciding their case and refreshing the page: decisions move a fairness figure only when 10 more have been counted. Mapping edits, a repeated application and a future purge also move figures (see residual risks). | DEC-01 |
 | F4 | Gender, division, university type and group figures never reach an AI prompt, a log line or the audit log. The pause stores which dimension was affected and a rounded ratio, never the group. | TRU-02, business rule 11 |
 | F5 | A fairness warning on a job and stage pauses its automatic declines at the next hourly check. A lifted fairness pause does not come back on the same applications. | TRU-05, DEC-07 |
 | F6 | Funnel numbers add up: at each stage, reached = passed + not passed + left + in progress. | ANL-01 |
@@ -141,7 +141,7 @@ Hiding groups under 10 is not enough. With exact counts, totals minus the visibl
 - the size as a **range**: 10–19, 20–49, 50–99, 100 or more;
 - the ratio **rounded down to a step of 0.05**, so a value under 0.80 always means a warning.
 
-I checked this by listing every possible count. With whole percents, 44 of the displays for a group of 10–19 fit only one count (30% can only be 3 of 10). With 5% steps, every display fits at least 5.
+I checked this by listing every possible count. With whole percents, 44 of the displays for a group of 10–19 fit only one count (30% can only be 3 of 10). With 5% steps, every display fits at least 5. That holds **for one row taken alone**; the whole page can reveal more (see residual risks).
 
 There is no date filter, group cross or all-jobs total, so two views cannot be subtracted. Whole tens stop the before-and-after comparison (F3).
 
@@ -193,7 +193,7 @@ So a warning means "look here", never "discrimination found", and the absence of
 |---|---|---|---|
 | **D1 ★** | When does a fairness warning pause automatic declines? | **A: exactly as approved** (TRU-05, DEC-07): any ratio below 0.8 with n ≥ 10. It fails safe, but in practice automatic declines stop on nearly every job soon after two groups reach 10, and stop again after each lift. | **B, which I recommend:** still show every warning, but pause only when the gap is also at least 3 standard errors. Far fewer false pauses, but it misses real gaps in small jobs (table above). It is a few lines in `compare()` plus a change to the PRD text. Because it changes an approved requirement, I need you to choose it explicitly. |
 | **D2 ★** | Which decision counts as "pass"? | The first final decision at the stage; later reversals do not change it. | Latest decision: figures match the final result, but appeals can hide a problem, and reversing one case can reveal that person's group. Changes one view column. |
-| **D3 ★** | Who sees group pass rates, and how exactly? | HR admin only; rates to 5%, sizes as ranges, updated every 10 decisions. Recruiters see that a pause exists, which dimension and the ratio. | Recruiters too: one role list, but more people who review blind also see group data. Exact figures: easier to read, but F2 and F3 no longer hold. |
+| **D3 ★** | Who sees group pass rates, and how exactly? | HR admin only; rates to 5%, sizes as ranges, updated every 10 decisions. In a small job HR admin can still sometimes work out exact counts (see residual risks). Recruiters see that a pause exists, which dimension and the ratio. | Recruiters too: one role list, but more people who review blind also see group data. Exact figures: easier to read, but F2 and F3 no longer hold. |
 | **D4 ★** | Where do the two times start? | At the candidate's application. | The proposal measured "from deadline to shortlist, and from vacancy to offer" (line 118 of the SMC proposal). Screening is rolling, so deadline to shortlist is often negative. Vacancy to offer is a second line on the page (`opens_at` to first offer) if you want it. |
 | D5 | How often does the check run? | Hourly. | Daily: up to a day of declines before a pause. After every decision: faster by up to an hour, for more load and code. |
 | D6 | What does lifting a pause reset? | Only its own cause. | Any lift resets both: simpler, but lifting an agreement pause would silently discard a fairness warning. |
@@ -210,7 +210,7 @@ Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. Nothing is built, 
 | Threat/control | Applicability | Risk | Mitigation | Verification | Status | Owner |
 |---|---|---|---|---|---|---|
 | Wrong role reads fairness, overrides or mappings | Yes | High | `requireStaff` + `requireRole` in each service, before any query | `analytics-authz.test.ts`: every function × every role, no MFA, no session, with a database that throws if touched | NOT VERIFIED | Repo owner |
-| A group of 1–9 is worked out from totals | Yes | High | No size or rate for small groups; ranges and 5% steps for the rest | UNIT-FAIR: no display fits fewer than 5 counts; small and empty groups look the same | NOT VERIFIED | Repo owner |
+| A group's exact count is worked out | Yes | High | No size or rate for small groups; ranges and 5% steps for the rest; HR admin only. Reduced, not removed: totals from the funnel can still reveal it in small jobs | UNIT-FAIR: no single row fits fewer than 5 counts; small and empty groups look the same | NOT VERIFIED | Repo owner |
 | A reviewer decides one case and reads the group from the change | Yes | High | Whole-tens cohort; first decision only | INT-FAIR: after a full ten, 9 more decisions or one reversal leave the output unchanged | NOT VERIFIED | Repo owner |
 | Subtracting two filtered views | Yes | Medium | The only input is one job id | INT-FAIR: an extra parameter has no effect | NOT VERIFIED | Repo owner |
 | Protected data in the audit log or pause metric | Yes | High | Metric is dimension, rounded ratio and limit; mapping entries hold a district or row id with from and to | INT-PAUSE-01 checks the exact keys of both payloads | NOT VERIFIED | Repo owner |
@@ -221,7 +221,7 @@ Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. Nothing is built, 
 | CSRF or replay on the mapping POST | Yes | Medium | `src/proxy.ts` refuses a foreign `Origin`; `Idempotency-Key` and rate limit from `vivaRoute` | `fairness-groups-route.test.ts` | NOT VERIFIED | Repo owner |
 | An admin edits a mapping to hide a warning or probe one university | Yes | Medium | Every edit is in the audit chain with the actor; 5% steps blur the effect | INT-MAP: one audit entry per change | NOT VERIFIED | Repo owner |
 | App role deletes mappings | Yes | Low | `REVOKE DELETE` in the migration | INT-MAP: a delete as `niyog_app` fails | NOT VERIFIED | Repo owner |
-| Slow query exhausts the database | Yes | Medium | One job at a time; existing 5 s statement timeout (`client.ts`) | INT-ANL-PERF at 5,000 applications | NOT VERIFIED | Repo owner |
+| Slow query exhausts the database | Yes | Medium | Pages read one job. The hourly check reads the decisions of **all** jobs to find recent ones. The existing 5 s statement timeout (`client.ts`) limits both, but a check that times out starts no pause | INT-ANL-PERF at 5,000 applications, including the check | NOT VERIFIED | Repo owner |
 | File upload, SSRF, external calls | No | – | The feature has none | – | NOT APPLICABLE | – |
 
 ## Performance
@@ -248,6 +248,8 @@ Expected indexes, all existing: `applications(job_posting_id, status)`, `decisio
 ## Residual risks
 
 - **Noise (D1).** Under the default rule most pauses will be false alarms, and HR may learn to lift them without looking.
+- **Working backwards from totals.** The funnel is exact, so HR admin can usually tell how many applications the fairness table covers. With 20 covered and two genders both showing 10–19, each must be exactly 10, a rate of 30% is exactly 3 people, and the "too few" groups are empty. This fades as jobs grow. Closing it would mean rounding the funnel too, which ANL-01 needs exact.
+- **Changes not caused by decisions.** Editing a mapping regroups past applications at once, so HR admin could edit one university and compare before and after. Each edit is in the audit log.
 - **All-or-nothing rates.** If a group of 10 or more has a 0% or 100% rate, everyone's outcome in it is known. Hiding that would hide the worst unfairness, so it stays visible, to HR admin only.
 - **A reviewer who decides nearly all of one batch of ten** learns roughly how those ten changed the groups.
 - **The list of unmapped names** shows HR admin what candidates typed, across all jobs and with no counts. A rare name appearing just after an application arrives is a hint. Without the list, HR could not map anything.
