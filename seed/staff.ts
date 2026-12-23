@@ -42,6 +42,11 @@ export async function upsertStaff(
       .onConflictDoUpdate({ target: user.email, set: { role: s.role, accessLevel: s.accessLevel } })
       .returning({ id: user.id });
     const id = row!.id;
+    // The transaction handle serves as the database here; reset() opens a savepoint inside it.
+    const mfa = createMfa({ ...deps, db: tx as unknown as Db });
+    if (opts.resetMfa) await mfa.reset(id);
+    const enrolled = await mfa.enrol(id, email);
+    // Authenticator, sessions, audit: the lock order of mfa.ts, so the two cannot deadlock.
     if (roleChanged) await tx.delete(session).where(eq(session.userId, id));
     await deps.audit.append(tx, {
       actor: SYSTEM,
@@ -50,9 +55,6 @@ export async function upsertStaff(
       entityId: id,
       data: { oldRole: old?.role ?? null, newRole: s.role },
     });
-    // The transaction handle serves as the database here; reset() opens a savepoint inside it.
-    const mfa = createMfa({ ...deps, db: tx as unknown as Db });
-    if (opts.resetMfa) await mfa.reset(id);
-    return { id, ...(await mfa.enrol(id, email)) };
+    return { id, ...enrolled };
   });
 }

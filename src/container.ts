@@ -279,7 +279,7 @@ function build(): Container {
     appEnv: cfg.APP_ENV,
   });
   assistant.register(runtime);
-  identity.register(runtime, audit);
+  identity.register(runtime);
   const idempotent = createIdempotency(db, clock);
   return {
     pool,

@@ -77,8 +77,8 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string; aud
         .orderBy(user.email);
       return rows.map((r) => ({ email: r.email, locale: r.locale as Locale }));
     },
-    /** Registers the job handlers; the audit writer is passed here because the container builds it after identity. */
-    register: (runtime: JobsRuntime, audit: AuditWriter) => registerEmployeeHandler(runtime, { audit }),
+    /** Registers the job handlers. */
+    register: (runtime: JobsRuntime) => registerEmployeeHandler(runtime, deps),
     /** Records activity for idle tracking (getSessionUser already does this). */
     touchSession: async (headers: Headers) => void (await getSessionUser(headers)),
   };

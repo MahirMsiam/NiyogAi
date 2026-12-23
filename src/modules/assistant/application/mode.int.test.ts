@@ -27,7 +27,7 @@ beforeAll(async () => {
     },
   });
   rt = createJobsRuntime({ db: t.db, connectionString: t.appUrl });
-  identity.register(rt, createAuditWriter(clock));
+  identity.register(rt);
   await rt.start({ worker: false });
 }, 180_000);
 afterAll(async () => {

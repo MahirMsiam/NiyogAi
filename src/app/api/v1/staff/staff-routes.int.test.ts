@@ -246,7 +246,7 @@ describe('INT-STAFF-ROUTES', () => {
     expect(b.status).toBe(200);
     expect(await b.json()).toEqual(await a.json());
     // P2-09: the same person loses the stored answer with their second factor or their role.
-    session = user('hr_admin', { mfaVerified: false });
+    session = { ...session!, mfaVerified: false };
     expect((await post(good, h)).status).toBe(403);
     session = user('candidate');
     expect((await post(good, h)).status).toBe(403);
