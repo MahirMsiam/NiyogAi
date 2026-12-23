@@ -14,6 +14,7 @@ import { createFileStore } from '@/shared/storage';
 import { buildAiConfig } from '../../../ai.config';
 import { FORM } from '../../../tests/helpers/cv';
 import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { assessmentAttempts, assessmentResults, responses } from './assessment/infrastructure/schema';
 import type { SessionUser } from '@/modules/identity';
@@ -379,6 +380,12 @@ describe('assessment attempts', () => {
     expect(await status()).toBe('assessment_scoring');
     expect(await results()).toEqual([]);
     expect(await verifyChain(t.db)).toMatchObject({ intact: true });
+    const stages = [1, 2, 3].map((stage) => ({ actor: 'candidate', by: rahim.id, data: { stage } }));
+    expect(await audited(t.db, 'assessment.stage_started', id)).toEqual(stages);
+    expect(await audited(t.db, 'assessment.stage_submitted', id)).toMatchObject(stages);
+    expect(await audited(t.db, 'assessment.submitted', id)).toEqual([
+      { actor: 'candidate', by: rahim.id, data: { incomplete: false } },
+    ]);
   });
 
   it('stage 3 left open is submitted only after the five-minute grace', async () => {
@@ -589,6 +596,13 @@ describe('voice answers (Task 5)', () => {
     for (const [i, bytes] of [webm(), ogg(), mp4()].entries())
       expect(take(await put(qs[i]!.id, bytes))).toEqual({ status: 'received' });
     expect(await queued('AudioUploaded', 'evaluation.transcribe')).toHaveLength(3);
+    expect(await audited(t.db, 'assessment.audio_received', id)).toEqual(
+      qs.slice(0, 3).map((q) => ({
+        actor: 'candidate',
+        by: rahim.id,
+        data: { questionId: q.id, late: false },
+      })),
+    );
   });
 
   it('refuses a PDF renamed .webm, 5,242,881 bytes, an unknown question and another candidate', async () => {
@@ -694,6 +708,17 @@ describe('written accommodation (ASM-06, D3)', () => {
     take(await typed(q));
     const rows = await t.db.execute(sql`SELECT answer_text, transcript, status FROM evaluation.responses`);
     expect(rows.rows).toEqual([{ answer_text: 'My answer', transcript: 'My answer', status: 'transcribed' }]);
+    // Asked twice, recorded once; neither entry holds the note or the reason.
+    expect(await audited(t.db, 'accommodation.requested', id)).toEqual([
+      { actor: 'candidate', by: rahim.id, data: { accommodationId: r.id } },
+    ]);
+    expect(await audited(t.db, 'accommodation.decided', id)).toEqual([
+      {
+        actor: 'human',
+        by: staff('hr_admin').id,
+        data: { accommodationId: r.id, status: 'approved', extendedUntil: expect.any(String) },
+      },
+    ]);
   });
 
   it('rejected: voice only', async () => {

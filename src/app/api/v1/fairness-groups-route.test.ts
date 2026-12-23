@@ -70,4 +70,13 @@ describe('POST /api/v1/staff/fairness-groups', () => {
     await post({ ...good, extra: 1 });
     expect(idempotent).toHaveBeenCalledWith(expect.stringContaining('k1'), session.id, expect.any(Function));
   });
+
+  it('P7-11: the 61st request in a minute -> 429 for that user only', async () => {
+    session = user(8, 'hr_admin');
+    const bad = { ...good, extra: 1 };
+    for (let i = 0; i < 60; i++) expect((await post(bad)).status).toBe(400);
+    expect((await post(bad)).status).toBe(429);
+    session = user(5, 'hr_admin');
+    expect((await post(bad)).status).toBe(400);
+  });
 });

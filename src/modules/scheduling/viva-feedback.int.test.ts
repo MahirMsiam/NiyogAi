@@ -207,7 +207,7 @@ describe('not_selected', () => {
       expect(report).not.toContain(bad);
     expect(report).not.toMatch(/[0-9\u09E6-\u09EF]/);
     const audit = JSON.stringify(
-      await rows(sql`SELECT data FROM trust.audit_log WHERE action LIKE 'viva_feedback.%'`),
+      await rows(sql`SELECT data FROM trust.audit_log WHERE action = 'viva_feedback.created'`),
     );
     expect(audit).toContain('not_selected');
     for (const bad of ['SENTINEL', SENTINEL_NAME, SENTINEL_COMMENT, 'hesitated'])

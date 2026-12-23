@@ -13,6 +13,7 @@ import { createFileStore } from '@/shared/storage';
 import { buildAiConfig } from '../../../ai.config';
 import { FORM } from '../../../tests/helpers/cv';
 import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { eventually } from '../../../tests/helpers/eventually';
 import { createEvaluation, type Evaluation } from './index';
@@ -194,6 +195,9 @@ describe('feedback reports', () => {
       practiceTopics: [],
     });
     expect((await evaluation.feedback.getForUser(rahim.id, id)).ok).toBe(true);
+    expect(await audited(t.db, 'feedback.created', id)).toEqual([
+      { actor: 'system', by: null, data: { stage: 'screening', source: 'ai' } },
+    ]);
   });
 
   it('follows the candidate language', async () => {

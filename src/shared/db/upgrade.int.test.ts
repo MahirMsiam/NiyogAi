@@ -86,7 +86,7 @@ describe('Plan 6 and 7 migrations on an existing database', () => {
   let appPool: Pool;
   let migPool: Pool;
   let t: TestDb;
-  const ids = { user: newId(), app: newId(), emp: newId() };
+  const ids = { user: newId(), app: newId(), emp: newId(), job: newId() };
 
   beforeAll(async () => {
     raw = await startRaw();
@@ -167,6 +167,11 @@ describe('Plan 6 and 7 migrations on an existing database', () => {
         data: {},
       });
     });
+    // 0031 rebuilds the unique index of active pauses, so an old database has one active and one lifted.
+    await db.execute(sql`
+      INSERT INTO trust.decline_pauses (job_posting_id, stage, reason, metric, lifted_at, lifted_by, lift_reason)
+      VALUES (${ids.job}, 'screening', 'audit_agreement', '{"samples":20,"agreeing":16}', now(), ${newId()}, 'Checked the cases'),
+             (${ids.job}, 'screening', 'audit_agreement', '{"samples":20,"agreeing":15}', NULL, NULL, NULL)`);
     expect(await applied(db)).toBe(28);
     expect(await tableExists(db, 'assistant.knowledge_documents')).toBe(false);
     t = {
@@ -228,6 +233,21 @@ describe('Plan 6 and 7 migrations on an existing database', () => {
       auditLog,
     ])
       expect(await n(table)).toBe(1);
+  });
+
+  it('keeps existing pauses, and allows one active pause per cause', async () => {
+    const pause = (reason: string) =>
+      t.db.execute(sql`
+        INSERT INTO trust.decline_pauses (job_posting_id, stage, reason, metric)
+        VALUES (${ids.job}, 'screening', ${reason}, '{}')`);
+    const kept = await t.db.execute(sql`
+      SELECT metric->>'agreeing' AS agreeing, lifted_at IS NULL AS active FROM trust.decline_pauses ORDER BY 1`);
+    expect(kept.rows).toEqual([
+      { agreeing: '15', active: true },
+      { agreeing: '16', active: false },
+    ]);
+    await expect(pause('audit_agreement')).rejects.toMatchObject({ cause: { code: '23505' } });
+    await expect(pause('adverse_impact')).resolves.toBeDefined(); // refused before 0031
   });
 
   it('the app role uses the new tables but cannot change the audit log', async () => {

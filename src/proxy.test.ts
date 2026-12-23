@@ -29,3 +29,20 @@ describe('auth rate limit', () => {
     expect(res.headers.get('x-middleware-request-x-forwarded-for')).toBe('203.0.113.9');
   });
 });
+
+describe('origin check', () => {
+  const post = (origin?: string) =>
+    proxy(
+      new NextRequest('http://localhost:3000/api/v1/staff/fairness-groups', {
+        method: 'POST',
+        headers: origin ? { origin } : {},
+      }),
+    ).status;
+
+  it('P7-11: refuses a mapping change from another site or without an Origin', () => {
+    expect(post('https://evil.example')).toBe(403);
+    expect(post('http://localhost:3000.evil.example')).toBe(403);
+    expect(post()).toBe(403);
+    expect(post('http://localhost:3000')).toBe(200);
+  });
+});

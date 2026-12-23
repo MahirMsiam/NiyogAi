@@ -9,6 +9,7 @@ import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import { SYSTEM } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
 import { FORM, PDF } from '../../../tests/helpers/cv';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createPipeline, reviewRequestService, type Pipeline } from './index';
 import { applications } from './infrastructure/schema';
@@ -181,6 +182,10 @@ describe('INT-REVIEW-REQUESTS', () => {
     const b = await svc.create(me, appId, 'Another message');
     expect(a.ok && b.ok && a.value.id === b.value.id).toBe(true);
     expect(await rows('SELECT 1 FROM pipeline.review_requests')).toHaveLength(1);
+    // One entry, and it does not hold the message.
+    expect(await audited(t.db, 'review_request.created', appId)).toEqual([
+      { actor: 'candidate', by: rahim.id, data: { requestId: a.ok && a.value.id, stage: 'screening' } },
+    ]);
   });
 
   it('overturn of a screening decline opens a fresh assessment window and emails review_outcome', async () => {
@@ -196,6 +201,9 @@ describe('INT-REVIEW-REQUESTS', () => {
     const app = await status();
     expect(app.status).toBe('assessment_invited');
     expect(app.assessmentInvitedAt).toEqual(at);
+    expect(await audited(t.db, 'review_request.decided', appId)).toEqual([
+      { actor: 'human', by: staff.id, data: { requestId: req.value.id, outcome: 'overturned' } },
+    ]);
     expect(await rows("SELECT 1 FROM notify.emails WHERE template = 'review_outcome'")).toHaveLength(1);
     expect((await verifyChain(t.db)).intact).toBe(true);
   });

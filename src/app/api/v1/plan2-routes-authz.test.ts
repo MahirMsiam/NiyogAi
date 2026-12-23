@@ -48,7 +48,11 @@ const deps = {
 const pauses = createPauses(deps);
 const container = {
   identity: { getSessionUser: async () => session },
-  idempotent: (_k: string | null, _u: string, fn: () => Promise<Response>) => fn(),
+  // P2-09: a route reaches the replay store only with a session, and only under that session's user id.
+  idempotent: (_k: string | null, userId: string, fn: () => Promise<Response>) => {
+    if (userId !== session?.id) throw new Error('replay store reached for another user');
+    return fn();
+  },
   pauses,
   auditSampling: createAuditSampling(deps),
   reviewRequests: reviewRequestService(deps),

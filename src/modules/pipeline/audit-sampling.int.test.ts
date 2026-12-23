@@ -1,11 +1,12 @@
 import { Client } from 'pg';
-import { eq, isNull, sql } from 'drizzle-orm';
+import { eq, isNull } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SessionUser } from '@/modules/identity';
 import { createPauses, type Pauses } from '@/modules/trust';
 import { createAuditWriter, verifyChain } from '@/shared/audit';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import type { Clock } from '@/shared/kernel';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createAuditSampling, type AuditSampling } from './application/audit-sampling';
 import { applications, auditSamples, decisions } from './infrastructure/schema';
@@ -102,8 +103,13 @@ beforeEach(async () => {
 describe('INT-AUDIT-SAMPLE', () => {
   it('draws 5% of automatic decisions, and drawing twice adds nothing', async () => {
     await seed(40);
+    const before = await audited(t.db, 'audit_sample.drawn', DAY);
     expect(await sampling.draw(DAY)).toBe(2);
     expect(await sampling.draw(DAY)).toBe(0);
+    expect(await audited(t.db, 'audit_sample.drawn', DAY)).toEqual([
+      ...before,
+      { actor: 'system', by: null, data: { count: 2 } },
+    ]);
   });
 
   it('ignores human decisions and borderline outcomes', async () => {
@@ -158,6 +164,13 @@ describe('INT-AUDIT-SAMPLE', () => {
     const [a] = await t.db.select().from(applications).where(eq(applications.id, x!.applicationId));
     expect(a!.status).toBe('assessment_invited');
     expect((await sampling.review(recruiter, s!.id, { agree: true, reason: '' })).ok).toBe(false);
+    expect(await audited(t.db, 'audit_sample.reviewed', s!.id)).toEqual([
+      {
+        actor: 'human',
+        by: recruiter.id,
+        data: { decisionId: s!.decisionId, stage: 'screening', agree: false, reinstated: true },
+      },
+    ]);
     expect((await verifyChain(t.db)).intact).toBe(true);
   });
 
@@ -220,16 +233,8 @@ describe('INT-PAUSE-01', () => {
     expect((await pauses.lift(admin, id, 'short')).ok).toBe(false);
     expect((await pauses.lift(admin, id, 'Re-checked the rubric, resuming')).ok).toBe(true);
     // One entry, by the admin: the two refused lifts above left none.
-    const lifts = await t.db.execute(sql`
-      SELECT actor_type, actor_id, entity_id, data FROM trust.audit_log
-      WHERE action = 'trust.decline_pause_lifted' AND entity_id = ${id}`);
-    expect(lifts.rows).toEqual([
-      {
-        actor_type: 'human',
-        actor_id: admin.id,
-        entity_id: id,
-        data: { jobPostingId: JOB, stage: 'screening' },
-      },
+    expect(await audited(t.db, 'trust.decline_pause_lifted', id)).toEqual([
+      { actor: 'human', by: admin.id, data: { jobPostingId: JOB, stage: 'screening' } },
     ]);
     expect(await pauses.isActive(t.db, JOB, 'screening')).toBe(false);
     // One more disagreeing review: the 20 old samples are before the lift, so only 1 counts.

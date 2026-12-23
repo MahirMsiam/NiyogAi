@@ -248,4 +248,26 @@ describe('POST through the route', () => {
     expect(await university('Delta University')).toMatchObject([{ type: 'private' }]);
     expect(await newAudits(before)).toHaveLength(2);
   });
+
+  it('P2-09: a stored answer is replayed to nobody else', async () => {
+    const post = () =>
+      POST(
+        new Request('http://localhost:3000/api/v1/staff/fairness-groups', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'idempotency-key': 'replay-2' },
+          body: JSON.stringify({ kind: 'university', name: 'Echo University', type: 'public' }),
+        }),
+        { params: Promise.resolve({}) },
+      );
+    const before = (await audits()).length;
+    const as = async (user: SessionUser | null) => {
+      session = user;
+      return (await post()).status;
+    };
+    expect(await as(ADMIN)).toBe(200);
+    // The same key: no session, then a role that may not do this.
+    expect(await as(null)).toBe(401);
+    expect(await as(HR)).toBe(403);
+    expect(await newAudits(before)).toHaveLength(1);
+  });
 });

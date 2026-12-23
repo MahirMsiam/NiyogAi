@@ -1,4 +1,5 @@
 import { createPauses } from '@/modules/trust';
+import { createHash } from 'node:crypto';
 import { Client } from 'pg';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -9,17 +10,18 @@ import { createPipeline, type Pipeline } from '@/modules/pipeline';
 import { createFakeTransport, createGateway, fakeScript, type AiConfig, type Purpose } from '@/shared/ai';
 import { createAuditWriter } from '@/shared/audit';
 import { createJobsRuntime, makeEvent, type JobsRuntime } from '@/shared/jobs';
+import { withTx } from '@/shared/db/client';
 import { fixedClock, type Result } from '@/shared/kernel';
 import { createFileStore } from '@/shared/storage';
 import { buildAiConfig } from '../../../ai.config';
 import { FORM } from '../../../tests/helpers/cv';
 import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { eventually } from '../../../tests/helpers/eventually';
-import { assessmentResults, responses } from './assessment/infrastructure/schema';
+import { assessmentAttempts, assessmentResults, responses } from './assessment/infrastructure/schema';
 import { createEvaluation, type Assessment } from './index';
 
-// NOT VERIFIED: needs Docker (Postgres + pg-boss); written against the plan, not yet run.
 let t: TestDb;
 let rt: JobsRuntime | undefined;
 let pipeline: Pipeline;
@@ -171,7 +173,7 @@ async function setup(o: Options = {}) {
     ...[1, 2].map((position) => ({ ...q, kind: 'scenario' as const, rubric, position })),
     ...[1, 2, 3, 4, 5].map((position) => ({ ...q, kind: 'voice' as const, rubric, position })),
   ]);
-  return { sent };
+  return { sent, jobId: job.id };
 }
 
 const status = async (id: string) => (await pipeline.getApplicationForUser(rahim.id, id))!.status;
@@ -253,6 +255,26 @@ describe('assessment scoring', () => {
     expect(await decisions()).toEqual([{ stage: 'assessment', outcome: 'advance', ai_band: 'advance' }]);
   });
 
+  it('TRU-04: every AI score keeps its model, provider, prompt version and the hash of what was sent', async () => {
+    const { sent } = await setup();
+    const id = await runAssessment();
+    await becomes(id, 'viva_invited');
+    const rows = await t.db.select().from(assessmentAttempts).where(eq(assessmentAttempts.applicationId, id));
+    const metaOf = (stage: number) => rows.find((r) => r.stage === stage)!.scoreMeta;
+    expect(sent).toHaveLength(2);
+    for (const [i, stage] of [2, 3].entries())
+      expect(metaOf(stage)).toMatchObject({
+        provider: 'groq-gpt-oss-120b',
+        model: 'openai/gpt-oss-120b',
+        promptVersion: '1',
+        inputHash: createHash('sha256').update(sent[i]!).digest('hex'),
+      });
+    expect(metaOf(1)).toBeNull(); // multiple choice is marked by code, not by a model
+    expect(await audited(t.db, 'assessment.scored', id)).toMatchObject([
+      { actor: 'ai', by: null, data: { band: 'advance', combined: 100, reviewReason: null } },
+    ]);
+  });
+
   it('a second scoring event arriving mid-score does not make either job fail', async () => {
     let id = '';
     let sent = false;
@@ -283,6 +305,27 @@ describe('assessment scoring', () => {
     const id = await runAssessment({ choice: 0, voice: 'FAKE-RATING: 0 nothing relevant' });
     await becomes(id, 'declined');
     expect(await templates()).toEqual(['assessment_decline']);
+  });
+
+  it('DEC-07: a pause holds the same decline for a person', async () => {
+    const { jobId } = await setup();
+    await withTx(t.db, (tx) =>
+      createPauses({ db: t.db, clock, audit: createAuditWriter(clock) }).trigger(tx, {
+        jobPostingId: jobId,
+        stage: 'assessment',
+        reason: 'adverse_impact',
+        metric: { dimension: 'gender', ratio: 0.5, limit: 0.8 },
+      }),
+    );
+    const id = await runAssessment({ choice: 0, voice: 'FAKE-RATING: 0 nothing relevant' });
+    await becomes(id, 'assessment_review');
+    expect(await result(id)).toMatchObject({
+      aiBand: 'decline',
+      band: 'borderline',
+      reviewReason: 'decline_paused',
+    });
+    expect(await decisions()).toEqual([{ stage: 'assessment', outcome: 'borderline', ai_band: null }]);
+    expect(await templates()).toEqual(['assessment_review']);
   });
 
   it('shadow mode sends everything to review, with no AI band on the decision', async () => {
