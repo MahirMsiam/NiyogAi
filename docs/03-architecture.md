@@ -281,7 +281,7 @@ Concurrency: optimistic locking (`version`) on `Application`, `Offer` and `JobPo
 - **Auth:** session cookie. Mutating requests require the `Origin` header to match the app's origin (CSRF defence alongside SameSite=Lax). Staff endpoints require a role and completed 2FA.
 - **Errors:** RFC 9457 `application/problem+json`: `{ type, title, status, detail, code, correlationId, errors?[] }`. Codes are stable strings, e.g. `validation_failed`, `not_found`, `forbidden`, `human_decision_required`, `conflict_version`, `quota_deferred`, `rate_limited`.
 - **Pagination:** cursor-based (`?limit=25&cursor=…`, max 100), response `{ data, nextCursor }`. **Filtering/sorting:** whitelisted fields only (`?status=screen_review&sort=-submittedAt`).
-- **Idempotency:** `Idempotency-Key` header required on `POST /applications`, `POST /bookings`, `POST /offers/{id}/accept` and audio uploads; stored for 24 h; a repeat returns the first response.
+- **Idempotency:** `Idempotency-Key` header required on `POST /applications`, `POST /bookings`, `POST /offers/{id}/accept` and audio uploads; stored for 24 h per user, and for staff per role and second factor; a repeat returns the first response.
 - **Versioning:** breaking changes → `/api/v2`; additive changes in place; deprecated fields announced with a `Deprecation` header.
 - **Timeouts:** API handlers ≤ 10 s; anything longer becomes a job and returns `202 Accepted` with a status URL.
 - **Webhooks:** none inbound or outbound in P0 (**N/A**). When needed (e.g. a WhatsApp provider), they'll use HMAC-SHA256 signatures, a timestamp window of 5 min, and a replay cache of event IDs.

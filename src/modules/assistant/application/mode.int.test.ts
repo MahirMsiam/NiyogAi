@@ -21,12 +21,13 @@ beforeAll(async () => {
     secret: 'x'.repeat(40),
     baseURL: 'http://localhost:3000',
     dataEncryptionKey: Buffer.alloc(32, 3).toString('base64'),
+    audit: createAuditWriter(clock),
     sendOtp: async (to, code) => {
       sent.push({ to, code });
     },
   });
   rt = createJobsRuntime({ db: t.db, connectionString: t.appUrl });
-  identity.register(rt, createAuditWriter(clock));
+  identity.register(rt);
   await rt.start({ worker: false });
 }, 180_000);
 afterAll(async () => {

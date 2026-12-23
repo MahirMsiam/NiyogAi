@@ -10,9 +10,9 @@ import { registerEmployeeHandler } from './employee-handler';
 import { createMfa } from './mfa';
 import { STAFF_ABSOLUTE_MS, STAFF_IDLE_MS, type SessionUser } from './session';
 
-export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
+export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string; audit: AuditWriter }) {
   const auth = createAuth(deps);
-  const mfa = createMfa({ db: deps.db, clock: deps.clock, dataEncryptionKey: deps.dataEncryptionKey });
+  const mfa = createMfa(deps);
 
   /** Role and access level come from the DB on every call (ADR-010); staff sessions time out. */
   async function getSessionUser(headers: Headers): Promise<SessionUser | null> {
@@ -77,8 +77,8 @@ export function createIdentity(deps: AuthDeps & { dataEncryptionKey: string }) {
         .orderBy(user.email);
       return rows.map((r) => ({ email: r.email, locale: r.locale as Locale }));
     },
-    /** Registers the job handlers; the audit writer is passed here because the container builds it after identity. */
-    register: (runtime: JobsRuntime, audit: AuditWriter) => registerEmployeeHandler(runtime, { audit }),
+    /** Registers the job handlers. */
+    register: (runtime: JobsRuntime) => registerEmployeeHandler(runtime, deps),
     /** Records activity for idle tracking (getSessionUser already does this). */
     touchSession: async (headers: Headers) => void (await getSessionUser(headers)),
   };

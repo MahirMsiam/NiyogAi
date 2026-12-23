@@ -30,6 +30,6 @@ export function POST(request: Request, ctx: RouteContext<'/api/v1/staff/audit-sa
         return r.ok ? ok({ reviewed: true }) : r;
       },
     });
-    return c.idempotent(scopedKey(request), user.value.id, () => review(request));
+    return c.idempotent(scopedKey(request, user.value), user.value.id, () => review(request));
   });
 }

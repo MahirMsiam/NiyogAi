@@ -245,7 +245,12 @@ describe('INT-STAFF-ROUTES', () => {
     expect(a.status).toBe(200);
     expect(b.status).toBe(200);
     expect(await b.json()).toEqual(await a.json());
-    // P2-09: the same key gives nobody else the stored answer.
+    // P2-09: the same person loses the stored answer with their second factor or their role.
+    session = { ...session!, mfaVerified: false };
+    expect((await post(good, h)).status).toBe(403);
+    session = user('candidate');
+    expect((await post(good, h)).status).toBe(403);
+    // Nor does the same key give it to anybody else.
     session = null;
     expect((await post(good, h)).status).toBe(401);
     session = user('candidate', { id: rahim.id });

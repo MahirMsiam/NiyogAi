@@ -48,6 +48,15 @@ export function createCheckInHandlers(deps: OnboardingDeps) {
       );
   }
 
+  const logMissed = (tx: Tx, row: typeof checkIns.$inferSelect) =>
+    deps.audit.append(tx, {
+      actor: SYSTEM,
+      action: 'checkin.missed',
+      entityType: 'check_in',
+      entityId: row.id,
+      data: { checkInId: row.id, employeeId: row.employeeId, day: row.day },
+    });
+
   /** Opens the check-in and mails the employee once; a second event for the same day finds the row and stops. */
   async function open(tx: Tx, p: z.infer<typeof due>): Promise<void> {
     // Lock order: employee, then check-in.
@@ -62,7 +71,11 @@ export function createCheckInHandlers(deps: OnboardingDeps) {
       .values({ employeeId: emp.id, day: p.day, dueAt, status: late ? 'missed' : 'open' })
       .onConflictDoNothing()
       .returning();
-    if (!row || late) return;
+    if (!row) return;
+    if (late) {
+      await logMissed(tx, row);
+      return;
+    }
     const who = await whoIs(deps, emp);
     if (who.to)
       await deps.notify.enqueueEmail(tx, {
@@ -89,13 +102,7 @@ export function createCheckInHandlers(deps: OnboardingDeps) {
     const [row] = await tx.select().from(checkIns).where(eq(checkIns.id, checkInId)).for('update');
     if (!row || row.status !== 'open') return;
     await tx.update(checkIns).set({ status: 'missed' }).where(eq(checkIns.id, row.id));
-    await deps.audit.append(tx, {
-      actor: SYSTEM,
-      action: 'checkin.missed',
-      entityType: 'check_in',
-      entityId: row.id,
-      data: { checkInId: row.id, employeeId: row.employeeId, day: row.day },
-    });
+    await logMissed(tx, row);
   }
 
   /** The alert: the name and the day, and that a follow-up is advised. Never the answers, the score or the band. */

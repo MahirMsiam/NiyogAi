@@ -23,7 +23,6 @@ it('every service that writes to the database also writes to the audit log, with
     'assistant/application/purge.ts', // deletes expired chats and practice
     'assistant/infrastructure/conversation-repo.ts', // chat messages
     'identity/application/identity.ts', // session idle time
-    'identity/application/mfa.ts', // GAP: setting up an authenticator on the website is not audited (TRU-01)
     'identity/infrastructure/auth.ts', // sign-in code sends
     'notify/application/notify.ts', // the email queue
   ]);

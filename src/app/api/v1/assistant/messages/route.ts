@@ -29,5 +29,7 @@ export const POST = (request: Request) =>
       input: chatInput,
       handler: (input) => c.assistant.chat.reply({ user, ip, locale, ...input }),
     });
-    return signedIn ? c.idempotent(scopedKey(request), signedIn.id, () => handle(request)) : handle(request);
+    return signedIn
+      ? c.idempotent(scopedKey(request, signedIn), signedIn.id, () => handle(request))
+      : handle(request);
   });

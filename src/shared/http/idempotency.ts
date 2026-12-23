@@ -8,10 +8,14 @@ import { idempotencyKeys } from './schema';
  * The stored key: the client's key scoped to method and path, so reusing one on another route or
  * question runs again instead of replaying an unrelated answer. A changed body under the same key is
  * not detected (shortcut: hash the body into the key when a client needs that).
+ * The replay comes before the command's own role check, so a staff answer is also scoped to the role and
+ * second factor that earned it. Candidate and employee share one scope: accepting an offer turns one into
+ * the other, and a retry of that request must still replay.
  */
-export function scopedKey(request: Request): string | null {
+export function scopedKey(request: Request, user: { role: string; mfaVerified: boolean }): string | null {
   const key = request.headers.get('idempotency-key');
-  return key ? `${request.method} ${new URL(request.url).pathname} ${key}` : null;
+  const rights = ['candidate', 'employee'].includes(user.role) ? 'own' : `${user.role}:${user.mfaVerified}`;
+  return key ? `${request.method} ${new URL(request.url).pathname} ${rights} ${key}` : null;
 }
 
 const TTL_MS = 24 * 60 * 60 * 1000;
