@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { createAuditWriter, verifyChain } from '@/shared/audit';
 import { createJobsRuntime } from '@/shared/jobs';
 import { fixedClock } from '@/shared/kernel';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createJobs, TEMPLATE_DEFAULTS, type Jobs } from './index';
 
@@ -155,6 +156,13 @@ describe('jobs', () => {
     expect(await code(jobs.publishJob(admin, id))).toBe('conflict');
     expect(await code(jobs.closeJob(admin, id))).toBe('ok');
     expect(await code(jobs.publishJob(admin, id))).toBe('conflict');
+    // One entry each: the refused calls left none.
+    for (const action of ['job.published', 'job.closed'])
+      expect(await audited(t.db, action, id)).toMatchObject([{ actor: 'human', by: admin.id }]);
+    const [job] = (await t.db.execute(sql`SELECT position_id FROM jobs.job_postings WHERE id = ${id}`)).rows;
+    expect(await audited(t.db, 'position.created', job!.position_id as string)).toMatchObject([
+      { actor: 'human', by: admin.id },
+    ]);
   });
 
   it('createJob with an unknown position returns not_found', async () => {

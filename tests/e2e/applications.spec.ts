@@ -62,5 +62,9 @@ test('apply over HTTP: auth, upload limits, idempotency and ownership', async ({
     multipart: { cv: { name: 'cv.pdf', mimeType: 'application/pdf', buffer: PDF } },
   });
   expect(put.status()).toBe(404);
+  // P2-09: the first user's key does not give another user the stored answer.
+  const theirs = await send(other, 'k1');
+  expect(theirs.status()).toBe(201);
+  expect((await theirs.json()).applicationId).not.toBe(applicationId);
   await other.dispose();
 });

@@ -7,7 +7,6 @@ import { latestEmail, otpFrom } from './helpers/mailpit';
 import { SECRETS, sql, staffSignIn } from './helpers/viva';
 
 // Needs the compose stack, `pnpm seed` (A8: the offers seed and the staff secrets) and AI_FAKE=1.
-// Not run in A7 (NOT VERIFIED until A8 step 4).
 const RECRUITER = 'hr.recruiter@shapla.test';
 const ADMIN = 'hr.admin@shapla.test';
 

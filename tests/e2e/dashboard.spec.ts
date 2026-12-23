@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './helpers/axe';
+import { insertPublishedJob } from './helpers/fixtures';
 import { SECRETS, sql, staffSignIn } from './helpers/viva';
 
 // E2E-ANL: the hiring dashboard on seeded data. Needs the compose stack and `pnpm seed`. A mapping cannot be deleted by
@@ -86,6 +87,46 @@ test('HR admin reads the dashboard, filters overrides and changes a mapping', as
     { from: null, to: 'private' },
     { from: 'private', to: 'public' },
   ]);
+});
+
+test('an active pause is shown with its cause, and only an HR admin can lift it', async ({
+  browser,
+  baseURL,
+}) => {
+  // A job of its own: two workers must not pause the same one.
+  const slug = await insertPublishedJob(`e2e-pause-${crypto.randomUUID()}`, 'E2E Paused Job', 'ই২ই স্থগিত পদ');
+  const [job] = await sql<{ id: string }>(`SELECT id FROM jobs.job_postings WHERE slug = $1`, [slug]);
+  const [pause] = await sql<{ id: string }>(
+    `INSERT INTO trust.decline_pauses (job_posting_id, stage, reason, metric)
+     VALUES ($1, 'screening', 'adverse_impact', '{"dimension":"gender","ratio":0.5,"limit":0.8}') RETURNING id`,
+    [job!.id],
+  );
+  const why = 'Fairness monitor: gap by gender, ratio 0.5, limit 0.8';
+
+  const recruiter = await staffSignIn(browser, baseURL!, RECRUITER, secret(RECRUITER));
+  await recruiter.goto(`/en/staff/jobs/${job!.id}/pauses`);
+  await expect(recruiter.getByText(why)).toBeVisible();
+  await expect(recruiter.getByText('Only an HR admin can lift a pause.')).toBeVisible();
+  await expect(recruiter.getByRole('button', { name: 'Lift the pause' })).toHaveCount(0);
+
+  const page = await staffSignIn(browser, baseURL!, ADMIN, secret(ADMIN));
+  await fitsAndPassesAxe(page, `/staff/dashboard?jobId=${job!.id}`);
+  await expect(page.getByText(why)).toBeVisible();
+  await fitsAndPassesAxe(page, `/staff/jobs/${job!.id}/pauses`);
+  await expect(page.getByText(why)).toBeVisible();
+  await page.getByLabel('Reason for lifting').fill('too short');
+  await page.getByRole('button', { name: 'Lift the pause' }).click();
+  await expect(page.getByText('Write at least 10 characters.')).toBeVisible();
+  await page.getByLabel('Reason for lifting').fill('Checked every held case');
+  await page.getByRole('button', { name: 'Lift the pause' }).click();
+  await expect(page.getByText('Lifted: Checked every held case')).toBeVisible();
+  await page.goto(`/en/staff/dashboard?jobId=${job!.id}`);
+  await expect(page.getByText('No automatic declines are paused for this job.')).toBeVisible();
+  const audited = await sql(
+    `SELECT 1 FROM trust.audit_log WHERE action = 'trust.decline_pause_lifted' AND entity_id::text = $1`,
+    [pause!.id],
+  );
+  expect(audited).toHaveLength(1);
 });
 
 test('a recruiter sees no fairness section and is refused on both sub-pages', async ({

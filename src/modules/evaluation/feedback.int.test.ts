@@ -13,12 +13,12 @@ import { createFileStore } from '@/shared/storage';
 import { buildAiConfig } from '../../../ai.config';
 import { FORM } from '../../../tests/helpers/cv';
 import { CV_LINES, pdf } from '../../../tests/helpers/cv-fixtures';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { eventually } from '../../../tests/helpers/eventually';
 import { createEvaluation, type Evaluation } from './index';
 
-// NOT VERIFIED here: needs Docker. Level 2 declines are not driven end to end yet because the scorer
-// (Plan 2 Task 8) is not in this branch; the handler is stage-agnostic and keyed on the transition event.
+// The report after an assessment decline is tested in score.int.test.ts, which has the scorer.
 let t: TestDb;
 let rt: JobsRuntime | undefined;
 let pipeline: Pipeline;
@@ -194,6 +194,9 @@ describe('feedback reports', () => {
       practiceTopics: [],
     });
     expect((await evaluation.feedback.getForUser(rahim.id, id)).ok).toBe(true);
+    expect(await audited(t.db, 'feedback.created', id)).toEqual([
+      { actor: 'system', by: null, data: { stage: 'screening', source: 'ai' } },
+    ]);
   });
 
   it('follows the candidate language', async () => {

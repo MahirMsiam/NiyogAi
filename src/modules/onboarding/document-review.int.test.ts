@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createJobsRuntime, type DomainEvent, type JobsRuntime } from '@/shared/jobs';
 import type { Result } from '@/shared/kernel';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { pdf, PNG } from '../../../tests/helpers/documents';
 import {
@@ -185,6 +186,9 @@ describe('resolving', () => {
     expect(mails[0]).toMatchObject({ idempotency_key: `document_reupload:${id}` });
     expect(mails[0]!.data).toEqual({ portalUrl: 'http://app.test/en/me/onboarding' });
     expect(reasonOf(await R().resolve(ADMIN, id, { action: 'request_new' }))).toBe('already_requested');
+    expect(await audited(t.db, 'document.reupload_requested', id)).toEqual([
+      { actor: 'human', by: HR.id, data: { documentId: id, employeeId: expect.any(String) } },
+    ]);
     expect(await x.rows(sql`SELECT 1 FROM notify.emails WHERE template = 'document_reupload'`)).toHaveLength(
       1,
     );

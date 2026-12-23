@@ -9,6 +9,7 @@ import { applications, candidates } from '@/modules/pipeline/infrastructure/sche
 import { createAuditWriter } from '@/shared/audit';
 import { createJobsRuntime, makeEvent, type JobsRuntime } from '@/shared/jobs';
 import { SYSTEM } from '@/shared/kernel';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createBookings, registerBookingHandlers } from './application/bookings';
 import { bookings, vivaSlots } from './infrastructure/schema';
@@ -266,6 +267,9 @@ describe('reschedule', () => {
     expect(await status(a)).toBe('viva_scheduled');
     const again = await svc.reschedule(RAHIM, { bookingId: all[1]!.id, slotId: await slot(days(5)) });
     expect(code(again)).toBe('conflict');
+    expect(await audited(t.db, 'viva.rescheduled', all[1]!.id)).toEqual([
+      { actor: 'candidate', by: RAHIM.id, data: { applicationId: a, fromSlotId: s, toSlotId: s2 } },
+    ]);
     expect(
       (await q(`SELECT template FROM notify.emails ORDER BY created_at`)).map((x) => x.template),
     ).toEqual(['viva_booked', 'viva_rescheduled']);
@@ -312,7 +316,11 @@ describe('withdrawal handler', () => {
     await svc.book(RAHIM, { applicationId: a, slotId: s });
     await t.db.execute(sql`UPDATE pipeline.applications SET status = 'withdrawn' WHERE id = ${a}`);
     await rt.deliver('scheduling.bookings', withdrawn(a));
-    expect((await rows()).map((b) => b.status)).toEqual(['cancelled']);
+    const [cancelled, ...rest] = await rows();
+    expect([cancelled!.status, rest]).toEqual(['cancelled', []]);
+    expect(await audited(t.db, 'viva.booking_cancelled', cancelled!.id)).toEqual([
+      { actor: 'system', by: null, data: { applicationId: a, slotId: s, reason: 'withdrawn' } },
+    ]);
     const k = await app(KARIM);
     expect(code(await svc.book(KARIM, { applicationId: k, slotId: s }))).toBe('ok');
   });

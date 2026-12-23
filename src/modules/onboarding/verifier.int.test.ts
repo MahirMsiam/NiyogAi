@@ -86,6 +86,9 @@ describe('the verify job (P3)', () => {
         outcome,
         outcome_reason: 'nid_not_found',
       });
+      expect((await x.auditRows('document.needs_review')).map((r) => r.data)).toEqual([
+        { documentId: id, employeeId: (await row(id)).employee_id, outcome },
+      ]);
       const mails = await reviewMails();
       expect(mails).toHaveLength(4); // two recruiters and two admins in the test world
       for (const m of mails) expect(m.data).toEqual({ portalUrl: 'http://app.test/en/staff/documents' });

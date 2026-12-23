@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createPauses, type Pauses } from '@/modules/trust';
 import { Client } from 'pg';
 import { sql } from 'drizzle-orm';
@@ -208,7 +209,7 @@ const decisions = async () =>
 
 describe('Level 1 screening', () => {
   it('eligible strong CV ends in assessment_invited with an advance email', async () => {
-    await setup();
+    const { sent } = await setup();
     const id = await apply();
     await becomes(id, 'assessment_invited');
     expect(await templates()).toEqual(['screening_advance']);
@@ -218,11 +219,12 @@ describe('Level 1 screening', () => {
       aiBand: 'advance',
       band: 'advance',
       provider: 'groq-gpt-oss-120b',
+      model: 'openai/gpt-oss-120b',
       promptVersion: '1',
+      inputHash: createHash('sha256').update(sent[0]!).digest('hex'),
       injectionFlag: false,
       reviewReason: null,
     });
-    expect(row.inputHash).toMatch(/^[0-9a-f]{64}$/);
     const log = await t.db.execute(sql`SELECT action FROM trust.audit_log WHERE entity_id = ${id}`);
     expect(log.rows.map((r) => r.action)).toContain('screening.scored');
     expect(await verifyChain(t.db)).toMatchObject({ intact: true });

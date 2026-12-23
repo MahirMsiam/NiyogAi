@@ -8,6 +8,7 @@ import { applications } from '@/modules/pipeline/infrastructure/schema';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import { type Clock } from '@/shared/kernel';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { registerGuards } from './application/guards';
 import { createOutcome, type Outcome } from './application/outcome';
@@ -365,6 +366,9 @@ describe('no-show and reopen (D5)', () => {
     expect(code(await outcome.recordNoShow(B, bookingId))).toBe('ok');
     expect(await status()).toBe('lapsed');
     expect(await q(`SELECT status FROM scheduling.bookings`)).toEqual([{ status: 'no_show' }]);
+    expect(await audited(t.db, 'viva.no_show_recorded', bookingId)).toEqual([
+      { actor: 'human', by: B.id, data: { bookingId, applicationId } },
+    ]);
   });
 
   it('refuses a no-show once any sheet exists: the viva took place (M2)', async () => {
@@ -394,6 +398,10 @@ describe('no-show and reopen (D5)', () => {
       now.toISOString().replace('T', ' ').replace('.000Z', '+00'),
     );
     expect(code(await outcome.reopen(HR, { applicationId, reason: REASON }))).toBe('conflict');
+    // One entry: the refused calls left none.
+    expect(await audited(t.db, 'viva.reopened', applicationId)).toEqual([
+      { actor: 'human', by: HR.id, data: { applicationId } },
+    ]);
     // Booked again, no-show again: now final.
     const [b2] = await t.db
       .insert(bookings)
