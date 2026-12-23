@@ -7,9 +7,12 @@ import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
 import { ReleaseButton } from './ReleaseButton';
+import { pageTitle } from '../../../_title';
 
 const text = (r: VivaReport) =>
   r.kind === 'lapsed' ? r.notice : [r.opening, ...r.criteria.map((c) => c.text), r.closing].join(' ');
+
+export const generateMetadata = pageTitle('staff.vivaFeedback.title');
 
 export default async function VivaFeedbackPage({ params }: PageProps<'/[locale]/staff/viva-feedback'>) {
   const locale = (await params).locale as Locale;

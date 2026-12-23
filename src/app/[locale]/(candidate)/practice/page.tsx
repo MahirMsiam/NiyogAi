@@ -5,6 +5,9 @@ import { PRACTICE_FAMILIES } from '@/modules/assistant';
 import type { Locale } from '@/shared/kernel';
 import { currentUser } from '../../_session';
 import { PracticeRunner } from './PracticeRunner';
+import { pageTitle } from '../../_title';
+
+export const generateMetadata = pageTitle('practice.title');
 
 export default async function PracticePage({ params }: PageProps<'/[locale]/practice'>) {
   const locale = (await params).locale as Locale;

@@ -7,6 +7,9 @@ import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.assessment.title');
 
 export default async function AssessmentQueuePage({ params }: PageProps<'/[locale]/staff/assessment'>) {
   const locale = (await params).locale as Locale;

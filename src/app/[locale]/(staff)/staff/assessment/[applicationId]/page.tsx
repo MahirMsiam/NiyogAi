@@ -6,6 +6,9 @@ import type { Locale } from '@/shared/kernel';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../../_guard';
 import { DecisionActions } from '../../queue/[applicationId]/DecisionActions';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('staff.assessment.title');
 
 export default async function AssessmentReviewPage({
   params,

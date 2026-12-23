@@ -7,6 +7,12 @@ import { EDUCATION_LEVELS } from '@/modules/jobs';
 import type { Locale } from '@/shared/kernel';
 import { currentUser } from '../../../_session';
 import { ApplyForm } from './ApplyForm';
+import { jobTitle } from '../../../_title';
+
+export async function generateMetadata(props: PageProps<'/[locale]/apply/[slug]'>) {
+  const t = await getTranslations({ locale: (await props.params).locale, namespace: 'apply' });
+  return { title: t('title', { title: await jobTitle(props) }) };
+}
 
 export default async function ApplyPage({ params }: PageProps<'/[locale]/apply/[slug]'>) {
   const { locale: l, slug } = await params;

@@ -8,6 +8,9 @@ import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { currentUser } from '../../../../_session';
 import { BookingPicker } from './BookingPicker';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('viva.title');
 
 export default async function VivaBookingPage({ params }: PageProps<'/[locale]/me/viva/[applicationId]'>) {
   const { locale: raw, applicationId } = await params;

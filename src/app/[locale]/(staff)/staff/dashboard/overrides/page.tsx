@@ -9,9 +9,12 @@ import { EmptyState } from '@/ui/EmptyState';
 import { Select } from '@/ui/Select';
 import { staffUser } from '../../_guard';
 import { StaffTabs } from '../../_tabs';
+import { pageTitle } from '../../../../_title';
 
 const STAGES = ['screening', 'assessment'] as const;
 const OUTCOMES = ['advance', 'decline'] as const;
+
+export const generateMetadata = pageTitle('staff.overrides.title');
 
 export default async function OverridesPage({
   params,

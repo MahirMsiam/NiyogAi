@@ -8,6 +8,9 @@ import { ScoreBreakdown } from '@/ui/ScoreBreakdown';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../../_guard';
 import { DecisionActions } from './DecisionActions';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('staff.queue.title');
 
 export default async function ReviewPage({ params }: PageProps<'/[locale]/staff/queue/[applicationId]'>) {
   const { locale: l, applicationId } = await params;

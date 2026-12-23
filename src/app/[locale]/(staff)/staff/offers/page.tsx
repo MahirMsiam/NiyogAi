@@ -7,6 +7,9 @@ import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
 import { DraftOfferForm } from './DraftOfferForm';
 import { OfferRowActions } from './OfferRowActions';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.offers.title');
 
 export default async function StaffOffersPage({ params }: PageProps<'/[locale]/staff/offers'>) {
   const locale = (await params).locale as Locale;

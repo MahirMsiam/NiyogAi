@@ -4,6 +4,9 @@ import { isStaff } from '@/modules/identity';
 import type { Locale } from '@/shared/kernel';
 import { currentUser } from '../../../_session';
 import { TotpForm } from './TotpForm';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.twofa.title');
 
 export default async function TwoFactorPage({ params }: PageProps<'/[locale]/staff/2fa'>) {
   const locale = (await params).locale as Locale;

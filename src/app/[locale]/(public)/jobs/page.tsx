@@ -6,6 +6,9 @@ import type { Locale } from '@/shared/kernel';
 import { Card } from '@/ui/Card';
 import { ChatPanel } from '@/ui/ChatPanel';
 import { EmptyState } from '@/ui/EmptyState';
+import { pageTitle } from '../../_title';
+
+export const generateMetadata = pageTitle('careers.title');
 
 export default async function JobsPage({ params }: PageProps<'/[locale]/jobs'>) {
   const locale = (await params).locale as Locale;

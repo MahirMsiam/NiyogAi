@@ -10,8 +10,11 @@ import { Input } from '@/ui/Input';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
 import { CreateSlotForm } from './CreateSlotForm';
+import { pageTitle } from '../../../_title';
 
 const isHr = (role: string) => role === 'hr_recruiter' || role === 'hr_admin';
+
+export const generateMetadata = pageTitle('staff.viva.title');
 
 export default async function VivaListPage({ params, searchParams }: PageProps<'/[locale]/staff/viva'>) {
   const locale = (await params).locale as Locale;

@@ -8,6 +8,9 @@ import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { currentUser } from '../../../../_session';
 import { OfferActions } from './OfferActions';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('offers.title');
 
 export default async function OfferPage({ params }: PageProps<'/[locale]/me/offers/[id]'>) {
   const { locale: raw, id } = await params;

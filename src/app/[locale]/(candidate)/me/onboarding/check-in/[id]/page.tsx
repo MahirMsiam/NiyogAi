@@ -10,8 +10,11 @@ import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge, type StatusTone } from '@/ui/StatusBadge';
 import { currentUser } from '../../../../../_session';
 import { CheckInForm } from './CheckInForm';
+import { pageTitle } from '../../../../../_title';
 
 const TONE: Record<string, StatusTone> = { open: 'action', answered: 'advance', missed: 'decline' };
+
+export const generateMetadata = pageTitle('checkins.title');
 
 export default async function CheckInPage({ params }: PageProps<'/[locale]/me/onboarding/check-in/[id]'>) {
   const { locale: raw, id } = await params;

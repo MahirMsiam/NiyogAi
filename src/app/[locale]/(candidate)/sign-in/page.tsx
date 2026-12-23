@@ -3,6 +3,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Locale } from '@/shared/kernel';
 import { OtpForm } from '../../_components/OtpForm';
 import { currentUser, safeNext } from '../../_session';
+import { pageTitle } from '../../_title';
+
+export const generateMetadata = pageTitle('auth.signInTitle');
 
 export default async function SignInPage({ params, searchParams }: PageProps<'/[locale]/sign-in'>) {
   const locale = (await params).locale as Locale;

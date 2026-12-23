@@ -6,6 +6,9 @@ import type { Locale } from '@/shared/kernel';
 import { ReviewPanel } from '@/ui/ReviewPanel';
 import { staffUser } from '../../_guard';
 import { AuditActions } from './AuditActions';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('staff.audit.title');
 
 export default async function AuditSamplePage({ params }: PageProps<'/[locale]/staff/audit/[sampleId]'>) {
   const { locale: l, sampleId } = await params;

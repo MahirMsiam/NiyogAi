@@ -5,6 +5,9 @@ import { getContainer } from '@/container';
 import type { Locale } from '@/shared/kernel';
 import { staffUser } from '../../_guard';
 import { AccommodationActions } from './AccommodationActions';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('staff.accommodations.title');
 
 export default async function AccommodationPage({
   params,

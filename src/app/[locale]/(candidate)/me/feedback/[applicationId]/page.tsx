@@ -6,6 +6,9 @@ import type { Locale } from '@/shared/kernel';
 import { ButtonLink } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { currentUser } from '../../../../_session';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('feedback.title');
 
 export default async function FeedbackPage({ params }: PageProps<'/[locale]/me/feedback/[applicationId]'>) {
   const { locale: raw, applicationId } = await params;

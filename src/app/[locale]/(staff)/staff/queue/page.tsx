@@ -10,6 +10,9 @@ import { Select } from '@/ui/Select';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.queue.title');
 
 export default async function QueuePage({ params, searchParams }: PageProps<'/[locale]/staff/queue'>) {
   const locale = (await params).locale as Locale;

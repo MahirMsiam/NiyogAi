@@ -6,6 +6,9 @@ import { DataTable } from '@/ui/DataTable';
 import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.accommodations.title');
 
 export default async function AccommodationsPage({ params }: PageProps<'/[locale]/staff/accommodations'>) {
   const locale = (await params).locale as Locale;
