@@ -25,15 +25,17 @@ const extensionOf = (mime: string) => (mime.includes('mp4') ? 'm4a' : mime.inclu
 export function PracticeRunner({
   locale,
   families,
+  resume,
 }: {
   locale: 'bn' | 'en';
   families: { id: string; label: string }[];
+  resume: { id: string; questions: Q[]; answered: number } | null;
 }) {
   const t = useTranslations('practice');
   const a = useTranslations('assessment');
   const [family, setFamily] = useState(families[0]!.id);
-  const [session, setSession] = useState<{ id: string; questions: Q[] } | null>(null);
-  const [index, setIndex] = useState(0);
+  const [session, setSession] = useState<{ id: string; questions: Q[] } | null>(resume);
+  const [index, setIndex] = useState(resume?.answered ?? 0);
   const [attempt, setAttempt] = useState(0); // a new recorder for a retry
   const [notice, setNotice] = useState('');
   const [result, setResult] = useState<Extract<Answer, { status: 'scored' }> | null>(null);
@@ -84,6 +86,7 @@ export function PracticeRunner({
       if (res.ok && body.status === 'over_cap') setNotice(t('overCap'));
       else if (res.ok && body.sessionId && body.questions) {
         setSession({ id: body.sessionId, questions: body.questions });
+        window.history.replaceState(null, '', `?session=${body.sessionId}`);
         setIndex(0);
         setAttempt(0);
         setResult(null);

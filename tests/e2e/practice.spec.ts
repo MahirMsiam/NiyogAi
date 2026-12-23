@@ -39,6 +39,11 @@ test('candidate practises three answers, reads the feedback, and the third start
   await page.getByRole('button', { name: 'Start practising' }).click();
   for (let n = 1; n <= 3; n++) {
     await expect(page.getByText(`Question ${n} of 3`)).toBeVisible({ timeout: 30_000 });
+    if (n === 2) {
+      // A reload (for example after "busy") returns to the same question and costs no second start.
+      await page.reload();
+      await expect(page.getByText('Question 2 of 3')).toBeVisible({ timeout: 30_000 });
+    }
     await answerOne(page);
   }
   await expect(page.getByRole('heading', { name: 'Your feedback' })).toBeVisible({ timeout: 60_000 });
