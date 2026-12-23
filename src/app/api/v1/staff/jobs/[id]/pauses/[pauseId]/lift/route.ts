@@ -26,6 +26,6 @@ export function POST(request: Request, ctx: RouteContext<'/api/v1/staff/jobs/[id
         return r.ok ? ok({ lifted: true }) : r;
       },
     });
-    return c.idempotent(scopedKey(request), user.value.id, () => lift(request));
+    return c.idempotent(scopedKey(request, user.value), user.value.id, () => lift(request));
   });
 }

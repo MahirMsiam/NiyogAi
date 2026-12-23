@@ -23,6 +23,6 @@ export function POST(request: Request, ctx: RouteContext<'/api/v1/staff/accommod
       input: body,
       handler: (input) => c.accommodations.decide(user.value, id, input),
     });
-    return c.idempotent(scopedKey(request), user.value.id, () => decide(request));
+    return c.idempotent(scopedKey(request, user.value), user.value.id, () => decide(request));
   });
 }

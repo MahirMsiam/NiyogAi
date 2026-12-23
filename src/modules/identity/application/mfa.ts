@@ -1,6 +1,7 @@
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { Secret, TOTP } from 'otpauth';
-import { withTx, type Db } from '@/shared/db/client';
+import type { AuditWriter } from '@/shared/audit';
+import { withTx, type Db, type Tx } from '@/shared/db/client';
 import { decrypt, encrypt } from '@/shared/crypto/aead';
 import { DomainError, err, ok, type Clock, type Result } from '@/shared/kernel';
 import { session, staffMfa } from '../infrastructure/schema';
@@ -12,12 +13,20 @@ const MAX_FAILURES = 5;
 const totp = (secret: string, label = 'staff') =>
   new TOTP({ issuer: 'Niyog AI', label, algorithm: 'SHA1', digits: 6, period: PERIOD, secret });
 
-export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: string }) {
+export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: string; audit: AuditWriter }) {
+  const log = (tx: Tx, userId: string, action: string) =>
+    deps.audit.append(tx, {
+      actor: { type: 'human', id: userId },
+      action,
+      entityType: 'user',
+      entityId: userId,
+    });
+
   return {
     /**
      * Starts enrolment. Refused once an authenticator is confirmed: only an admin reset may replace it.
      * `fromWeb` (a signed-in session) is also refused when the admin script already provisioned a secret,
-     * or whoever signs in first could swap it for their own.
+     * or whoever signs in first could swap it for their own. The script writes its own audit entry.
      */
     async enrol(
       userId: string,
@@ -29,13 +38,16 @@ export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: strin
         throw new DomainError('conflict', 'Authenticator already set up; ask an admin to reset it');
       const secret = new Secret({ size: 20 }).base32;
       const secretEnc = encrypt(secret, deps.dataEncryptionKey);
-      await deps.db
-        .insert(staffMfa)
-        .values({ userId, secretEnc, confirmed: false, enrolledAt: deps.clock.now() })
-        .onConflictDoUpdate({
-          target: staffMfa.userId,
-          set: { secretEnc, lastUsedStep: null, enrolledAt: deps.clock.now() },
-        });
+      await withTx(deps.db, async (tx) => {
+        await tx
+          .insert(staffMfa)
+          .values({ userId, secretEnc, confirmed: false, enrolledAt: deps.clock.now() })
+          .onConflictDoUpdate({
+            target: staffMfa.userId,
+            set: { secretEnc, lastUsedStep: null, enrolledAt: deps.clock.now() },
+          });
+        if (opts?.fromWeb) await log(tx, userId, 'staff.mfa_enrolled');
+      });
       return { secret, uri: totp(secret, label).toString() };
     },
 
@@ -60,14 +72,20 @@ export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: strin
           await deps.db.delete(session).where(eq(session.id, user.sessionId));
         return err(new DomainError('validation_failed', 'Invalid code'));
       }
-      await deps.db
-        .update(staffMfa)
-        .set({ confirmed: true, lastUsedStep: step })
-        .where(eq(staffMfa.userId, user.id));
-      await deps.db
-        .update(session)
-        .set({ mfaVerifiedAt: deps.clock.now(), mfaFailures: 0 })
-        .where(eq(session.id, user.sessionId));
+      await withTx(deps.db, async (tx) => {
+        // Two first codes at once: only one finds it unconfirmed, so it is logged once.
+        const [first] = await tx
+          .update(staffMfa)
+          .set({ confirmed: true })
+          .where(and(eq(staffMfa.userId, user.id), eq(staffMfa.confirmed, false)))
+          .returning({ userId: staffMfa.userId });
+        await tx.update(staffMfa).set({ lastUsedStep: step }).where(eq(staffMfa.userId, user.id));
+        await tx
+          .update(session)
+          .set({ mfaVerifiedAt: deps.clock.now(), mfaFailures: 0 })
+          .where(eq(session.id, user.sessionId));
+        if (first) await log(tx, user.id, 'staff.mfa_confirmed');
+      });
       return ok(undefined);
     },
 

@@ -3,6 +3,8 @@ import { sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import { TOTP } from 'otpauth';
 import { type Clock } from '@/shared/kernel';
+import { createAuditWriter } from '@/shared/audit';
+import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { createIdentity, type Identity } from './index';
 
@@ -23,6 +25,7 @@ beforeAll(async () => {
     secret: 'x'.repeat(40),
     baseURL: 'http://localhost:3000',
     dataEncryptionKey: KEY,
+    audit: createAuditWriter(clock),
     sendOtp: async (to, code) => {
       sentCodes.push({ to, code });
     },
@@ -185,6 +188,20 @@ describe('identity', () => {
       expect(r.ok).toBe(true);
       const u1 = (await identity.getSessionUser(h))!;
       expect(u1).toMatchObject({ mfaEnrolled: true, mfaVerified: true });
+    });
+
+    it('audits setting up an authenticator on the website once, without the secret (TRU-01)', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      const { secret } = await identity.mfa.enrol(u.id, u.email, { fromWeb: true });
+      await identity.mfa.verify(u, '000000'); // a wrong code confirms nothing
+      expect(await audited(t.db, 'staff.mfa_confirmed', u.id)).toEqual([]);
+      for (let i = 0; i < 2; i++) {
+        const code = new TOTP({ secret }).generate({ timestamp: now.getTime() });
+        expect((await identity.mfa.verify(u, code)).ok).toBe(true);
+        now = new Date(now.getTime() + 60_000); // the second is an ordinary sign-in check
+      }
+      for (const action of ['staff.mfa_enrolled', 'staff.mfa_confirmed'])
+        expect(await audited(t.db, action, u.id)).toEqual([{ actor: 'human', by: u.id, data: {} }]);
     });
 
     it('a new session must verify TOTP again', async () => {

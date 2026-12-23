@@ -43,7 +43,7 @@ export function POST(request: Request) {
         });
       },
     });
-    return c.idempotent(scopedKey(request), user.value.id, () => submit(request));
+    return c.idempotent(scopedKey(request, user.value), user.value.id, () => submit(request));
   });
 }
 

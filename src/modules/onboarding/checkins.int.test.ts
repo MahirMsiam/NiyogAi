@@ -107,6 +107,9 @@ describe('scheduling the check-ins (P4)', () => {
     x.w.now = new Date(dueAt(7).getTime() + 7 * DAY + 1000);
     await open(dueEvent(7, dueAt(7)));
     expect(await checkIns()).toMatchObject([{ day: 7, status: 'missed' }]);
+    expect((await x.auditRows('checkin.missed')).map((r) => r.data)).toEqual([
+      expect.objectContaining({ day: 7, checkInId: (await checkIns())[0]!.id }),
+    ]);
     expect(await x.emails('checkin_due')).toHaveLength(0);
     expect(await x.queued('CheckInClosed')).toHaveLength(0);
   });

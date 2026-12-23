@@ -21,6 +21,7 @@ beforeAll(async () => {
     secret: 'x'.repeat(40),
     baseURL: 'http://localhost:3000',
     dataEncryptionKey: Buffer.alloc(32, 3).toString('base64'),
+    audit: createAuditWriter(clock),
     sendOtp: async (to, code) => {
       sent.push({ to, code });
     },

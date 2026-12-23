@@ -23,6 +23,6 @@ export function POST(request: Request, ctx: RouteContext<'/api/v1/applications/[
       status: 200,
       handler: (input) => c.reviewRequests.create(user.value, id, input.message),
     });
-    return c.idempotent(scopedKey(request), user.value.id, () => create(request));
+    return c.idempotent(scopedKey(request, user.value), user.value.id, () => create(request));
   });
 }

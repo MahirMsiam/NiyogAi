@@ -50,7 +50,7 @@ export function vivaRoute<I = undefined, O = unknown>(opts: {
         },
       });
       return opts.post
-        ? c.idempotent(scopedKey(request), user.value.id, () => handle(request))
+        ? c.idempotent(scopedKey(request, user.value), user.value.id, () => handle(request))
         : handle(request);
     });
 }

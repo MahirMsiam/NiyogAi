@@ -137,9 +137,11 @@ function build(): Container {
     }),
   });
   notify.register(runtime);
+  const audit = createAuditWriter(clock);
   const identity = createIdentity({
     db,
     clock,
+    audit,
     secret: cfg.BETTER_AUTH_SECRET,
     baseURL: cfg.APP_URL,
     dataEncryptionKey: cfg.DATA_ENCRYPTION_KEY,
@@ -154,7 +156,6 @@ function build(): Container {
         idempotencyKey: `otp:${to}:${clock.now().getTime()}`,
       }),
   });
-  const audit = createAuditWriter(clock);
   const jobs = createJobs({ db, clock, audit, publisher: runtime.publisher });
   const files = createFileStore(db);
   const pipeline = createPipeline({

@@ -30,6 +30,6 @@ export function PUT(
       },
     });
     // The same key replays the first answer instead of storing a second file.
-    return c.idempotent(scopedKey(request), user.value.id, () => put(request));
+    return c.idempotent(scopedKey(request, user.value), user.value.id, () => put(request));
   });
 }
