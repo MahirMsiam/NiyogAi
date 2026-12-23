@@ -21,15 +21,13 @@ const html = async (query: Record<string, string | string[] | undefined>) => {
   const props = { params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve(query) };
   const page = (await Page(props)) as ReactElement;
   return renderToStaticMarkup(
-    createElement(
-      NextIntlClientProvider,
-      {
-        locale: 'en',
-        timeZone: 'Asia/Dhaka',
-        messages: en,
-      },
-      page,
-    ),
+    // eslint-disable-next-line react/no-children-prop -- the provider's types require `children`
+    createElement(NextIntlClientProvider, {
+      locale: 'en',
+      timeZone: 'Asia/Dhaka',
+      messages: en,
+      children: page,
+    }),
   );
 };
 
