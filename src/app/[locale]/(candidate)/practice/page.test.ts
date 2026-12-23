@@ -17,16 +17,19 @@ vi.mock('next-intl/server', () => ({
 }));
 
 const questions = ['One?', 'Two?', 'Three?'].map((text, i) => ({ id: `q${i}`, text }));
-const html = async (query: Record<string, string | string[]>) => {
+const html = async (query: Record<string, string | string[] | undefined>) => {
   const props = { params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve(query) };
   const page = (await Page(props)) as ReactElement;
   return renderToStaticMarkup(
-    createElement(NextIntlClientProvider, {
-      locale: 'en',
-      timeZone: 'Asia/Dhaka',
-      messages: en,
-      children: page,
-    }),
+    createElement(
+      NextIntlClientProvider,
+      {
+        locale: 'en',
+        timeZone: 'Asia/Dhaka',
+        messages: en,
+      },
+      page,
+    ),
   );
 };
 
