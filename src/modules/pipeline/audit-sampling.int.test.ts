@@ -1,5 +1,5 @@
 import { Client } from 'pg';
-import { eq, isNull } from 'drizzle-orm';
+import { eq, isNull, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { SessionUser } from '@/modules/identity';
 import { createPauses, type Pauses } from '@/modules/trust';
@@ -219,6 +219,18 @@ describe('INT-PAUSE-01', () => {
     expect((await pauses.lift(recruiter, id, 'Looks fine now, resuming')).ok).toBe(false);
     expect((await pauses.lift(admin, id, 'short')).ok).toBe(false);
     expect((await pauses.lift(admin, id, 'Re-checked the rubric, resuming')).ok).toBe(true);
+    // One entry, by the admin: the two refused lifts above left none.
+    const lifts = await t.db.execute(sql`
+      SELECT actor_type, actor_id, entity_id, data FROM trust.audit_log
+      WHERE action = 'trust.decline_pause_lifted' AND entity_id = ${id}`);
+    expect(lifts.rows).toEqual([
+      {
+        actor_type: 'human',
+        actor_id: admin.id,
+        entity_id: id,
+        data: { jobPostingId: JOB, stage: 'screening' },
+      },
+    ]);
     expect(await pauses.isActive(t.db, JOB, 'screening')).toBe(false);
     // One more disagreeing review: the 20 old samples are before the lift, so only 1 counts.
     // It is on the next Dhaka day, where the 5% draw can pick nothing else.

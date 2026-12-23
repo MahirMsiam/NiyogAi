@@ -56,7 +56,7 @@ Mocks are only allowed at process boundaries (LLM, STT, SMTP, verifiers). The da
 | INT-KB-01..n | Publish re-indexes; unpublished never retrieved | JOB-03 |
 | INT-PRC-01..n | Practice uses the practice bank only; daily caps | PRC-01..02 |
 | INT-AUDIT-TAMPER-01 | `UPDATE`/`DELETE` on the audit log fails for `niyog_app`; a manual edit as owner is detected by verify | TRU-01 |
-| INT-PAUSE-01 | Audit disagreements or a fairness breach trigger a pause, each with its own lift; the next would-be decline lands in the review queue; a lift does not pause again on the same people; the start of a pause is logged (the entry for a lift is not asserted yet) | DEC-07, TRU-05 |
+| INT-PAUSE-01 | Audit disagreements or a fairness breach trigger a pause, each with its own lift; the next would-be decline lands in the review queue; a lift does not pause again on the same people; the start and the lift of a pause are each logged once | DEC-07, TRU-05 |
 | INT-RET-01 | Retention purge removes PII and files, keeps anonymised statistics, and leaves the audit chain valid | IAM-03 |
 | INT-NTF-01..n | One email per transition (idempotency key); correct locale and template | NTF-01 |
 | INT-FAIR-01..n | Who is counted and what passes; figures move only in whole tens; no exact count in the output | TRU-03, ANL-03 |
