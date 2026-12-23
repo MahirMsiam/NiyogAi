@@ -40,8 +40,8 @@ test('candidate practises three answers, reads the feedback, and the third start
   for (let n = 1; n <= 3; n++) {
     await expect(page.getByText(`Question ${n} of 3`)).toBeVisible({ timeout: 30_000 });
     if (n === 2) {
-      // Speech-to-text is busy, which saves nothing on the server. A reload then returns to the same question
-      // and costs no second start.
+      // The browser is told speech-to-text is busy (the server never sees this answer). A reload then returns
+      // to the same question and costs no second start.
       await page.route(
         '**/api/v1/practice/sessions/*/answers',
         (route) => route.fulfill({ json: { status: 'busy' } }),

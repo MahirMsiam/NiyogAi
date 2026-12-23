@@ -406,7 +406,7 @@ Fill in during the build. Statuses are only PASS, FAIL, NOT VERIFIED or NOT APPL
 | TRU-03 mappings editable and logged | INT-MAP, E2E-ANL | B4, B6 | PASS |
 | TRU-05, DEC-07, F5 warning pauses; a lift holds | INT-PAUSE-01 | A3 | PASS |
 | DEC-07 dashboard shows the pause and why | `pauseWhy` test, `dashboard/page.test.ts`, `pauses/page.test.ts` | A4, B5 | PASS |
-| DEC-07 the same in a browser, with a pause active | `dashboard.spec.ts` | after PR 2 | PASS |
+| DEC-07 the same in a browser, with a pause active | `dashboard.spec.ts` | after PR 2 | PASS (CI, mobile) |
 | DEC-06 filterable override list | INT-ANL-02, E2E-ANL | B3, B6 | PASS |
 | F2 small groups hidden | UNIT-FAIR | A2 | PASS |
 | F3 changes only in whole tens | INT-FAIR | A3 | PASS |

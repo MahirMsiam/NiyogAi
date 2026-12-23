@@ -10,7 +10,6 @@ import { SECRETS, sql, staffSignIn } from './helpers/viva';
 // E2E-AST. Needs the compose stack with a worker, `pnpm seed` (20 published knowledge documents, seeded candidates,
 // staff secrets), Mailpit and AI_FAKE=1 (the fake model cites the first source it is given). Run on the mobile
 // project. Public messages are keyed by the proxy's `unknown` address here, which dev and test allow.
-// NOT VERIFIED until it is run against the stack.
 const RECRUITER = 'hr.recruiter@shapla.test';
 const ADMIN = 'hr.admin@shapla.test';
 const TYPED_NAME = 'Rahim Uddin'; // the name in the shared application form (tests/helpers/cv.ts)

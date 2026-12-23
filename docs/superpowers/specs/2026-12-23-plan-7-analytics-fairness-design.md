@@ -216,7 +216,7 @@ It does not mention comparing results by gender, district and university, and th
 
 ## Security matrix
 
-Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. PASS means the named test passed on a developer machine on 2026-12-23; nothing is deployed. Test names are defined in the plan.
+Status is exactly PASS, FAIL, NOT VERIFIED or NOT APPLICABLE. PASS means the named test passed on a developer machine on 2026-12-23 (CSRF or replay on the mapping POST: 2026-12-24); nothing is deployed. Test names are defined in the plan.
 
 | Threat/control | Applicability | Risk | Mitigation | Verification | Status | Owner |
 |---|---|---|---|---|---|---|
