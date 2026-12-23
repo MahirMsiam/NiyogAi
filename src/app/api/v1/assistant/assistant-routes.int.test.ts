@@ -113,6 +113,13 @@ describe('POST /api/v1/assistant/messages', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     const slots = await t.db.execute(sql`SELECT n FROM assistant.usage_counters WHERE scope = 'user'`);
     expect(slots.rows.map((r) => r.n)).toEqual([1]);
+    // P2-09: the same key from another user, or with no session, runs again instead of replaying.
+    session = levelUser(260 + n, 'candidate', 1);
+    await post({ message: Q, conversationId: crypto.randomUUID() }, { 'idempotency-key': 'k-1' });
+    expect(spy).toHaveBeenCalledTimes(2);
+    session = null;
+    await post({ message: Q }, { ...ip(), 'idempotency-key': 'k-1' });
+    expect(spy).toHaveBeenCalledTimes(3);
   });
 
   it("another user's conversation id is a 404", async () => {

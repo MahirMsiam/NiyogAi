@@ -304,7 +304,15 @@ describe('assessment scoring', () => {
     await setup();
     const id = await runAssessment({ choice: 0, voice: 'FAKE-RATING: 0 nothing relevant' });
     await becomes(id, 'declined');
-    expect(await templates()).toEqual(['assessment_decline']);
+    expect((await templates())[0]).toBe('assessment_decline');
+    // FBK-01: the candidate gets one report and one email about it.
+    await eventually(async () => {
+      const reports = await t.db.execute(
+        sql`SELECT stage, source FROM evaluation.feedback_reports WHERE application_id = ${id}`,
+      );
+      expect(reports.rows).toEqual([{ stage: 'assessment', source: 'ai' }]);
+    }, 20_000);
+    expect(await templates()).toEqual(['assessment_decline', 'feedback_ready']);
   });
 
   it('DEC-07: a pause holds the same decline for a person', async () => {

@@ -154,6 +154,20 @@ describe('Plan 2 routes: authentication and role', () => {
     session = user('hr_recruiter');
     expect((await staffRoutes[2]![1]()).status).toBe(403);
   });
+
+  const emptyReview = () =>
+    postReview(new Request(`${base}/x`, json('POST', { message: '' })), p({ id: ID }));
+  it.each<[string, number, number, () => Promise<Response>]>([
+    ['accommodation request', 10, 404, candidateRoutes[0]![1]],
+    ['audio upload', 20, 404, candidateRoutes[2]![1]],
+    ['review request', 10, 400, emptyReview],
+  ])('%s: over %i requests in a minute -> 429 for that user only', async (_n, limit, before, call) => {
+    session = user('candidate', '00000000-0000-4000-8000-0000000000c3');
+    for (let i = 0; i < limit; i++) expect((await call()).status).toBe(before);
+    expect((await call()).status).toBe(429);
+    session = user('candidate', '00000000-0000-4000-8000-0000000000c4');
+    expect((await call()).status).toBe(before);
+  });
 });
-// Integration only (needs a database): 'review request' ownership 404 (checked inside a transaction),
-// and that Idempotency-Key replays do not bypass these checks.
+// With a database: 'review request' ownership 404 in review-requests.int.test.ts, and replays with the real
+// store in groups.int.test.ts, staff-routes.int.test.ts and assistant-routes.int.test.ts.

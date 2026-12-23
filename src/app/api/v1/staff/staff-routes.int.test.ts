@@ -245,6 +245,11 @@ describe('INT-STAFF-ROUTES', () => {
     expect(a.status).toBe(200);
     expect(b.status).toBe(200);
     expect(await b.json()).toEqual(await a.json());
+    // P2-09: the same key gives nobody else the stored answer.
+    session = null;
+    expect((await post(good, h)).status).toBe(401);
+    session = user('candidate', { id: rahim.id });
+    expect((await post(good, h)).status).toBe(403);
     expect(await rows('SELECT 1 FROM pipeline.decisions')).toHaveLength(1);
   });
 

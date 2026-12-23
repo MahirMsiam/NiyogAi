@@ -18,8 +18,7 @@ import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { eventually } from '../../../tests/helpers/eventually';
 import { createEvaluation, type Evaluation } from './index';
 
-// NOT VERIFIED here: needs Docker. Level 2 declines are not driven end to end yet because the scorer
-// (Plan 2 Task 8) is not in this branch; the handler is stage-agnostic and keyed on the transition event.
+// The report after an assessment decline is tested in score.int.test.ts, which has the scorer.
 let t: TestDb;
 let rt: JobsRuntime | undefined;
 let pipeline: Pipeline;
