@@ -7,6 +7,9 @@ import type { Locale } from '@/shared/kernel';
 import { currentUser } from '../../../../../../_session';
 import { StageRunner } from './StageRunner';
 import { VoiceRunner } from './VoiceRunner';
+import { pageTitle } from '../../../../../../_title';
+
+export const generateMetadata = pageTitle('assessment.title');
 
 export default async function AssessmentStagePage({
   params,

@@ -5,6 +5,9 @@ import type { Locale } from '@/shared/kernel';
 import { DataTable } from '@/ui/DataTable';
 import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../_guard';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.requests.title');
 
 export default async function ReviewRequestsPage({ params }: PageProps<'/[locale]/staff/review-requests'>) {
   const locale = (await params).locale as Locale;

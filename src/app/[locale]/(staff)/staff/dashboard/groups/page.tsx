@@ -8,6 +8,9 @@ import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../../_guard';
 import { StaffTabs } from '../../_tabs';
 import { GroupForms } from './GroupForms';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('staff.groups.title');
 
 export default async function GroupsPage({ params }: PageProps<'/[locale]/staff/dashboard/groups'>) {
   const locale = (await params).locale as Locale;

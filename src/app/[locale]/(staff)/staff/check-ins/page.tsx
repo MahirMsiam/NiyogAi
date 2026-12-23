@@ -6,6 +6,9 @@ import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.checkins.title');
 
 export default async function StaffCheckInsPage({ params }: PageProps<'/[locale]/staff/check-ins'>) {
   const locale = (await params).locale as Locale;

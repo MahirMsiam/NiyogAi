@@ -4,6 +4,9 @@ import type { Locale } from '@/shared/kernel';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
 import { KnowledgeManager } from './KnowledgeManager';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.knowledge.title');
 
 export default async function StaffKnowledgePage({ params }: PageProps<'/[locale]/staff/knowledge'>) {
   const locale = (await params).locale as Locale;

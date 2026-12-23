@@ -8,6 +8,9 @@ import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../../../_guard';
 import { pauseWhy, stagesPausedTwice } from '../../../_pause-why';
 import { LiftForm } from './LiftForm';
+import { pageTitle } from '../../../../../_title';
+
+export const generateMetadata = pageTitle('staff.pauses.caption');
 
 export default async function PausesPage({ params }: PageProps<'/[locale]/staff/jobs/[id]/pauses'>) {
   const { locale: l, id } = await params;

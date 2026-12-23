@@ -6,6 +6,9 @@ import { EmptyState } from '@/ui/EmptyState';
 import { staffUser } from '../_guard';
 import { StaffTabs } from '../_tabs';
 import { DocumentActions } from './DocumentActions';
+import { pageTitle } from '../../../_title';
+
+export const generateMetadata = pageTitle('staff.documents.title');
 
 export default async function StaffDocumentsPage({ params }: PageProps<'/[locale]/staff/documents'>) {
   const locale = (await params).locale as Locale;

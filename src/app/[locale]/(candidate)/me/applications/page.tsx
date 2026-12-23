@@ -14,8 +14,11 @@ import { currentUser } from '../../../_session';
 import { RequestReview } from './RequestReview';
 import { ReuploadCv } from './ReuploadCv';
 import { ASSESSMENT_OPEN, STATUS_VIEW, STOPPED, VIVA_OPEN } from './status-view';
+import { pageTitle } from '../../../_title';
 
 const STEPS = ['applied', 'screening', 'assessment', 'viva', 'offer', 'onboarding'] as const;
+
+export const generateMetadata = pageTitle('me.title');
 
 export default async function MyApplicationsPage({ params }: PageProps<'/[locale]/me/applications'>) {
   const locale = (await params).locale as Locale;

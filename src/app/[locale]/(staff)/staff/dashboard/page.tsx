@@ -14,10 +14,13 @@ import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../_guard';
 import { pauseWhy } from '../_pause-why';
 import { StaffTabs } from '../_tabs';
+import { pageTitle } from '../../../_title';
 
 const linkClass = 'inline-flex min-h-11 items-center text-primary underline';
 const FAIRNESS_STAGES: FairnessStage[] = ['screening', 'assessment', 'viva'];
 const REVIEW_STATES = ['open', 'upheld', 'overturned'] as const;
+
+export const generateMetadata = pageTitle('staff.dashboard.title');
 
 export default async function DashboardPage({
   params,

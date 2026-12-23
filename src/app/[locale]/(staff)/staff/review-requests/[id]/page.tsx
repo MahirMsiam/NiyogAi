@@ -5,6 +5,9 @@ import { getContainer } from '@/container';
 import type { Locale } from '@/shared/kernel';
 import { staffUser } from '../../_guard';
 import { RequestDecision } from './RequestDecision';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('staff.requests.title');
 
 export default async function ReviewRequestPage({
   params,

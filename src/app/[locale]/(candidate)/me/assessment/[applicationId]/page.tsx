@@ -9,6 +9,9 @@ import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { currentUser } from '../../../../_session';
 import { StartStage } from './StartStage';
+import { pageTitle } from '../../../../_title';
+
+export const generateMetadata = pageTitle('assessment.title');
 
 export default async function AssessmentOverviewPage({
   params,

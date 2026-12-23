@@ -9,9 +9,12 @@ import { StatusBadge } from '@/ui/StatusBadge';
 import { staffUser } from '../../_guard';
 import { OutcomeForm } from './OutcomeForm';
 import { ScoreSheet } from './ScoreSheet';
+import { pageTitle } from '../../../../_title';
 
 const CRITERIA = ['knowledge', 'communication', 'problem_solving', 'role_fit'] as const;
 const tone = { advance: 'advance', borderline: 'borderline', decline: 'decline' } as const;
+
+export const generateMetadata = pageTitle('staff.viva.title');
 
 export default async function VivaBriefPage({ params }: PageProps<'/[locale]/staff/viva/[bookingId]'>) {
   const { locale: l, bookingId } = await params;

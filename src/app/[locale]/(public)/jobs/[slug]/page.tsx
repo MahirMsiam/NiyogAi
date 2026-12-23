@@ -5,8 +5,11 @@ import { getContainer } from '@/container';
 import type { Locale } from '@/shared/kernel';
 import { ButtonLink } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { jobPageTitle } from '../../../_title';
 
 const STEPS = ['l1', 'l2', 'viva', 'review', 'feedback'] as const;
+
+export const generateMetadata = jobPageTitle();
 
 export default async function JobDetailPage({ params }: PageProps<'/[locale]/jobs/[slug]'>) {
   const { locale: l, slug } = await params;

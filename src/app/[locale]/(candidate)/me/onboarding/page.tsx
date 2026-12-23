@@ -11,6 +11,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { StatusBadge, type StatusTone } from '@/ui/StatusBadge';
 import { currentUser } from '../../../_session';
 import { UploadForm } from './UploadForm';
+import { pageTitle } from '../../../_title';
 
 const TONE: Record<string, StatusTone> = {
   missing: 'action',
@@ -21,6 +22,8 @@ const TONE: Record<string, StatusTone> = {
 };
 
 const CHECKIN_TONE: Record<string, StatusTone> = { open: 'action', answered: 'advance', missed: 'decline' };
+
+export const generateMetadata = pageTitle('documents.title');
 
 export default async function OnboardingPage({ params }: PageProps<'/[locale]/me/onboarding'>) {
   const locale = (await params).locale as Locale;

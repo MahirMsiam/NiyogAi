@@ -7,6 +7,9 @@ import { EDUCATION_LEVELS } from '@/modules/jobs';
 import type { Locale } from '@/shared/kernel';
 import { currentUser } from '../../../_session';
 import { ApplyForm } from './ApplyForm';
+import { jobPageTitle } from '../../../_title';
+
+export const generateMetadata = jobPageTitle('apply.title');
 
 export default async function ApplyPage({ params }: PageProps<'/[locale]/apply/[slug]'>) {
   const { locale: l, slug } = await params;
