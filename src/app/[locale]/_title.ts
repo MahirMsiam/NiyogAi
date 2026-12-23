@@ -15,11 +15,17 @@ export const pageTitle =
     return { title: t(key) };
   };
 
-/** A published job's own title, or the not-found heading. Only public data. */
-export async function jobTitle({ params }: Params<{ locale: string; slug: string }>): Promise<string> {
-  const { locale, slug } = await params;
-  const c = getContainer();
-  const job = await c.jobs.getPublishedJobBySlug(slug, c.clock.now());
-  if (job) return locale === 'bn' ? job.titleBn : job.titleEn;
-  return (await getTranslations({ locale, namespace: 'careers' }))('notFoundTitle');
-}
+/** The same for a page about one published job: its title, inside the message `key` if given. Only public data. */
+export const jobPageTitle =
+  (key?: string) =>
+  async ({ params }: Params<{ locale: string; slug: string }>): Promise<Metadata> => {
+    const { locale, slug } = await params;
+    const c = getContainer();
+    const [t, job] = await Promise.all([
+      getTranslations({ locale }),
+      c.jobs.getPublishedJobBySlug(slug, c.clock.now()),
+    ]);
+    if (!job) return { title: t('careers.notFoundTitle') };
+    const title = locale === 'bn' ? job.titleBn : job.titleEn;
+    return { title: key ? t(key, { title }) : title };
+  };
