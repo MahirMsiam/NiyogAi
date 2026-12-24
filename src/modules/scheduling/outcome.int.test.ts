@@ -1,18 +1,22 @@
 import { Client } from 'pg';
 import { sql } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import type { Container } from '@/container';
 import type { SessionUser } from '@/modules/identity';
 import { createPipeline, type Pipeline } from '@/modules/pipeline';
 import { lockStatus } from '@/modules/pipeline/application/queries';
 import { applications } from '@/modules/pipeline/infrastructure/schema';
 import { createAuditWriter, type AuditWriter } from '@/shared/audit';
+import { createIdempotency } from '@/shared/http/idempotency';
 import { createJobsRuntime, type JobsRuntime } from '@/shared/jobs';
 import { type Clock } from '@/shared/kernel';
+import { POST as noShow } from '../../app/api/v1/staff/bookings/[id]/no-show/route';
 import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
 import { registerGuards } from './application/guards';
 import { createOutcome, type Outcome } from './application/outcome';
 import { createScoring, type Scoring } from './application/scoring';
+import { createSlots } from './application/slots';
 import { bookings, panelScores, vivaSlots } from './infrastructure/schema';
 
 let t: TestDb;
@@ -369,6 +373,30 @@ describe('no-show and reopen (D5)', () => {
     expect(await audited(t.db, 'viva.no_show_recorded', bookingId)).toEqual([
       { actor: 'human', by: B.id, data: { bookingId, applicationId } },
     ]);
+  });
+
+  it('a member taken off the panel replays an empty answer, and nothing runs again (P2-09)', async () => {
+    const audit = createAuditWriter(clock);
+    (globalThis as unknown as { __niyogContainer: Partial<Container> }).__niyogContainer = {
+      identity: { getSessionUser: async () => B } as unknown as Container['identity'],
+      idempotent: createIdempotency(t.db, clock),
+      scheduling: { outcome } as unknown as Container['scheduling'],
+    };
+    onTestFinished(() => {
+      delete (globalThis as { __niyogContainer?: unknown }).__niyogContainer;
+    });
+    const send = (key: string) =>
+      noShow(new Request('http://localhost/x', { method: 'POST', headers: { 'idempotency-key': key } }), {
+        params: Promise.resolve({ id: bookingId }),
+      });
+    expect((await send('k')).status).toBe(200);
+    const slotId = (await q(`SELECT id FROM scheduling.viva_slots`))[0]!.id as string;
+    const slots = createSlots({ db: t.db, clock, audit, identity });
+    expect(code(await slots.removeMember(HR, { slotId, memberId: B.id }))).toBe('ok');
+    const again = await send('k');
+    expect([again.status, await again.json()]).toEqual([200, {}]);
+    expect((await send('other key')).ok).toBe(false);
+    expect(await audited(t.db, 'viva.no_show_recorded', bookingId)).toHaveLength(1);
   });
 
   it('refuses a no-show once any sheet exists: the viva took place (M2)', async () => {
