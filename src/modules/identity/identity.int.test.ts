@@ -1,11 +1,13 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import { TOTP } from 'otpauth';
-import { type Clock } from '@/shared/kernel';
+import { type Clock, type DomainError } from '@/shared/kernel';
 import { createAuditWriter } from '@/shared/audit';
+import { withTx, type Db, type Tx } from '@/shared/db/client';
 import { audited } from '../../../tests/helpers/audit';
 import { startTestDb, type TestDb } from '../../../tests/helpers/db';
+import { createMfa } from './application/mfa';
 import { createIdentity, type Identity } from './index';
 
 let t: TestDb;
@@ -224,12 +226,115 @@ describe('identity', () => {
       expect((await identity.mfa.verify(u2, code)).ok).toBe(false);
     });
 
+    /** Runs `during` while its transaction holds the authenticator row, and commits once `calls` wait for it. */
+    async function whileLocked<T>(
+      userId: string,
+      calls: () => Promise<T>[],
+      during?: (tx: Tx) => Promise<unknown>,
+    ) {
+      let waiting: Promise<T>[] = [];
+      await withTx(t.db, async (tx) => {
+        await tx.execute(sql`SELECT 1 FROM identity.staff_mfa WHERE user_id = ${userId} FOR UPDATE`);
+        await during?.(tx);
+        waiting = calls();
+        await vi.waitFor(
+          async () => {
+            const { rows } = await t.db.execute(
+              sql`SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+            );
+            expect(rows).toHaveLength(waiting.length);
+          },
+          { timeout: 4000 },
+        );
+      });
+      return Promise.all(waiting);
+    }
+
+    it('the same TOTP code sent twice at once is accepted once', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      const { secret } = await identity.mfa.enrol(u.id);
+      const h2 = await signIn('hr_admin@shapla.test');
+      const u2 = (await identity.getSessionUser(h2))!;
+      const code = new TOTP({ secret }).generate({ timestamp: now.getTime() });
+      const results = await whileLocked(u.id, () => [
+        identity.mfa.verify(u, code),
+        identity.mfa.verify(u2, code),
+      ]);
+      expect(results.map((r) => r.ok).sort()).toEqual([false, true]);
+      const { rows } = await t.db.execute(
+        sql`SELECT 1 FROM identity.session WHERE user_id = ${u.id} AND mfa_verified_at IS NOT NULL`,
+      );
+      expect(rows).toHaveLength(1);
+    });
+
+    it('a code from a secret replaced meanwhile is refused and does not confirm the new one', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      const { secret } = await identity.mfa.enrol(u.id);
+      const code = new TOTP({ secret }).generate({ timestamp: now.getTime() });
+      const [r] = await whileLocked(
+        u.id,
+        () => [identity.mfa.verify(u, code)],
+        (tx) =>
+          createMfa({
+            db: tx as unknown as Db,
+            clock,
+            dataEncryptionKey: KEY,
+            audit: createAuditWriter(clock),
+          }).enrol(u.id),
+      );
+      expect(r!.ok).toBe(false);
+      expect((await identity.getSessionUser(await signIn('hr_admin@shapla.test')))!.mfaEnrolled).toBe(false);
+    });
+
+    it('the admin script cannot replace a secret confirmed meanwhile', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      await identity.mfa.enrol(u.id);
+      const stored = async () =>
+        (await t.db.execute(sql`SELECT secret_enc FROM identity.staff_mfa WHERE user_id = ${u.id}`)).rows;
+      const before = await stored();
+      const [r] = await whileLocked(
+        u.id,
+        () => [
+          identity.mfa.enrol(u.id).then(
+            () => 'replaced',
+            (e: DomainError) => e.code,
+          ),
+        ],
+        (tx) => tx.execute(sql`UPDATE identity.staff_mfa SET confirmed = true WHERE user_id = ${u.id}`),
+      );
+      expect(r).toBe('conflict');
+      expect(await stored()).toEqual(before);
+    });
+
+    it('two setups at once: one wins, and the other cannot replace its secret', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      const setups = await Promise.allSettled(
+        [1, 2, 3, 4].map(() => identity.mfa.enrol(u.id, u.email, { fromWeb: true })),
+      );
+      const won = setups.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+      expect(won).toHaveLength(1);
+      const code = new TOTP({ secret: won[0]!.secret }).generate({ timestamp: now.getTime() });
+      expect((await identity.mfa.verify(u, code)).ok).toBe(true);
+      expect(await audited(t.db, 'staff.mfa_enrolled', u.id)).toHaveLength(1);
+    });
+
     it('five wrong TOTP codes revoke the session', async () => {
       const h = await staffSession('panel');
       const u = (await identity.getSessionUser(h))!;
       await identity.mfa.enrol(u.id);
       for (let i = 0; i < 5; i++) await identity.mfa.verify(u, '000000');
       expect(await identity.getSessionUser(h)).toBeNull();
+    });
+
+    it('a right code sent after its session was revoked is refused and confirms nothing', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      const { secret } = await identity.mfa.enrol(u.id);
+      for (let i = 0; i < 5; i++) await identity.mfa.verify(u, '000000');
+      const code = new TOTP({ secret }).generate({ timestamp: now.getTime() });
+      expect((await identity.mfa.verify(u, code)).ok).toBe(false);
+      const u2 = (await identity.getSessionUser(await signIn('hr_admin@shapla.test')))!;
+      expect(u2.mfaEnrolled).toBe(false);
+      expect((await identity.mfa.verify(u2, code)).ok).toBe(true); // the code was not used up
     });
 
     it('a confirmed authenticator cannot be replaced by re-enrolling', async () => {
