@@ -39,7 +39,11 @@ describe('upsertStaff', () => {
   it('a confirmed authenticator leaves the role unchanged even with changeRole', async () => {
     const s = { email: 'b@shapla.test', role: 'panel' as const, accessLevel: 3 };
     const { id, secret } = await upsertStaff(deps(), s, { resetMfa: false });
-    const u = { id, sessionId: crypto.randomUUID() } as never;
+    const [live] = await t.db
+      .insert(session)
+      .values({ userId: id, token: 'tok-b', expiresAt: new Date('2027-01-01') })
+      .returning({ id: session.id });
+    const u = { id, sessionId: live!.id } as never;
     const ok = await createMfa(deps()).verify(
       u,
       new TOTP({ secret }).generate({ timestamp: clock.now().getTime() }),

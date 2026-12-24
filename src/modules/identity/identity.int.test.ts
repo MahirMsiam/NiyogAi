@@ -326,6 +326,17 @@ describe('identity', () => {
       expect(await identity.getSessionUser(h)).toBeNull();
     });
 
+    it('a right code sent after its session was revoked is refused and confirms nothing', async () => {
+      const u = (await identity.getSessionUser(await staffSession('hr_admin')))!;
+      const { secret } = await identity.mfa.enrol(u.id);
+      for (let i = 0; i < 5; i++) await identity.mfa.verify(u, '000000');
+      const code = new TOTP({ secret }).generate({ timestamp: now.getTime() });
+      expect((await identity.mfa.verify(u, code)).ok).toBe(false);
+      const u2 = (await identity.getSessionUser(await signIn('hr_admin@shapla.test')))!;
+      expect(u2.mfaEnrolled).toBe(false);
+      expect((await identity.mfa.verify(u2, code)).ok).toBe(true); // the code was not used up
+    });
+
     it('a confirmed authenticator cannot be replaced by re-enrolling', async () => {
       const h = await staffSession('hr_admin');
       const u = (await identity.getSessionUser(h))!;

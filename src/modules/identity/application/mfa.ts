@@ -76,14 +76,17 @@ export function createMfa(deps: { db: Db; clock: Clock; dataEncryptionKey: strin
             await tx.delete(session).where(eq(session.id, user.sessionId));
           return err(new DomainError('validation_failed', 'Invalid code'));
         }
+        const [live] = await tx
+          .update(session)
+          .set({ mfaVerifiedAt: deps.clock.now(), mfaFailures: 0 })
+          .where(eq(session.id, user.sessionId))
+          .returning({ id: session.id });
+        // Guesses queued behind the fifth failure: the session is gone, so even a right one counts for nothing.
+        if (!live) return err(new DomainError('validation_failed', 'Invalid code'));
         await tx
           .update(staffMfa)
           .set({ confirmed: true, lastUsedStep: step })
           .where(eq(staffMfa.userId, user.id));
-        await tx
-          .update(session)
-          .set({ mfaVerifiedAt: deps.clock.now(), mfaFailures: 0 })
-          .where(eq(session.id, user.sessionId));
         if (!row.confirmed) await log(tx, user.id, 'staff.mfa_confirmed');
         return ok(undefined);
       });
